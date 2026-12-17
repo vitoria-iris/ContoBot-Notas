@@ -1,0 +1,45 @@
+/*
+ * ContoBot: ponte entre os tokens do design system (./contobot-tokens.css, `--cb-*`) e o Tailwind v4 do painel.
+ *
+ * AINDA NÃO ESTÁ LIGADO. Para ativar o visual ContoBot no painel:
+ *   1. em app/globals.css, importe este arquivo logo depois de `@import "tailwindcss";`
+ *   2. defina `data-theme="light"` ou `"dark"` no <html> (layout raiz)
+ *   3. troque as cores antigas do Corvo (`--bg`, `--text`, `--accent`...) pelos nomes `cb-*` abaixo, tela a tela
+ *
+ * As classes geradas são `bg-cb-fundo`, `text-cb-texto`, `border-cb-linha`, `bg-cb-primaria`, `rounded-cb-m` etc.
+ */
+@import "./contobot-tokens.css"; /* cópia de design/tokens.css (o build do painel só enxerga web/) */
+
+@theme inline {
+  --color-cb-fundo: var(--cb-fundo);
+  --color-cb-superficie: var(--cb-superficie);
+  --color-cb-trilho: var(--cb-trilho);
+  --color-cb-elevado: var(--cb-elevado);
+  --color-cb-elevado-2: var(--cb-elevado-2);
+  --color-cb-linha: var(--cb-linha);
+  --color-cb-linha-forte: var(--cb-linha-forte);
+  --color-cb-linha-3: var(--cb-linha-3);
+  --color-cb-tinta: var(--cb-tinta);
+  --color-cb-texto: var(--cb-texto);
+  --color-cb-texto-suave: var(--cb-texto-suave);
+  --color-cb-icone: var(--cb-icone);
+  --color-cb-primaria: var(--cb-primaria);
+  --color-cb-primaria-forte: var(--cb-primaria-forte);
+  --color-cb-primaria-tinta: var(--cb-primaria-tinta);
+  --color-cb-primaria-suave: var(--cb-primaria-suave);
+  --color-cb-sucesso: var(--cb-sucesso);
+  --color-cb-alerta: var(--cb-alerta);
+  --color-cb-erro: var(--cb-erro);
+
+  --radius-cb-p: var(--cb-r-p);
+  --radius-cb-m: var(--cb-r-m);
+  --radius-cb-g: var(--cb-r-g);
+  --radius-cb-pilula: var(--cb-r-pilula);
+
+  --shadow-cb: var(--cb-sombra);
+  --shadow-cb-grande: var(--cb-sombra-grande);
+
+  --font-cb-titulo: var(--cb-fonte-titulo);
+  --font-cb-texto: var(--cb-fonte-texto);
+  --font-cb-codigo: var(--cb-fonte-codigo);
+}

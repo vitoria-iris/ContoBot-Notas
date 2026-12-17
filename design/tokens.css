@@ -1,0 +1,94 @@
+/*
+ * ContoBot: tokens do design system (fonte: design/contbot.pen, variáveis `cb-*`, temas claro e escuro).
+ * Mesmos nomes e valores do app ContBot. Uma paleta só: verde-azulado profundo para a ação principal e o que está
+ * escolhido, cinzas frios para o palco e as cores de feltro dos mascotes como cores de identidade.
+ *
+ * O claro é o primeiro tema; o escuro é o mesmo sistema num palco escuro. A troca é pelo atributo `data-theme`
+ * no <html> ("light" ou "dark").
+ */
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* ── ContBot (cb-*), dark ── */
+  --cb-fundo: #1a1f24;
+  --cb-superficie: #14181c;
+  --cb-trilho: #0e1114;
+  --cb-elevado: #20262d;
+  --cb-linha: #2e3640;
+  --cb-linha-forte: #3a434d;
+  --cb-tinta: #e6eaee;
+  --cb-texto: #c9d0d6;
+  --cb-texto-suave: #9ba6b0;
+  --cb-icone: #606972;
+  --cb-primaria: #33aca2;
+  --cb-primaria-forte: #7adbd1;
+  --cb-primaria-tinta: #0e1114;
+  --cb-primaria-suave: #143634;
+  --cb-sucesso: #3fbf7f;
+  --cb-alerta: #f0b44c;
+  --cb-erro: #f0625a;
+  /* A plate one step over the raised one (hover on a raised field), and the strongest line. */
+  --cb-elevado-2: #262d35;
+  --cb-linha-3: #4a545f;
+  --cb-sombra: 0 8px 24px -10px rgba(0, 0, 0, 0.55);
+  --cb-sombra-grande: 0 24px 56px -18px rgba(0, 0, 0, 0.7);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+
+  /* ── ContBot (cb-*), light ── */
+  --cb-fundo: #ffffff;
+  --cb-superficie: #f6f7f8;
+  --cb-trilho: #eef0f2;
+  --cb-elevado: #ffffff;
+  --cb-linha: #e6eaeb;
+  --cb-linha-forte: #cdd3d6;
+  --cb-tinta: #0b3b3c;
+  --cb-texto: #1f2b2d;
+  --cb-texto-suave: #596466;
+  --cb-icone: #a3aaac;
+  --cb-primaria: #0e7c7b;
+  --cb-primaria-forte: #0b6e6d;
+  --cb-primaria-tinta: #ffffff;
+  --cb-primaria-suave: #e6f4f1;
+  --cb-sucesso: #23875a;
+  --cb-alerta: #b7791f;
+  --cb-erro: #e8483e;
+  --cb-elevado-2: #eef0f2;
+  --cb-linha-3: #b4bcc0;
+  --cb-sombra: 0 8px 24px -12px rgba(11, 59, 60, 0.16);
+  --cb-sombra-grande: 0 24px 56px -20px rgba(11, 59, 60, 0.22);
+}
+
+/* Both themes: what doesn't change with the stage. */
+:root,
+[data-theme] {
+  /* The mascots' felt (the design's `cb-m-*`): the default color of each form, and the palette of the color picker. */
+  --cb-m-roxo: #7b49d6;
+  --cb-m-agua: #0ca49c;
+  --cb-m-rosa: #f33b7c;
+  --cb-m-amarelo: #fab21d;
+  --cb-m-azul: #2d7ae6;
+  --cb-m-grafite: #3d4c5c;
+  --cb-m-coral: #f2836b;
+  --cb-m-verde: #23875a;
+  --cb-m-nuvem: #f4f6f7;
+  --cb-m-arco-1: #fc6e58;
+  --cb-m-arco-2: #fec335;
+  --cb-m-arco-3: #47ccb0;
+  --cb-m-arco-4: #8c8dee;
+
+  /* Radii and fonts (`cb-r-*`, `cb-fonte-*`). */
+  --cb-r-p: 6px;
+  --cb-r-m: 10px;
+  --cb-r-g: 14px;
+  --cb-r-pilula: 999px;
+  --cb-fonte-titulo:
+    "Plus Jakarta Sans Variable", "Plus Jakarta Sans", "Inter Variable", "Inter", ui-sans-serif, system-ui,
+    -apple-system, "Segoe UI", sans-serif;
+  --cb-fonte-texto: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --cb-fonte-codigo:
+    "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
