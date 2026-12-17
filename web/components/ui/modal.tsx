@@ -104,7 +104,7 @@ export function Modal({ open, onClose, title, children, wide }: ModalProps) {
             type="button"
             onClick={onClose}
             aria-label={tc("close")}
-            className="-mr-2 flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg text-text-3 transition-colors hover:bg-white/5 hover:text-text"
+            className="-mr-2 flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg text-text-3 transition-colors hover:bg-text/5 hover:text-text"
           >
             <X size={16} aria-hidden />
           </button>

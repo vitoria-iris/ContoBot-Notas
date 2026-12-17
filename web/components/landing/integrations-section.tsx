@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, Check, FileText, Undo2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { CorvoLogo } from "@/components/ui/corvo-logo";
+import { ContoBotLogo } from "@/components/ui/contobot-logo";
 import { INTEGRATION_PLATFORMS, LIVE_INTEGRATIONS } from "@/lib/integrations-catalog";
 
 const PLATFORMS = [
@@ -22,7 +22,7 @@ const SOON_NAMES = INTEGRATION_PLATFORMS.filter((platform) => platform.status ==
 function PlatformTile({ id, name, logo, width, height }: (typeof PLATFORMS)[number]) {
   const t = useTranslations("LandingIntegrations");
   return (
-    <div className="flex h-[92px] flex-col items-center justify-center gap-1.5 rounded-[16px] border border-white/[0.08] bg-[#141414] px-5 shadow-[0_1px_0_rgba(255,255,255,0.04)_inset,0_18px_40px_-22px_rgba(0,0,0,0.9)]">
+    <div className="flex h-[92px] flex-col items-center justify-center gap-1.5 rounded-[16px] border border-text/[0.08] bg-hover px-5 shadow-cb">
       <Image src={logo} alt={name} width={width} height={height} className={id === "woovi" ? "h-[26px] w-auto" : "h-[38px] w-auto"} />
       <p className="text-[11.5px] leading-none text-text-3">{t(`platforms.${id}`)}</p>
     </div>
@@ -32,7 +32,7 @@ function PlatformTile({ id, name, logo, width, height }: (typeof PLATFORMS)[numb
 /** A thin dashed line that carries the eye down on narrow screens, where the side-by-side drawing does not fit. */
 const DownLine = () => <span aria-hidden className="mx-auto block h-8 w-0 border-l-[1.5px] border-dashed border-ink/30 xl:hidden" />;
 
-/** Two payment platforms feed Corvo, which hands back an invoice. Decorative: the text beside it says the same. */
+/** Two payment platforms feed ContoBot, which hands back an invoice. Decorative: the text beside it says the same. */
 function FlowVisual() {
   const t = useTranslations("LandingIntegrations");
   const locale = useLocale();
@@ -60,8 +60,8 @@ function FlowVisual() {
         </svg>
       </div>
 
-      <div aria-hidden className="grid h-[76px] w-[76px] shrink-0 place-items-center self-center rounded-[22px] border border-accent-border bg-accent-surface shadow-[0_0_60px_-14px_rgba(89,224,173,0.45)] xl:mt-[62px] xl:self-start">
-        <CorvoLogo size={40} />
+      <div aria-hidden className="grid h-[76px] w-[76px] shrink-0 place-items-center self-center rounded-[22px] border border-accent-border bg-accent-surface shadow-cb xl:mt-[62px] xl:self-start">
+        <ContoBotLogo size={40} />
       </div>
 
       <DownLine />
@@ -70,14 +70,14 @@ function FlowVisual() {
         <span className="flow-line absolute inset-0" />
       </div>
 
-      <div aria-hidden className="w-full shrink-0 rounded-[18px] border border-white/[0.08] bg-[#101010] p-4 shadow-[0_24px_50px_-26px_rgba(0,0,0,0.95)] xl:mt-[22px] xl:w-[180px]">
+      <div aria-hidden className="w-full shrink-0 rounded-[18px] border border-text/[0.08] bg-surface p-4 shadow-cb xl:mt-[22px] xl:w-[180px]">
         <div className="flex items-center justify-between">
           <span className="inline-flex items-center gap-1.5 text-[12px] text-text-3"><FileText size={13} aria-hidden /> NFS-e</span>
           <span className="inline-flex items-center gap-1 rounded-full border border-accent-border bg-accent-surface px-2 py-0.5 text-[11px] text-accent"><Check size={11} aria-hidden /> {t("invoice.status")}</span>
         </div>
         <p className="mt-4 text-[26px] font-semibold tracking-[-0.03em] text-text">{t("invoice.amount")}</p>
         <p className="mt-0.5 text-[13px] text-text-2">{t("invoice.customer")}</p>
-        <p className="mt-3 border-t border-white/[0.06] pt-3 text-[12px] text-text-3">{t("invoice.email")}</p>
+        <p className="mt-3 border-t border-text/[0.06] pt-3 text-[12px] text-text-3">{t("invoice.email")}</p>
       </div>
     </div>
   );
@@ -107,7 +107,7 @@ export function IntegrationsSection() {
               ))}
             </ol>
 
-            <div className="mt-6 flex max-w-[460px] items-start gap-3.5 rounded-[6px] border border-ink/15 bg-white/40 px-4 py-3.5">
+            <div className="mt-6 flex max-w-[460px] items-start gap-3.5 rounded-[6px] border border-ink/15 bg-text/40 px-4 py-3.5">
               <span aria-hidden className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-[6px] bg-ink">
                 <Undo2 size={14} className="text-accent" strokeWidth={1.7} aria-hidden />
               </span>

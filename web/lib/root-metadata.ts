@@ -8,11 +8,11 @@ const fallback = SITE_COPY.pt;
 export const rootMetadata: Metadata = {
   title: {
     default: fallback.title,
-    template: "%s | Corvo",
+    template: "%s | ContoBot",
   },
   description: fallback.description,
-  authors: [{ name: "Corvo Tech" }],
-  creator: "Corvo Tech",
+  authors: [{ name: "ContoBot" }],
+  creator: "ContoBot",
   metadataBase: new URL(SITE_URL),
   icons: {
     icon: [
@@ -25,7 +25,7 @@ export const rootMetadata: Metadata = {
   openGraph: {
     title: fallback.title,
     description: fallback.description,
-    siteName: "Corvo",
+    siteName: "ContoBot",
     type: "website",
     images: [{ url: OG_IMAGE_PATH, width: 1200, height: 630, alt: fallback.ogAlt, type: "image/png" }],
   },
@@ -49,5 +49,5 @@ export const rootMetadata: Metadata = {
 };
 
 export const rootViewport: Viewport = {
-  themeColor: "#0a0a0a",
+  themeColor: "#ffffff",
 };

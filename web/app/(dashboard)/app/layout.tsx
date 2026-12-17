@@ -11,7 +11,7 @@ import { NoAccess } from "@/components/dashboard/no-access";
 import { ProfileNamePrompt } from "@/components/profile/name-prompt";
 import { canOpenPath, parentSection, permissionForPath } from "@/lib/route-permissions";
 import { Topbar } from "@/components/dashboard/topbar";
-import { CorvoLogo } from "@/components/ui/corvo-logo";
+import { ContoBotLogo } from "@/components/ui/contobot-logo";
 import { PortalStatusBanner } from "@/components/dashboard/portal-status-banner";
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
@@ -113,7 +113,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         aria-live="polite"
         className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-bg text-[14px] text-text-3"
       >
-        <CorvoLogo size={22} variant="green" />
+        <ContoBotLogo size={22} />
         <span>{t("Common.loading")}</span>
       </div>
     );

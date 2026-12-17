@@ -121,7 +121,7 @@ export default function CompaniesPage() {
           href={`/app/companies/${c.id}`}
           aria-label={t("viewCompany", { name: c.tradeName || c.legalName })}
           title={t("view")}
-          className="-my-1.5 inline-flex h-9 w-9 items-center justify-center rounded-lg text-text-3 transition-colors hover:bg-white/5 hover:text-text"
+          className="-my-1.5 inline-flex h-9 w-9 items-center justify-center rounded-lg text-text-3 transition-colors hover:bg-text/5 hover:text-text"
         >
           <Eye size={16} aria-hidden />
         </Link>

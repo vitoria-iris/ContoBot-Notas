@@ -47,7 +47,7 @@ function Stepper({ current, reached, labels }: { current: number; reached: numbe
         return (
           <li key={label} aria-current={active ? "step" : undefined} className={`flex items-center ${index < labels.length - 1 ? "flex-1" : ""}`}>
             <span className="flex items-center gap-2">
-              <span className={`flex h-6 w-6 flex-none items-center justify-center rounded-full border font-mono text-[11px] transition-colors ${done ? "border-accent bg-accent text-bg" : active ? "border-accent text-accent" : index <= reached ? "border-border-strong text-text-3" : "border-border text-text-5"}`}>
+              <span className={`flex h-6 w-6 flex-none items-center justify-center rounded-full border font-mono text-[11px] transition-colors ${done ? "border-accent bg-accent text-cb-primaria-tinta" : active ? "border-accent text-accent" : index <= reached ? "border-border-strong text-text-3" : "border-border text-text-5"}`}>
                 {done ? <Check size={12} strokeWidth={3} aria-hidden /> : index + 1}
               </span>
               <span className={`text-[13px] max-sm:sr-only ${active ? "font-medium text-text" : done ? "text-text-3" : "text-text-4"}`}>{label}</span>

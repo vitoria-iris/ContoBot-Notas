@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CorvoWordmark } from "@/components/ui/corvo-logo";
+import { ContoBotLogo, ContoBotWordmark } from "@/components/ui/contobot-logo";
 import { rootMetadata } from "@/lib/root-metadata";
 import "./globals.css";
 
@@ -12,13 +12,13 @@ export const metadata = {
 
 export default function NotFound() {
   return (
-    <html lang="pt-BR" className="h-full antialiased">
+    <html data-theme="light" lang="pt-BR" className="h-full antialiased">
       <body className="min-h-full flex flex-col">
     <div className="min-h-screen bg-bg text-text font-sans flex flex-col">
       {/* Nav */}
       <nav className="border-b border-border-soft px-6 sm:px-10 py-4 flex items-center justify-between">
         <Link href="/pt">
-          <CorvoWordmark size={16} variant="green" />
+          <ContoBotWordmark size={16} />
         </Link>
         <Link
           href="/pt"
@@ -36,31 +36,13 @@ export default function NotFound() {
             <span
               className="text-[120px] sm:text-[160px] font-semibold tracking-[-0.05em] leading-none text-transparent"
               style={{
-                WebkitTextStroke: "1px #1f1f1f",
+                WebkitTextStroke: "1px var(--border-strong)",
               }}
             >
               404
             </span>
             <div className="absolute inset-0 flex items-center justify-center">
-              <svg
-                viewBox="14 13 50 37"
-                width="48"
-                height="36"
-                className="opacity-40"
-              >
-                <path
-                  d="M17 44L21 21L39 16L45 25L20 47Z"
-                  fill="currentColor"
-                  className="text-accent"
-                />
-                <path
-                  d="M39 16L45 25L61 26L45 30L41 44L20 47Z"
-                  fill="currentColor"
-                  className="text-accent"
-                  fillOpacity="0.4"
-                />
-                <circle cx="33" cy="24.5" r="2.4" fill="#0a0a0a" />
-              </svg>
+              <ContoBotLogo size={76} />
             </div>
           </div>
 
@@ -76,13 +58,13 @@ export default function NotFound() {
           <div className="flex items-center gap-3">
             <Link
               href="/pt"
-              className="inline-flex items-center justify-center bg-[#ededec] text-[#0a0a0a] px-5 py-2.5 rounded-[8px] text-[14px] font-medium transition-[color,background-color,border-color,opacity,transform,box-shadow] hover:opacity-90 hover:scale-[1.02] active:scale-[0.98]"
+              className="inline-flex items-center justify-center bg-accent text-cb-primaria-tinta px-5 py-2.5 rounded-[8px] text-[14px] font-medium transition-[color,background-color,border-color,opacity,transform,box-shadow] hover:opacity-90 hover:scale-[1.02] active:scale-[0.98]"
             >
               Ir para o início
             </Link>
             <Link
               href="/app"
-              className="inline-flex items-center justify-center border border-border-strong px-5 py-2.5 rounded-[8px] text-[14px] text-[#d4d4d4] transition-[color,background-color,border-color,opacity,transform,box-shadow] hover:bg-white/[0.04] hover:scale-[1.02] active:scale-[0.98]"
+              className="inline-flex items-center justify-center border border-border-strong px-5 py-2.5 rounded-[8px] text-[14px] text-text transition-[color,background-color,border-color,opacity,transform,box-shadow] hover:bg-text/[0.04] hover:scale-[1.02] active:scale-[0.98]"
             >
               Abrir painel
             </Link>

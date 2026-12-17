@@ -172,8 +172,8 @@ describe("NF-e and NFC-e pages", () => {
 
 describe("NFS-e page", () => {
   it.each([
-    ["pt", "Com a Corvo, você emite a nota de serviço (NFS-e)", "Lucro Presumido e Lucro Real não são atendidos."],
-    ["en", "With Corvo you issue the Brazilian service invoice (NFS-e)", "Lucro Presumido and Lucro Real are not supported."],
+    ["pt", "Com a ContoBot, você emite a nota de serviço (NFS-e)", "Lucro Presumido e Lucro Real não são atendidos."],
+    ["en", "With ContoBot you issue the Brazilian service invoice (NFS-e)", "Lucro Presumido and Lucro Real are not supported."],
   ])("answers in %s with server-rendered text, a facts table and links", async (locale, lead, regimes) => {
     const html = renderToStaticMarkup(await NfsePage(params(locale)));
     expect(html.match(/<h1/g)).toHaveLength(1);

@@ -126,7 +126,7 @@ function Steps({ state }: { state: State }) {
             )}
           >
             {step.complete && (
-              <svg viewBox="0 0 12 12" className="h-2.5 w-2.5 text-[#06110d]" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 6.4l2.4 2.3 4.6-5" /></svg>
+              <svg viewBox="0 0 12 12" className="h-2.5 w-2.5 text-cb-primaria-tinta" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 6.4l2.4 2.3 4.6-5" /></svg>
             )}
             {step.active && (
               <>
@@ -230,7 +230,7 @@ function Confirmation() {
         <div
           aria-hidden
           className="pointer-events-none absolute inset-0 opacity-40"
-          style={{ backgroundImage: "radial-gradient(rgba(255,255,255,0.06) 1px, transparent 1px)", backgroundSize: "18px 18px", maskImage: "linear-gradient(to bottom, black, transparent 55%)", WebkitMaskImage: "linear-gradient(to bottom, black, transparent 55%)" }}
+          style={{ backgroundImage: "radial-gradient(var(--border) 1px, transparent 1px)", backgroundSize: "18px 18px", maskImage: "linear-gradient(to bottom, black, transparent 55%)", WebkitMaskImage: "linear-gradient(to bottom, black, transparent 55%)" }}
         />
 
         <div className="relative flex flex-col items-center px-6 pb-9 pt-10 text-center sm:px-10">

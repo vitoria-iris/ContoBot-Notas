@@ -5,7 +5,7 @@ import type { Metadata } from "next";
  * sitemaps, canonicals and in-app redirects must keep using this host.
  */
 export const SITE_URL = "https://www.corvo.tech";
-export const SITE_NAME = "Corvo";
+export const SITE_NAME = "ContoBot";
 export const SEO_LOCALES = ["en", "pt"] as const;
 export type SeoLocale = (typeof SEO_LOCALES)[number];
 export const DEFAULT_SEO_LOCALE: SeoLocale = "pt";
@@ -14,7 +14,7 @@ export const ORGANIZATION_URL = SITE_URL;
 /** Official profiles for schema.org sameAs. The X profile is left out until its handle is confirmed in the repo or on the site. */
 export const ORGANIZATION_SAME_AS = ["https://github.com/corvo-technology"];
 /** Social-sharing card (1200x630), used by Open Graph and Twitter. */
-export const OG_IMAGE_PATH = "/og-corvo-1200x630.png";
+export const OG_IMAGE_PATH = "/og-contobot-1200x630.png";
 
 const OPEN_GRAPH_LOCALE: Record<SeoLocale, string> = { en: "en_US", pt: "pt_BR" };
 
@@ -29,10 +29,10 @@ export interface SiteCopy {
 
 export const SITE_COPY: Record<SeoLocale, SiteCopy> = {
   en: {
-    title: "Corvo: open source Brazil invoice API (NFS-e, NF-e, NFC-e)",
+    title: "ContoBot: open source invoice API for NFS-e, NF-e, NFC-e",
     description:
       "Issue NFS-e, NF-e and NFC-e for MEI and Simples Nacional by API or MCP. Open source (AGPL-3.0): self-host it or use the cloud, with 5 free invoices.",
-    ogAlt: "Corvo: open source Brazilian invoice API (NFS-e, NF-e and NFC-e)",
+    ogAlt: "ContoBot: open source Brazilian invoice API (NFS-e, NF-e and NFC-e)",
     tagline:
       "Open source (AGPL-3.0), self-hostable REST API and MCP server to issue Brazilian invoices (NFS-e, NF-e and NFC-e) for MEI and Simples Nacional companies.",
     keywords: [
@@ -49,10 +49,10 @@ export const SITE_COPY: Record<SeoLocale, SiteCopy> = {
     ],
   },
   pt: {
-    title: "Corvo: API open source de nota fiscal (NFS-e, NF-e, NFC-e)",
+    title: "ContoBot: API open source para NFS-e, NF-e e NFC-e",
     description:
       "Emita NFS-e, NF-e e NFC-e de MEI e Simples Nacional por API ou MCP. Open source (AGPL-3.0): self-hosted no seu servidor ou na nuvem, com 5 notas grátis.",
-    ogAlt: "Corvo: API open source de nota fiscal (NFS-e, NF-e e NFC-e)",
+    ogAlt: "ContoBot: API open source de nota fiscal (NFS-e, NF-e e NFC-e)",
     tagline:
       "API REST e servidor MCP open source (AGPL-3.0), com opção self-hosted, para emitir notas fiscais (NFS-e, NF-e e NFC-e) de empresas MEI e do Simples Nacional.",
     keywords: [
@@ -107,7 +107,7 @@ interface PageMetadataInput {
   locale: string;
   /** "" for the home, otherwise "/docs/invoices" etc. */
   path?: string;
-  /** Page title; the root layout appends " | Corvo". Use `absoluteTitle` for the home. */
+  /** Page title; the root layout appends " | ContoBot". Use `absoluteTitle` for the home. */
   title: string;
   absoluteTitle?: boolean;
   description: string;
@@ -127,11 +127,11 @@ const TITLE_TAIL: Record<SeoLocale, string[]> = {
 /** Sentences for short descriptions: the first product one that fits, then the free invoices one. */
 const DESCRIPTION_TAIL: Record<SeoLocale, { product: string[]; free: string }> = {
   en: {
-    product: [" Corvo is an open source API to issue NFS-e, NF-e and NFC-e for MEI and Simples Nacional.", " Corvo: open source NFS-e, NF-e and NFC-e API."],
+    product: [" ContoBot is an open source API to issue NFS-e, NF-e and NFC-e for MEI and Simples Nacional.", " ContoBot: open source NFS-e, NF-e and NFC-e API."],
     free: " The first 5 invoices are free.",
   },
   pt: {
-    product: [" A Corvo é uma API open source para emitir NFS-e, NF-e e NFC-e de MEI e Simples Nacional.", " Corvo: API open source de NFS-e, NF-e e NFC-e."],
+    product: [" A ContoBot é uma API open source para emitir NFS-e, NF-e e NFC-e de MEI e Simples Nacional.", " ContoBot: API open source de NFS-e, NF-e e NFC-e."],
     free: " As 5 primeiras notas são grátis.",
   },
 };
@@ -140,7 +140,7 @@ const MAX_TITLE = 60;
 const MIN_DESCRIPTION = 120;
 const MAX_DESCRIPTION = 160;
 
-/** Title of at least 30 characters (with " | Corvo"): a short one gets the product tail. */
+/** Title of at least 30 characters (with " | ContoBot"): a short one gets the product tail. */
 export function fitTitle(title: string, locale: SeoLocale, absolute = false): string {
   const suffix = absolute ? "" : ` | ${SITE_NAME}`;
   if (`${title}${suffix}`.length >= MIN_TITLE) return title;

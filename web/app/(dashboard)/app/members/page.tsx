@@ -240,7 +240,7 @@ export default function MembersPage() {
       {inviteResult && (
         <div role="status" className="banner banner-accent dash-in flex-col">
           <div className="flex items-start gap-2.5">
-            <span aria-hidden className="mt-0.5 flex h-5 w-5 flex-none items-center justify-center rounded-full bg-accent text-bg">
+            <span aria-hidden className="mt-0.5 flex h-5 w-5 flex-none items-center justify-center rounded-full bg-accent text-cb-primaria-tinta">
               <Check size={12} strokeWidth={3} />
             </span>
             <span className="text-[13.5px] text-text-2">

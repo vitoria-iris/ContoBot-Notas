@@ -66,7 +66,7 @@ export function Topbar({ page, menuOpen, onMenuToggle }: TopbarProps) {
           aria-label={t("Common.openMenu")}
           aria-expanded={menuOpen}
           aria-controls="app-sidebar"
-          className="-ml-2 flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg text-text-2 transition-colors hover:bg-white/5 hover:text-text lg:hidden"
+          className="-ml-2 flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg text-text-2 transition-colors hover:bg-text/5 hover:text-text lg:hidden"
         >
           <Menu size={19} aria-hidden />
         </button>
@@ -105,7 +105,7 @@ export function Topbar({ page, menuOpen, onMenuToggle }: TopbarProps) {
           disabled={busy}
           aria-label={t("Common.signOut")}
           title={t("Common.signOut")}
-          className="-mr-2 flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg text-text-3 transition-colors hover:bg-white/5 hover:text-text"
+          className="-mr-2 flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg text-text-3 transition-colors hover:bg-text/5 hover:text-text"
         >
           <LogOut size={16} aria-hidden />
         </button>

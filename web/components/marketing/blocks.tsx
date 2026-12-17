@@ -10,9 +10,9 @@ import { JsonLd } from "@/components/seo/json-ld";
  */
 
 export const PRIMARY_LINK =
-  "inline-flex items-center justify-center bg-accent text-[#06120d] px-5.5 py-3 rounded-[6px] text-[15px] font-semibold transition-[opacity,transform] hover:opacity-90 active:scale-[0.98] w-full sm:w-auto";
+  "inline-flex items-center justify-center bg-accent text-cb-primaria-tinta px-5.5 py-3 rounded-[6px] text-[15px] font-semibold transition-[opacity,transform] hover:opacity-90 active:scale-[0.98] w-full sm:w-auto";
 export const SECONDARY_LINK =
-  "inline-flex items-center justify-center border border-border-strong px-5.5 py-3 rounded-[6px] text-[15px] text-[#d4d4d4] transition-[background-color,transform] hover:bg-white/[0.04] active:scale-[0.98] w-full sm:w-auto";
+  "inline-flex items-center justify-center border border-border-strong px-5.5 py-3 rounded-[6px] text-[15px] text-text transition-[background-color,transform] hover:bg-text/[0.04] active:scale-[0.98] w-full sm:w-auto";
 
 export function MarketingShell({ children, jsonLd }: { children: ReactNode; jsonLd?: Record<string, unknown> }) {
   return (
@@ -55,7 +55,7 @@ export function StatusNote({ note, detail, tone = "dark" }: { note: string; deta
 
 export function Card({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="flex flex-col gap-2.5 rounded-[18px] border border-white/[0.08] bg-[#101010] p-6 shadow-[0_24px_50px_-26px_rgba(0,0,0,0.95)]">
+    <div className="flex flex-col gap-2.5 rounded-[18px] border border-text/[0.08] bg-surface p-6 shadow-[0_24px_50px_-26px_rgba(0,0,0,0.95)]">
       <h3 className="text-[17px] font-semibold tracking-[-0.01em] text-text">{title}</h3>
       <p className="text-[14.5px] leading-relaxed text-text-2">{children}</p>
     </div>

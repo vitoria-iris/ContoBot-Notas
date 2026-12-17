@@ -48,14 +48,14 @@ describe("landing FAQ", () => {
 
   it("covers municipalities, issuing (with email, certificate and regimes), several CNPJs, payment platforms and SDKs", () => {
     wrap("pt");
-    for (const question of ["A Corvo atende o município da minha empresa?", "A Corvo emite a nota por mim?", "Posso emitir notas para mais de um CNPJ na Corvo?", "Com quais plataformas de pagamento a Corvo se integra?", "A Corvo tem SDK para a minha linguagem ou MCP para agentes de IA?"])
+    for (const question of ["A ContoBot atende o município da minha empresa?", "A ContoBot emite a nota por mim?", "Posso emitir notas para mais de um CNPJ na ContoBot?", "Com quais plataformas de pagamento a ContoBot se integra?", "A ContoBot tem SDK para a minha linguagem ou MCP para agentes de IA?"])
       expect(screen.getByText(question)).toBeTruthy();
-    const issues = screen.getByText("A Corvo emite a nota por mim?").closest("details")!.textContent!;
+    const issues = screen.getByText("A ContoBot emite a nota por mim?").closest("details")!.textContent!;
     for (const part of ["certificado A1", "e-mail", "MEI e Simples Nacional"]) expect(issues).toContain(part);
     const companies = screen.getByText(/empresas ilimitadas/).textContent!;
     expect(companies).toContain("Só com notas avulsas, sem plano, a conta tem 1 empresa");
-    for (const platform of ["Stripe", "Woovi", "AbacatePay", "PushinPay", "Hotmart", "Kiwify"]) expect(screen.getByText(/A Corvo se integra com Stripe/).textContent).toContain(platform);
-    expect(screen.getByText(/A Corvo se integra com Stripe/).textContent).toMatch(/Mercado Pago, Asaas, Pagar\.me, Eduzz e Monetizze chegam em breve/);
+    for (const platform of ["Stripe", "Woovi", "AbacatePay", "PushinPay", "Hotmart", "Kiwify"]) expect(screen.getByText(/A ContoBot se integra com Stripe/).textContent).toContain(platform);
+    expect(screen.getByText(/A ContoBot se integra com Stripe/).textContent).toMatch(/Mercado Pago, Asaas, Pagar\.me, Eduzz e Monetizze chegam em breve/);
   });
 
   it.each(["pt", "en"] as const)("the invoice types answer names NFS-e, NF-e and NFC-e, says NF-e and NFC-e are in test, and links to both pages in %s", (locale) => {

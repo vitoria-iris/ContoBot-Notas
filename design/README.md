@@ -12,7 +12,7 @@ Aqui ficam os tokens em CSS, a marca e as regras de uso, para o ContoBot Notas f
 | `marca/contbot.svg` | Logo oficial: o arco-íris com dois olhos. |
 | `marca/favicon.svg` | Versão pequena do logo, para aba do navegador e ícones. |
 | `mascotes/arco-iris/` | Arte do mascote arco-íris, em PNG. |
-| `../web/app/contobot-theme.css` e `contobot-tokens.css` | Ponte para o Tailwind do painel (ainda não ligada; instruções no arquivo). O `contobot-tokens.css` é cópia de `tokens.css`: mantenha os dois iguais. |
+| `../web/app/contobot-theme.css` e `contobot-tokens.css` | Ponte para o Tailwind do painel (ativa no painel e nas páginas públicas). O `contobot-tokens.css` é cópia de `tokens.css`: mantenha os dois iguais. |
 | `../web/public/brand-contobot/` | Cópia do logo e do favicon para o painel usar. |
 
 ## Regras de uso

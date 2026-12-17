@@ -10,7 +10,7 @@ import { useAuth } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { CorvoWordmark } from "@/components/ui/corvo-logo";
+import { ContoBotWordmark } from "@/components/ui/contobot-logo";
 
 const REQUIRED = ["client_id", "redirect_uri", "state", "code_challenge", "code_challenge_method"] as const;
 
@@ -50,7 +50,7 @@ const TOOL_GROUPS = {
 function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center gap-6 bg-bg px-4 py-10 text-text">
-      <CorvoWordmark size={18} variant="green" />
+      <ContoBotWordmark size={18} />
       <Card className="w-full max-w-[460px] p-6">{children}</Card>
     </div>
   );

@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useTranslations, useLocale } from "next-intl";
 import { cn } from "@/lib/utils";
-import { CorvoWordmark } from "@/components/ui/corvo-logo";
+import { ContoBotWordmark } from "@/components/ui/contobot-logo";
 import { LocaleSwitcher } from "@/components/locale-switcher";
 import { REPO_URL } from "@/lib/repo";
 
@@ -26,13 +26,13 @@ export function Nav() {
     <nav
       className={cn(
         "sticky top-0 z-50 flex items-center justify-between px-6 sm:px-10 py-4",
-        "bg-[rgba(10,10,10,0.86)] backdrop-blur-md"
+        "bg-bg border-b border-border"
       )}
     >
       {/* Left */}
       <div className="flex items-center gap-8">
         <Link href={`/${locale}`}>
-          <CorvoWordmark size={16} variant="white" />
+          <ContoBotWordmark size={16} />
         </Link>
 
         {/* Desktop nav links */}
@@ -68,7 +68,7 @@ export function Nav() {
         </Link>
         <Link
           href="/login?mode=signup"
-          className="inline-flex items-center justify-center bg-[#ededec] text-[#0a0a0a] px-4 py-2 rounded-[7px] font-medium text-[14px] transition-[color,background-color,border-color,opacity,transform,box-shadow] hover:opacity-90 hover:scale-[1.02] active:scale-[0.98]"
+          className="inline-flex items-center justify-center bg-accent text-cb-primaria-tinta px-4 py-2 rounded-[7px] font-medium text-[14px] transition-[color,background-color,border-color,opacity,transform,box-shadow] hover:opacity-90 hover:scale-[1.02] active:scale-[0.98]"
         >
           {t("startFree")}
         </Link>
@@ -128,7 +128,7 @@ export function Nav() {
               </Link>
               <Link
                 href="/login?mode=signup"
-                className="inline-flex items-center justify-center bg-[#ededec] text-[#0a0a0a] px-4 py-2 rounded-[7px] font-medium text-[14px]"
+                className="inline-flex items-center justify-center bg-accent text-cb-primaria-tinta px-4 py-2 rounded-[7px] font-medium text-[14px]"
                 onClick={() => setMobileOpen(false)}
               >
                 {t("startFree")}

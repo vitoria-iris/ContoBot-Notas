@@ -83,7 +83,7 @@ export default function CompanyDetailPage() {
             {setup.items.map((item) => {
               const canAct = item.key === "certificate" ? can("nfse.certificates.manage") : can("nfse.companies.manage");
               return <li key={item.key} className="flex items-center gap-3.5 border-t border-border-soft py-3.5 first:border-t-0">
-                <span aria-hidden className={`flex h-6 w-6 flex-none items-center justify-center rounded-full border ${item.done ? "border-accent bg-accent text-bg" : "border-border-strong text-text-4"}`}>{item.done ? <Check size={13} strokeWidth={3} /> : null}</span>
+                <span aria-hidden className={`flex h-6 w-6 flex-none items-center justify-center rounded-full border ${item.done ? "border-accent bg-accent text-cb-primaria-tinta" : "border-border-strong text-text-4"}`}>{item.done ? <Check size={13} strokeWidth={3} /> : null}</span>
                 <div className="min-w-0 flex-1">
                   <p className={`text-[14px] ${item.done ? "text-text-3 line-through decoration-text-5" : "text-text"}`}>{t(`setup.items.${item.key}.title`)}{!item.done && <span className={`ml-2 rounded-full border px-2 py-px font-mono text-[10px] uppercase tracking-wider ${item.blocking ? "border-warn/40 text-warn" : "border-border-strong text-text-4"}`}>{t(item.blocking ? "setup.required" : "setup.recommended")}</span>}</p>
                   {!item.done && <p className="text-[12.5px] text-text-4">{t(`setup.items.${item.key}.hint`)}</p>}

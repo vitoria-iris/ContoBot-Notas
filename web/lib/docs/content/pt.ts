@@ -29,7 +29,7 @@ const ptWithRetiredCredits: DocsTree = {
     blocks: [
       {
         kind: "text",
-        body: "A API da Corvo permite cadastrar empresas (MEI e Simples Nacional), enviar certificados A1, calcular tributos antes de emitir, emitir notas fiscais de serviço (NFS-e) e acompanhar o ciclo de vida completo por webhooks. Agentes de IA como Claude Code, Cursor e Codex fazem o mesmo pelo servidor MCP (veja Agentes de IA).",
+        body: "A API da ContoBot permite cadastrar empresas (MEI e Simples Nacional), enviar certificados A1, calcular tributos antes de emitir, emitir notas fiscais de serviço (NFS-e) e acompanhar o ciclo de vida completo por webhooks. Agentes de IA como Claude Code, Cursor e Codex fazem o mesmo pelo servidor MCP (veja Agentes de IA).",
       },
       { kind: "heading", level: 2, body: "Quickstart" },
       { kind: "text", body: "Do cadastro à primeira nota, no ambiente de teste. O ambiente de teste não é simulado: ele emite de verdade na Produção Restrita da Sefin (sem valor fiscal), então a empresa precisa de certificado A1 ativo também em teste. Produção exige uma chave `corvo_live_`, a empresa e o certificado cadastrados em `live`, e créditos." },
@@ -143,7 +143,7 @@ const ptWithRetiredCredits: DocsTree = {
       title: "SDKs",
       description: "Bibliotecas oficiais para Node.js, Python, Go, PHP, Ruby, Rust, Java, Elixir e .NET.",
       blocks: [
-        { kind: "text", body: "A Corvo tem SDKs oficiais em nove linguagens. Eles chamam a mesma API descrita nesta documentação, com as mesmas operações, nomes de campo e regras fiscais, então todos os guias daqui valem para todos eles." },
+        { kind: "text", body: "A ContoBot tem SDKs oficiais em nove linguagens. Eles chamam a mesma API descrita nesta documentação, com as mesmas operações, nomes de campo e regras fiscais, então todos os guias daqui valem para todos eles." },
         { kind: "callout", tone: "accent", body: "OpenAPI: `https://corvo.tech/openapi.json` é o contrato completo da API pública (operações, esquemas de requisição e resposta, erros, headers de limite de uso). Cada operação tem um `operationId` estável, como `invoices_create` ou `customers_search`; os métodos dos SDKs seguem esses nomes. Baixe para gerar um cliente ou conferir um escrito à mão." },
         { kind: "heading", level: 2, body: "Instalação" },
         {
@@ -378,7 +378,7 @@ const ptWithRetiredCredits: DocsTree = {
             rows: [
               { name: "legalName", type: "string", required: true, description: "Razão social, até 200 caracteres, não vazia após trim." },
               { name: "taxId", type: "string", required: true, description: "CNPJ válido; normalizado antes de verificar duplicidade." },
-              { name: "taxRegime", type: "string", required: true, description: "`MEI` ou `Simples Nacional`. A Corvo atende só esses dois regimes: qualquer outro valor devolve `422` `ERROR_TAX_REGIME_NOT_SUPPORTED`." },
+              { name: "taxRegime", type: "string", required: true, description: "`MEI` ou `Simples Nacional`. A ContoBot atende só esses dois regimes: qualquer outro valor devolve `422` `ERROR_TAX_REGIME_NOT_SUPPORTED`." },
               { name: "tradeName", type: "string", required: false, description: "Até 200 caracteres." },
               { name: "municipalReg", type: "string ou null", required: false, description: "Opcional, e não vazia quando enviada. Fica guardada, mas **não vai na nota** a menos que `sendMunicipalReg` seja `true`. `null` limpa o valor (e desliga `sendMunicipalReg`)." },
               { name: "sendMunicipalReg", type: "boolean", required: false, description: "Padrão `false`. Envia a inscrição municipal na DPS só se o município registrou esta empresa no cadastro nacional e a Receita exigir; senão a nota é rejeitada (E0120)." },
@@ -386,7 +386,7 @@ const ptWithRetiredCredits: DocsTree = {
               { name: "defaultServiceCode", type: "string", required: false, description: "Código nacional (cTribNac) de exatamente 6 dígitos; padrão das novas notas. Sem ele, informe `service.code` na emissão." },
               { name: "simpleNational", type: "boolean", required: false, description: "Se omitido, acompanha o regime (`true` para MEI e Simples Nacional)." },
               { name: "specialRegime", type: "string", required: false, description: "Um valor entre `\"0\"` e `\"6\"` (regEspTrib, RTC v1.01): 0 Nenhum, 1 Ato Cooperado, 2 Estimativa, 3 Microempresa Municipal, 4 Notário ou Registrador, 5 Profissional Autônomo, 6 Sociedade de Profissionais." },
-              { name: "simplesRate", type: "string", required: false, description: "Obrigatório para `Simples Nacional`, ignorado para `MEI`. Alíquota efetiva total (%) do seu DAS, a que aparece no PGDAS-D, por exemplo `\"6.54\"` (0 a 100, no máximo 2 casas decimais). Vai em toda nota (`pTotTribSN`). A Corvo não calcula o DAS." },
+              { name: "simplesRate", type: "string", required: false, description: "Obrigatório para `Simples Nacional`, ignorado para `MEI`. Alíquota efetiva total (%) do seu DAS, a que aparece no PGDAS-D, por exemplo `\"6.54\"` (0 a 100, no máximo 2 casas decimais). Vai em toda nota (`pTotTribSN`). A ContoBot não calcula o DAS." },
               { name: "simplesIssRate", type: "string", required: false, description: "Opcional, só `Simples Nacional`. Alíquota efetiva de ISS (%) da sua faixa (1,80 a 5,00), necessária só quando algum cliente retém ISS. Ignorada para `MEI`." },
               { name: "address", type: "objeto", required: false, description: "`street` (200), `number` (20), `complement` (100), `district` (100), `city` (100), `state` (2) e `zip` (10), todos opcionais. UF válida, normalizada para maiúsculas. CEP com 8 dígitos, armazenado sem pontuação." },
             ],
@@ -751,7 +751,7 @@ console.log(res.status); // 204`,
               { name: "amount", type: "number", required: true, description: "Valor em reais, positivo, até 9999999999.99 e no máximo 2 casas decimais." },
               { name: "competenceDate", type: "string ISO 8601", required: true, description: "Data de competência válida. Sem `options.type`, não pode ser futura (`422` `ERROR_FUTURE_DATE`). Com `SCHEDULE` ou `RECURRING`, é a data da primeira execução, de amanhã em diante (veja Notas agendadas e recorrentes)." },
               { name: "discount", type: "number", required: false, description: "Desconto incondicional em reais, de 0 até o valor da nota, no máximo 2 casas decimais." },
-              { name: "deduction", type: "number", required: false, description: "Dedução da base do ISS declarada pelo emitente, em reais: maior que 0 e menor que `amount` menos `discount`, no máximo 2 casas decimais (`0` equivale a omitir). Vai na DPS em `vDedRed/vDR` e reduz a base de cálculo do ISS. A nota continua sendo emitida pelo valor total. O emitente responde pelo valor declarado; a Corvo não confere se a dedução é permitida. O IBS/CBS segue calculado sobre o valor sem a dedução. Veja Dedução da base do ISS." },
+              { name: "deduction", type: "number", required: false, description: "Dedução da base do ISS declarada pelo emitente, em reais: maior que 0 e menor que `amount` menos `discount`, no máximo 2 casas decimais (`0` equivale a omitir). Vai na DPS em `vDedRed/vDR` e reduz a base de cálculo do ISS. A nota continua sendo emitida pelo valor total. O emitente responde pelo valor declarado; a ContoBot não confere se a dedução é permitida. O IBS/CBS segue calculado sobre o valor sem a dedução. Veja Dedução da base do ISS." },
               { name: "purchaseOrder", type: "string", required: false, description: "Número do pedido, da ordem de compra ou da ordem de serviço que o cliente pediu para constar na nota, com até 60 caracteres em uma linha. Vai na DPS em `serv/infoCompl/xPed` e sai impresso no PDF. Não muda nenhum tributo." },
               { name: "notes", type: "string", required: false, description: "Texto livre impresso na nota como informação complementar, com até 2.000 caracteres (aceita quebra de linha). Vai na DPS em `serv/infoCompl/xInfComp`. Não muda nenhum tributo. Valor em branco equivale a omitir." },
               { name: "email", type: "boolean", required: false, description: "Solicita notificação; padrão `false`." },
@@ -1136,8 +1136,8 @@ console.log(data.status, data.netReceivableAmount); // "ready" "50.00"`,
         { kind: "text", body: "A NF-e (`type: \"nfe\"`) também pode ser agendada e repetida: envie `options.type` `SCHEDULE` ou `RECURRING` (e `options.recurrence`) junto com o corpo da NF-e, e `competenceDate` como o dia da primeira emissão (de amanhã em diante). A NF-e inteira é conferida na hora, igual ao `POST /v1/invoices/validate` (empresa pronta, destinatário com endereço completo, itens, pagamentos, XSD). Por isso uma nota com erro nunca vira agenda. A resposta é `202` com a agenda, que traz `type: \"nfe\"`." },
         { kind: "table", head: ["Situação", "Resultado"], rows: [
           ["A cada execução (09h, dias úteis)", "Emite a NF-e como foi salva, com uma Idempotency-Key feita da agenda e do dia: uma nova tentativa ou um reinício nunca emite a mesma nota duas vezes. O crédito é usado na execução."],
-          ["Itens e preço", "Ficam como foram salvos: a Corvo não controla estoque. Para mudar, use `PATCH /v1/schedules/:id` com `invoice` (cada campo enviado troca o campo guardado por inteiro, então mande a lista `items` completa)."],
-          ["A SEFAZ está fora do ar na execução", "Nada falha: a NF-e fica na fila como sempre e a Corvo envia quando a SEFAZ voltar."],
+          ["Itens e preço", "Ficam como foram salvos: a ContoBot não controla estoque. Para mudar, use `PATCH /v1/schedules/:id` com `invoice` (cada campo enviado troca o campo guardado por inteiro, então mande a lista `items` completa)."],
+          ["A SEFAZ está fora do ar na execução", "Nada falha: a NF-e fica na fila como sempre e a ContoBot envia quando a SEFAZ voltar."],
           ["A NF-e é recusada na execução (dados inválidos, empresa incompleta, `NFE_PRODUCTION_DISABLED`, sem créditos)", "A tentativa falha, é repetida no próximo dia útil e, depois de 3 tentativas seguidas que falharam, a agenda pausa e o workspace recebe um e-mail. Retome depois de resolver a causa."],
           ["`type: \"nfce\"` com `SCHEDULE` ou `RECURRING`", "`422` com `INVOICE_OPERATION_NOT_SUPPORTED`: a NFC-e é venda no balcão e se emite na hora."],
         ] },
@@ -1178,7 +1178,7 @@ console.log(data.status, data.netReceivableAmount); // "ready" "50.00"`,
     }
   }'` },
         { kind: "heading", level: 3, body: "Comércio exterior (`service.foreignTrade`)" },
-        { kind: "text", body: "Todo cliente no exterior exige o grupo de comércio exterior da DPS (`serv/comExt`). Sem ele a Sefin recusa a nota com a regra **E0330**, então a Corvo responde `422` em português antes de enfileirar, sem gastar crédito, listando o que falta. Envie `service.foreignTrade` junto de `customer.foreign`. Não há valor padrão: cada escolha é do emitente e, na dúvida, vale confirmar com o seu contador. O código `0` (\"desconhecido\") é recusado pela Sefin (E0333, E0341, E0343 e E0345), por isso a Corvo não o aceita." },
+        { kind: "text", body: "Todo cliente no exterior exige o grupo de comércio exterior da DPS (`serv/comExt`). Sem ele a Sefin recusa a nota com a regra **E0330**, então a ContoBot responde `422` em português antes de enfileirar, sem gastar crédito, listando o que falta. Envie `service.foreignTrade` junto de `customer.foreign`. Não há valor padrão: cada escolha é do emitente e, na dúvida, vale confirmar com o seu contador. O código `0` (\"desconhecido\") é recusado pela Sefin (E0333, E0341, E0343 e E0345), por isso a ContoBot não o aceita." },
         { kind: "table", head: ["Campo", "Regra"], rows: [
           ["`serviceMode`", "Modo de prestação (`mdPrestacao`): `1` Transfronteiriço; `2` Consumo no Brasil; `3` Movimento Temporário de Pessoas Físicas; `4` Consumo no Exterior; `5` Consumo concomitante no território nacional e exterior (só no leiaute da NT 009)."],
           ["`relationship`", "Vínculo entre prestador e tomador (`vincPrest`): `0` Sem vínculo com o Tomador/Prestador; `1` Controlada; `2` Controladora; `3` Coligada; `4` Matriz; `5` Filial ou sucursal; `6` Outro vínculo."],
@@ -1229,7 +1229,7 @@ console.log(data.status, data.netReceivableAmount); // "ready" "50.00"`,
   }'` },
         { kind: "text", body: "Sem o bloco, a resposta é `422` com o campo `service.foreignTrade` e a mensagem: \"Tomador no exterior exige as informações de comércio exterior (regra E0330 da Sefin). Informe service.foreignTrade com: service.foreignTrade.serviceMode, service.foreignTrade.relationship, service.foreignTrade.currency, service.foreignTrade.amountInCurrency, service.foreignTrade.supportMechanismProvider, service.foreignTrade.supportMechanismTaker, service.foreignTrade.temporaryGoodsMovement.\" Um código fora da lista, uma moeda que não tenha 3 posições ou o número da DI/RE em desacordo com `temporaryGoodsMovement` também voltam como `422`, campo a campo." },
         { kind: "text", body: "Dois leiautes: a NT 009 usa `nFatura` (`invoiceNumber`), `nContCambio` (`exchangeContractNumber`), `nDUIMP` e `nDUE` no lugar de `nDI` e `nRE` do leiaute v1.01. Os mesmos campos `importDeclarationNumber` e `exportRegistrationNumber` servem aos dois." },
-        { kind: "callout", tone: "warn", body: "A Corvo **não define sozinha a exportação de serviço** (`tribISSQN` 3): informar o cliente no exterior e o comércio exterior não muda a tributação da nota. Confirme o enquadramento com o seu contador. O bloco vale também em `POST /v1/invoices/calculate`, no lote, nas agendas e nas ferramentas MCP `nfse_issue`, `nfse_issue_batch` e `nfse_calculate` (campo `foreign_trade`, em snake_case)." },
+        { kind: "callout", tone: "warn", body: "A ContoBot **não define sozinha a exportação de serviço** (`tribISSQN` 3): informar o cliente no exterior e o comércio exterior não muda a tributação da nota. Confirme o enquadramento com o seu contador. O bloco vale também em `POST /v1/invoices/calculate`, no lote, nas agendas e nas ferramentas MCP `nfse_issue`, `nfse_issue_batch` e `nfse_calculate` (campo `foreign_trade`, em snake_case)." },
         { kind: "callout", tone: "accent", body: "Vale para nota avulsa, lote, agendas e a ferramenta `nfse_issue` do MCP (campo `customer.foreign`, em snake_case). Na planilha, use as colunas opcionais de cliente no exterior (veja Importar planilha). Uma nota aceita guarda o cliente no exterior nos clientes salvos (veja Clientes salvos)." },
         { kind: "heading", level: 2, body: "Substituir uma nota" },
         { kind: "text", body: "`POST /v1/invoices/:id/substitute` emite uma nota nova que substitui uma nota **autorizada**. A Receita cancela a original no mesmo ato em que autoriza a substituta, então não fica intervalo sem nota válida. A resposta é `202` com a substituta em `queued`, com `substitutesInvoiceId` apontando para a original." },
@@ -1302,9 +1302,9 @@ console.log(res.status, data.status, data.substitutesInvoiceId); // 202 "queued"
 }`,
           },
         },
-        { kind: "callout", tone: "warn", body: "O prazo para substituir e algumas regras (por exemplo, nota sem tomador identificado) são definidos por cada município. A Corvo não conhece esse prazo de antemão: se a Receita recusar, o código do erro vem na nota substituta. Envie `Idempotency-Key` para repetir a chamada sem emitir duas substitutas. No MCP, a ferramenta é `nfse_substitute`." },
+        { kind: "callout", tone: "warn", body: "O prazo para substituir e algumas regras (por exemplo, nota sem tomador identificado) são definidos por cada município. A ContoBot não conhece esse prazo de antemão: se a Receita recusar, o código do erro vem na nota substituta. Envie `Idempotency-Key` para repetir a chamada sem emitir duas substitutas. No MCP, a ferramenta é `nfse_substitute`." },
         { kind: "heading", level: 2, body: "Clientes salvos" },
-        { kind: "text", body: "Depois que uma nota com tomador é aceita, a Corvo guarda o CPF ou CNPJ, o nome e o e-mail desse cliente (uma NF-e aceita guarda também o endereço, o `indIeDest` e a inscrição estadual, para preencher a próxima NF-e). Na nota seguinte para o mesmo documento, basta enviar `customer.taxId`: o `name` vem do cadastro. O que você envia na requisição sempre vale, e a nota já emitida nunca muda." },
+        { kind: "text", body: "Depois que uma nota com tomador é aceita, a ContoBot guarda o CPF ou CNPJ, o nome e o e-mail desse cliente (uma NF-e aceita guarda também o endereço, o `indIeDest` e a inscrição estadual, para preencher a próxima NF-e). Na nota seguinte para o mesmo documento, basta enviar `customer.taxId`: o `name` vem do cadastro. O que você envia na requisição sempre vale, e a nota já emitida nunca muda." },
         { kind: "table", head: ["Regra", "Detalhe"], rows: [
           ["Escopo", "Um cadastro por documento em cada workspace e ambiente. `test` e `live` não se misturam."],
           ["Preenchimento", "O `name`, quando a requisição não traz nome, e o endereço, quando a requisição não traz nenhum endereço. O e-mail salvo não é usado para enviar a nota."],
@@ -1485,7 +1485,7 @@ console.log(res.status); // 200`,
     "deduction": 40,
     "competenceDate": "2026-10-20"
   }'` },
-        { kind: "callout", tone: "warn", body: "O emitente declara o valor e responde por ele: a Corvo emite o que foi informado, não confere se a dedução é permitida para o serviço ou para o município e não substitui o seu contador. A aceitação da dedução pelo município e pelo sistema nacional ainda não foi homologada na Produção Restrita; se a nota for rejeitada, o motivo fica em `lastErrorCode` e `lastErrorMessage`." },
+        { kind: "callout", tone: "warn", body: "O emitente declara o valor e responde por ele: a ContoBot emite o que foi informado, não confere se a dedução é permitida para o serviço ou para o município e não substitui o seu contador. A aceitação da dedução pelo município e pelo sistema nacional ainda não foi homologada na Produção Restrita; se a nota for rejeitada, o motivo fica em `lastErrorCode` e `lastErrorMessage`." },
         { kind: "heading", level: 2, body: "Schema Invoice" },
         { kind: "text", body: "Cada nota tem estes campos:" },
         {
@@ -2751,7 +2751,7 @@ const invoiceId = await emitirComRetry(pedido, \`pedido_\${pedido.externalId}_em
       blocks: [
         {
           kind: "text",
-          body: "A Corvo envia um `POST` JSON para a URL cadastrada. Responda com HTTP `2xx` em até 10 segundos; processamento demorado deve ser enfileirado pelo receptor.",
+          body: "A ContoBot envia um `POST` JSON para a URL cadastrada. Responda com HTTP `2xx` em até 10 segundos; processamento demorado deve ser enfileirado pelo receptor.",
         },
         { kind: "heading", level: 2, body: "Formato da requisição" },
         {
@@ -2801,7 +2801,7 @@ const invoiceId = await emitirComRetry(pedido, \`pedido_\${pedido.externalId}_em
             ["`nfse.invoice.documents_ready`", "`accessKey`, `nfseNumber`, `documentsReadyAt`."],
             ["`nfse.invoice.email_sent`", "`sentAt`."],
             ["`nfse.invoice.email_failed`", "Identificação e estado da nota."],
-            ["`nfse.invoice.fiscal_discrepancy`", "`invoiceId`, `status` e `differences[]` (`field`, `local`, `authorized`, `delta`, `kind`): diferença entre o cálculo da Corvo e a NFS-e autorizada, acima de R$ 0,01 por tributo. O XML autorizado não é alterado."],
+            ["`nfse.invoice.fiscal_discrepancy`", "`invoiceId`, `status` e `differences[]` (`field`, `local`, `authorized`, `delta`, `kind`): diferença entre o cálculo da ContoBot e a NFS-e autorizada, acima de R$ 0,01 por tributo. O XML autorizado não é alterado."],
             ["`nfse.invoice.cancelled`", "A nota foi cancelada; inclui `reason`. Quando o cancelamento foi feito direto no portal nacional, inclui também `source: \"portal\"`."],
             ["`nfse.invoice.cancellation_rejected`", "A Sefin recusou o cancelamento; a nota volta a `authorized`; inclui `errorCode` e `errorMessage`."],
             ["`nfse.invoice.taker_rejected`", "O tomador rejeitou a nota no portal nacional; a nota continua `authorized`; inclui `reason` (pode ser nulo) e `source: \"portal\"`."],
@@ -2889,15 +2889,15 @@ export function verifyWebhook(rawBody, signatureHeader, secret) {
       blocks: [
         {
           kind: "text",
-          body: "Conecte a conta da sua plataforma de pagamento à Corvo. Quando um pagamento é confirmado, a Corvo emite a NFS-e pelo mesmo caminho da API: valida a empresa e o certificado, consome um crédito do plano e envia a nota à prefeitura.",
+          body: "Conecte a conta da sua plataforma de pagamento à ContoBot. Quando um pagamento é confirmado, a ContoBot emite a NFS-e pelo mesmo caminho da API: valida a empresa e o certificado, consome um crédito do plano e envia a nota à prefeitura.",
         },
         { kind: "heading", level: 2, body: "Como funciona" },
         {
           kind: "list",
           items: [
-            "No painel da Corvo, abra Integrações, escolha a plataforma e conecte sua conta. Copie o endereço do webhook exibido na configuração.",
-            "Cadastre esse endereço no painel da plataforma de pagamento. A plataforma passa a avisar a Corvo a cada pagamento.",
-            "A Corvo confere a autenticação do aviso, guarda o evento e responde na hora. O processamento acontece em segundo plano.",
+            "No painel da ContoBot, abra Integrações, escolha a plataforma e conecte sua conta. Copie o endereço do webhook exibido na configuração.",
+            "Cadastre esse endereço no painel da plataforma de pagamento. A plataforma passa a avisar a ContoBot a cada pagamento.",
+            "A ContoBot confere a autenticação do aviso, guarda o evento e responde na hora. O processamento acontece em segundo plano.",
             "Se o pagamento está confirmado e existe uma regra de serviço, a nota é emitida. A competência é a data da confirmação (fuso de São Paulo).",
             "O mesmo pagamento nunca gera duas notas, mesmo que a plataforma reenvie o aviso.",
           ],
@@ -2907,22 +2907,22 @@ export function verifyWebhook(rawBody, signatureHeader, secret) {
         {
           kind: "list",
           items: [
-            "Não há credencial para informar. A Corvo gera um token de autenticação, exibido ao criar a conexão. Copie e guarde esse token. O ambiente `test` usa o sandbox da Woovi e `live` usa a conta de produção.",
+            "Não há credencial para informar. A ContoBot gera um token de autenticação, exibido ao criar a conexão. Copie e guarde esse token. O ambiente `test` usa o sandbox da Woovi e `live` usa a conta de produção.",
             "Na Woovi, crie um webhook com o `webhookUrl` da conexão e o evento de cobrança paga (`OPENPIX:CHARGE_COMPLETED`). Em Cabeçalhos HTTP, adicione o cabeçalho `Authorization` com o `webhookToken` no campo Valor.",
             "O tomador da nota é o cliente da cobrança, nunca quem pagou o Pix.",
             "Cada cobrança vira uma nota, identificada pelo `correlationID`. A descrição do serviço na nota é o `comment` da cobrança; sem ele, vale o padrão da empresa.",
-            "Reembolso: marque também `PIX_TRANSACTION_REFUND_SENT_CONFIRMED` no webhook. A Corvo liga o reembolso à venda pelo `endToEndId` do Pix. Reembolso parcial é ignorado.",
+            "Reembolso: marque também `PIX_TRANSACTION_REFUND_SENT_CONFIRMED` no webhook. A ContoBot liga o reembolso à venda pelo `endToEndId` do Pix. Reembolso parcial é ignorado.",
           ],
         },
         { kind: "heading", level: 3, body: "AbacatePay" },
         {
           kind: "list",
           items: [
-            "Credencial: `apiKey`, uma chave de API v2 da AbacatePay (Integração > API > + Nova chave) com as permissões `CUSTOMER:READ` e `PRODUCT:READ`. A Corvo gera o `webhookSecret` e exibe o endereço completo do webhook ao criar a conexão. Copie e guarde esse endereço.",
-            "Na AbacatePay, crie um webhook: cole o `webhookUrl` na URL e o segredo exibido ao criar a conexão no campo Secret, e marque `checkout.completed` e `transparent.completed`. A Corvo aceita a assinatura Standard Webhooks (`webhook-id`, `webhook-timestamp`, `webhook-signature`) e o formato antigo (`?webhookSecret=`).",
+            "Credencial: `apiKey`, uma chave de API v2 da AbacatePay (Integração > API > + Nova chave) com as permissões `CUSTOMER:READ` e `PRODUCT:READ`. A ContoBot gera o `webhookSecret` e exibe o endereço completo do webhook ao criar a conexão. Copie e guarde esse endereço.",
+            "Na AbacatePay, crie um webhook: cole o `webhookUrl` na URL e o segredo exibido ao criar a conexão no campo Secret, e marque `checkout.completed` e `transparent.completed`. A ContoBot aceita a assinatura Standard Webhooks (`webhook-id`, `webhook-timestamp`, `webhook-signature`) e o formato antigo (`?webhookSecret=`).",
             "O `devMode` do evento precisa bater com o ambiente da conexão: eventos de teste não emitem nota em uma conexão `live`, e o inverso também.",
-            "O webhook traz o CPF/CNPJ mascarado, então a Corvo consulta o cliente na AbacatePay com a sua chave e usa o documento completo. Se o cliente não tiver documento, a venda fica pendente (`customer_tax_id_missing`) ou sai sem tomador se a regra tiver `allowAnonymousCustomer`.",
-            "O `externalProductId` das regras é o `id` do item do checkout. A descrição do serviço na nota é o nome do produto (a Corvo o consulta pela chave); sem a permissão `PRODUCT:READ`, vale o padrão da empresa.",
+            "O webhook traz o CPF/CNPJ mascarado, então a ContoBot consulta o cliente na AbacatePay com a sua chave e usa o documento completo. Se o cliente não tiver documento, a venda fica pendente (`customer_tax_id_missing`) ou sai sem tomador se a regra tiver `allowAnonymousCustomer`.",
+            "O `externalProductId` das regras é o `id` do item do checkout. A descrição do serviço na nota é o nome do produto (a ContoBot o consulta pela chave); sem a permissão `PRODUCT:READ`, vale o padrão da empresa.",
             "Reembolso: marque também `checkout.refunded` e `transparent.refunded` no webhook. Sem o cancelamento automático, o reembolso ou a contestação depois da nota abre a pendência `refund_after_invoice` e a nota não é cancelada.",
           ],
         },
@@ -2930,20 +2930,20 @@ export function verifyWebhook(rawBody, signatureHeader, secret) {
         {
           kind: "list",
           items: [
-            "Não há credencial para informar. A Corvo gera o `webhookSecret` (já dentro do `webhookUrl`) e o `webhookToken`, exibido uma única vez ao criar a conexão. Copie e guarde os dois. A PushinPay não assina os avisos: a autenticação é o segredo no endereço mais o cabeçalho com o token.",
-            "Passe o `webhookUrl` da Corvo como `webhook_url` ao criar cada cobrança no seu sistema (Pix, boleto ou Pix recorrente). No painel da PushinPay, configure o cabeçalho personalizado `x-corvo-token` com o `webhookToken`.",
-            "Tudo chega por webhook: a Corvo não consulta a API da PushinPay. O aviso não traz ambiente, e-mail nem descrição; o ambiente é o da conexão, a descrição do serviço vem da regra ou do padrão da empresa, e a nota não é enviada por e-mail ao cliente automaticamente.",
+            "Não há credencial para informar. A ContoBot gera o `webhookSecret` (já dentro do `webhookUrl`) e o `webhookToken`, exibido uma única vez ao criar a conexão. Copie e guarde os dois. A PushinPay não assina os avisos: a autenticação é o segredo no endereço mais o cabeçalho com o token.",
+            "Passe o `webhookUrl` da ContoBot como `webhook_url` ao criar cada cobrança no seu sistema (Pix, boleto ou Pix recorrente). No painel da PushinPay, configure o cabeçalho personalizado `x-corvo-token` com o `webhookToken`.",
+            "Tudo chega por webhook: a ContoBot não consulta a API da PushinPay. O aviso não traz ambiente, e-mail nem descrição; o ambiente é o da conexão, a descrição do serviço vem da regra ou do padrão da empresa, e a nota não é enviada por e-mail ao cliente automaticamente.",
             "Cada cobrança paga (`status: paid`) vira uma nota, identificada pelo `id`. Cada parcela de uma cobrança recorrente tem seu próprio `id` e gera sua própria nota.",
-            "Reembolso: o estorno chega com `status: canceled`. Se a cobrança já estava paga, a Corvo trata como reembolso total (não dá para distinguir reembolso parcial); se nunca foi paga, o aviso é ignorado. Disputas (MED) não têm webhook e não são tratadas.",
+            "Reembolso: o estorno chega com `status: canceled`. Se a cobrança já estava paga, a ContoBot trata como reembolso total (não dá para distinguir reembolso parcial); se nunca foi paga, o aviso é ignorado. Disputas (MED) não têm webhook e não são tratadas.",
           ],
         },
         { kind: "heading", level: 3, body: "Stripe" },
         {
           kind: "list",
           items: [
-            "Credenciais: `apiKey`, uma chave restrita (`rk_...`) só com leitura em Charges, Customers, Checkout Sessions e Invoices, e `webhookSigningSecret`, o `whsec_...` do endpoint. A Corvo gera o `webhookSecret` e exibe o endereço completo do webhook ao criar a conexão. Copie e guarde esse endereço.",
-            "Passo a passo: (1) em Desenvolvedores > Chaves de API, crie a chave restrita só de leitura; (2) em Desenvolvedores > Webhooks, adicione um endpoint com o `webhookUrl` e os eventos `charge.succeeded`, `charge.refunded` e `charge.dispute.created`; (3) copie o `whsec_...` do endpoint e cole na Corvo.",
-            "A Corvo confere a assinatura `Stripe-Signature` (HMAC-SHA256, tolerância de 5 minutos) e o segredo da conexão no endereço.",
+            "Credenciais: `apiKey`, uma chave restrita (`rk_...`) só com leitura em Charges, Customers, Checkout Sessions e Invoices, e `webhookSigningSecret`, o `whsec_...` do endpoint. A ContoBot gera o `webhookSecret` e exibe o endereço completo do webhook ao criar a conexão. Copie e guarde esse endereço.",
+            "Passo a passo: (1) em Desenvolvedores > Chaves de API, crie a chave restrita só de leitura; (2) em Desenvolvedores > Webhooks, adicione um endpoint com o `webhookUrl` e os eventos `charge.succeeded`, `charge.refunded` e `charge.dispute.created`; (3) copie o `whsec_...` do endpoint e cole na ContoBot.",
+            "A ContoBot confere a assinatura `Stripe-Signature` (HMAC-SHA256, tolerância de 5 minutos) e o segredo da conexão no endereço.",
             "Cada cobrança (Charge) paga vira uma nota, identificada por `stripe_charge:<id>`. Só `charge.succeeded` com `status` `succeeded` e `paid` verdadeiro emite; Pix e boleto ainda pendentes são ignorados. Funciona com Checkout, Payment Links, assinaturas e Pix pelo Stripe.",
             "Só BRL: cobrança em outra moeda fica bloqueada com `unsupported_currency`.",
             "O `livemode` do evento precisa bater com o ambiente da conexão: eventos de teste não emitem nota em uma conexão `live`, e o inverso também.",
@@ -2956,13 +2956,13 @@ export function verifyWebhook(rawBody, signatureHeader, secret) {
         {
           kind: "list",
           items: [
-            "Credenciais: `token`, o token do webhook que você escolhe na Kiwify (use um valor longo e aleatório), e, opcionalmente, `invoiceValue` (`total` ou `mine`). A Corvo gera o `webhookSecret` e exibe o endereço completo do webhook ao criar a conexão. Copie e guarde esse endereço.",
-            "Passo a passo: (1) na Kiwify, em Apps > Webhooks, crie um webhook com o `webhookUrl`, escolhendo os produtos; (2) defina um token e cole o mesmo token na Corvo, marcando os gatilhos `compra_aprovada`, `compra_reembolsada` e `chargeback`; (3) use \"Testar Webhook\" para conferir. Não inclua vendas de afiliados nem de coprodução: a nota é só das suas vendas.",
-            "A Corvo confere a assinatura na query `?signature=` (HMAC-SHA1 do corpo cru, chave = `token`, hex minúsculo) e o segredo da conexão no endereço. A Kiwify não manda data na assinatura, então o reenvio é barrado por `order_id` + `webhook_event_type`.",
+            "Credenciais: `token`, o token do webhook que você escolhe na Kiwify (use um valor longo e aleatório), e, opcionalmente, `invoiceValue` (`total` ou `mine`). A ContoBot gera o `webhookSecret` e exibe o endereço completo do webhook ao criar a conexão. Copie e guarde esse endereço.",
+            "Passo a passo: (1) na Kiwify, em Apps > Webhooks, crie um webhook com o `webhookUrl`, escolhendo os produtos; (2) defina um token e cole o mesmo token na ContoBot, marcando os gatilhos `compra_aprovada`, `compra_reembolsada` e `chargeback`; (3) use \"Testar Webhook\" para conferir. Não inclua vendas de afiliados nem de coprodução: a nota é só das suas vendas.",
+            "A ContoBot confere a assinatura na query `?signature=` (HMAC-SHA1 do corpo cru, chave = `token`, hex minúsculo) e o segredo da conexão no endereço. A Kiwify não manda data na assinatura, então o reenvio é barrado por `order_id` + `webhook_event_type`.",
             "Cada compra aprovada (`order_approved`, `order_status` `paid`) vira uma nota, identificada por `kiwify:<order_id>`. Cada cobrança de assinatura tem um `order_id` novo e gera a sua própria nota; `subscription_renewed`, cancelamentos e período grátis são ignorados.",
             "Só BRL e comprador brasileiro: outra moeda fica bloqueada com `unsupported_currency`; sem CPF/CNPJ, com documento inválido ou comprador de outro país, a venda fica pendente (`customer_tax_id_missing`) ou sai sem tomador se a regra tiver `allowAnonymousCustomer`.",
             "Valor da nota: por padrão o total pago pelo comprador (`Commissions.charge_amount`). Com `invoiceValue` = `mine` usa a sua parte (`Commissions.my_commission`); se o aviso não trouxer esse valor, a venda vai para atenção em vez de usar o total.",
-            "A Kiwify não tem modo de teste: o \"Testar Webhook\" manda dados fictícios. Faça esse teste numa conexão de teste da Corvo, nunca numa conexão de produção.",
+            "A Kiwify não tem modo de teste: o \"Testar Webhook\" manda dados fictícios. Faça esse teste numa conexão de teste da ContoBot, nunca numa conexão de produção.",
             "Reembolso e chargeback ligam à venda pelo `order_id`. Com \"cancelar nota no reembolso\" ligado, o reembolso cancela a nota; sem isso (e no chargeback) a venda só é sinalizada (`refund_after_invoice`).",
           ],
         },
@@ -2970,12 +2970,12 @@ export function verifyWebhook(rawBody, signatureHeader, secret) {
         {
           kind: "list",
           items: [
-            "Credenciais: `hottok`, o token do webhook da sua conta Hotmart, e a opção `invoiceValue` (\"Valor da nota\": `total` ou `mine`). A Corvo gera o `webhookSecret` e exibe o endereço completo do webhook ao criar a conexão. Copie e guarde esse endereço.",
-            "Passo a passo: (1) em Ferramentas > Webhook, cadastre o `webhookUrl` para todos os produtos, com os eventos de compra aprovada, compra completa, reembolso, chargeback e protesto; (2) copie o `hottok` e cole na Corvo; (3) envie um teste pela Hotmart.",
-            "A Hotmart não assina o webhook: a Corvo confere o cabeçalho `X-HOTMART-HOTTOK` e o segredo da conexão no endereço, os dois em tempo constante. Eventos que a Corvo não trata recebem resposta de sucesso e são ignorados, para a Hotmart não desativar o webhook.",
+            "Credenciais: `hottok`, o token do webhook da sua conta Hotmart, e a opção `invoiceValue` (\"Valor da nota\": `total` ou `mine`). A ContoBot gera o `webhookSecret` e exibe o endereço completo do webhook ao criar a conexão. Copie e guarde esse endereço.",
+            "Passo a passo: (1) em Ferramentas > Webhook, cadastre o `webhookUrl` para todos os produtos, com os eventos de compra aprovada, compra completa, reembolso, chargeback e protesto; (2) copie o `hottok` e cole na ContoBot; (3) envie um teste pela Hotmart.",
+            "A Hotmart não assina o webhook: a ContoBot confere o cabeçalho `X-HOTMART-HOTTOK` e o segredo da conexão no endereço, os dois em tempo constante. Eventos que a ContoBot não trata recebem resposta de sucesso e são ignorados, para a Hotmart não desativar o webhook.",
             "Cada compra paga vira uma nota, identificada por `hotmart:<transaction>`. `PURCHASE_APPROVED` e `PURCHASE_COMPLETE` são a mesma venda e nunca geram nota dobrada. Em assinatura, cada cobrança tem a sua `transaction` e gera uma nota.",
             "Só emite quando `invoice_by` é `SELLER`. Se a Hotmart emite a nota (`HOTMART` ou `business_model` `R`), a venda fica bloqueada com `seller_not_issuer`. Avisos de afiliado, sem comprador e sem preço, são ignorados.",
-            "Só BRL. Comprador estrangeiro, ou documento que não seja CPF/CNPJ, vai para completar dados (`customer_tax_id_missing`): a Corvo não emite sozinha para estrangeiros. O CPF/CNPJ só chega se o checkout pedir esse dado.",
+            "Só BRL. Comprador estrangeiro, ou documento que não seja CPF/CNPJ, vai para completar dados (`customer_tax_id_missing`): a ContoBot não emite sozinha para estrangeiros. O CPF/CNPJ só chega se o checkout pedir esse dado.",
             "Valor da nota: `total` usa o valor pago (`full_price`); `mine` (\"minha parte\") desconta as comissões de coprodutor e afiliado. Se as comissões não vierem no aviso, a venda vai para atenção e não emite.",
             "Reembolso (`PURCHASE_REFUNDED`) e chargeback (`PURCHASE_CHARGEBACK`) cancelam a nota só se a regra tiver o cancelamento automático ligado; reembolso parcial é ignorado. Protesto (`PURCHASE_PROTEST`) só sinaliza a venda, sem cancelar.",
             "A Hotmart não informa o ambiente no aviso: vale o ambiente escolhido na conexão. Os campos dos avisos ainda precisam ser confirmados com um aviso real.",
@@ -2984,7 +2984,7 @@ export function verifyWebhook(rawBody, signatureHeader, secret) {
         { kind: "heading", level: 2, body: "Vendas que precisam de atenção" },
         {
           kind: "text",
-          body: "Quando uma venda não pode virar nota sozinha, consulte a pendência e o motivo na lista de vendas da integração, no painel da Corvo.",
+          body: "Quando uma venda não pode virar nota sozinha, consulte a pendência e o motivo na lista de vendas da integração, no painel da ContoBot.",
         },
         {
           kind: "table",
@@ -2999,19 +2999,19 @@ export function verifyWebhook(rawBody, signatureHeader, secret) {
             ["`before_active_from`", "O pagamento é anterior à data de início da conexão. Nenhuma nota é emitida."],
             ["`refunded` / `disputed`", "O pagamento foi reembolsado ou contestado antes da nota. Nenhuma nota é emitida."],
             ["`refund_after_invoice`", "Reembolso ou contestação chegou depois da nota e o cancelamento automático está desligado. A nota continua autorizada. Para cancelar, solicite o cancelamento na página da nota; para os próximos reembolsos, ative o cancelamento automático nas configurações da integração (contestação nunca cancela)."],
-            ["`cancel_requested`", "Nada a fazer: a Corvo pediu o cancelamento da nota (motivo \"Cancelado por reembolso\"). Acompanhe o resultado na página da nota."],
+            ["`cancel_requested`", "Nada a fazer: a ContoBot pediu o cancelamento da nota (motivo \"Cancelado por reembolso\"). Acompanhe o resultado na página da nota."],
             ["`cancel_failed`", "Não foi possível pedir o cancelamento (por exemplo, a nota está num estado que não permite). Veja a nota e, se puder cancelar, tente novamente pelo painel."],
           ],
         },
         {
           kind: "callout",
           tone: "warn",
-          body: "Por padrão, reembolso ou contestação não cancela a nota. Para cancelar sozinho no reembolso, ative o cancelamento automático por reembolso nas configurações da integração: a Corvo pede o cancelamento com o motivo \"Cancelado por reembolso\" (o crédito da nota não volta). Contestação nunca cancela. Para cancelar manualmente, solicite o cancelamento na página da nota.",
+          body: "Por padrão, reembolso ou contestação não cancela a nota. Para cancelar sozinho no reembolso, ative o cancelamento automático por reembolso nas configurações da integração: a ContoBot pede o cancelamento com o motivo \"Cancelado por reembolso\" (o crédito da nota não volta). Contestação nunca cancela. Para cancelar manualmente, solicite o cancelamento na página da nota.",
         },
         {
           kind: "callout",
           tone: "accent",
-          body: "O ambiente (`test` ou `live`) é definido na conexão. Se a plataforma informar que o evento é de outro ambiente, a Corvo descarta o evento e não emite nota.",
+          body: "O ambiente (`test` ou `live`) é definido na conexão. Se a plataforma informar que o evento é de outro ambiente, a ContoBot descarta o evento e não emite nota.",
         },
         { kind: "heading", level: 2, body: "Pela API" },
         {
@@ -3084,11 +3084,11 @@ curl -X POST "$BASE_URL/v1/integrations/connections/$CONNECTION_ID/activate" -H 
     },
     "mcp": {
       "title": "Agentes de IA (MCP)",
-      "description": "Conecte Claude Code, Claude Desktop, Cursor, VS Code, Codex e Windsurf à Corvo por OAuth.",
+      "description": "Conecte Claude Code, Claude Desktop, Cursor, VS Code, Codex e Windsurf à ContoBot por OAuth.",
       "blocks": [
         {
           "kind": "text",
-          "body": "O servidor MCP da Corvo deixa agentes de IA (Claude Code, Cursor e outros clientes MCP) emitirem e consultarem NFS-e em nome de um usuário, sem você escrever integração. O agente se conecta por OAuth: abre o navegador, você entra na Corvo, escolhe o workspace e aprova. Nenhuma chave de API é copiada."
+          "body": "O servidor MCP da ContoBot deixa agentes de IA (Claude Code, Cursor e outros clientes MCP) emitirem e consultarem NFS-e em nome de um usuário, sem você escrever integração. O agente se conecta por OAuth: abre o navegador, você entra na ContoBot, escolhe o workspace e aprova. Nenhuma chave de API é copiada."
         },
         {
           "kind": "heading",
@@ -3138,7 +3138,7 @@ curl -X POST "$BASE_URL/v1/integrations/connections/$CONNECTION_ID/activate" -H 
           "kind": "list",
           "items": [
             "Abra Configurações → Conectores (Connectors).",
-            "Clique em Adicionar conector personalizado, informe um nome (Corvo) e cole a URL do servidor.",
+            "Clique em Adicionar conector personalizado, informe um nome (ContoBot) e cole a URL do servidor.",
             "Clique em Conectar e aprove o acesso no navegador.",
             "URL: `https://api.corvo.tech/mcp`"
           ]
@@ -3146,21 +3146,21 @@ curl -X POST "$BASE_URL/v1/integrations/connections/$CONNECTION_ID/activate" -H 
         {
           "kind": "callout",
           "tone": "warn",
-          "body": "Ainda não verificado com o OAuth da Corvo: os formatos de VS Code, Codex, Windsurf e Claude Desktop seguem a documentação pública de cada cliente e o painel. Se algum não conectar, use o painel (Agentes de IA) e nos avise."
+          "body": "Ainda não verificado com o OAuth da ContoBot: os formatos de VS Code, Codex, Windsurf e Claude Desktop seguem a documentação pública de cada cliente e o painel. Se algum não conectar, use o painel (Agentes de IA) e nos avise."
         },
         {
           "kind": "code",
           "label": "Prompt de teste",
           "language": "text",
-          "code": "Liste minhas empresas na Corvo e emita uma NFS-e de teste de R$ 100."
+          "code": "Liste minhas empresas na ContoBot e emita uma NFS-e de teste de R$ 100."
         },
         {
           "kind": "list",
           "items": [
             "Adicione o servidor no agente com a URL `https://api.corvo.tech/mcp`.",
-            "O agente abre o navegador na tela de aprovação da Corvo. Se você não estiver logado, entre primeiro; depois volta para a aprovação.",
+            "O agente abre o navegador na tela de aprovação da ContoBot. Se você não estiver logado, entre primeiro; depois volta para a aprovação.",
             "Escolha o workspace e clique em Permitir (ou Negar).",
-            "Volte ao agente. Ele já recebe as ferramentas da Corvo."
+            "Volte ao agente. Ele já recebe as ferramentas da ContoBot."
           ]
         },
         {
@@ -3205,7 +3205,7 @@ curl -X POST "$BASE_URL/v1/integrations/connections/$CONNECTION_ID/activate" -H 
         },
         {
           "kind": "text",
-          "body": "Os dois escopos opcionais aparecem como caixas separadas na tela de aprovação e vêm desmarcados. Se você permitir, o agente pode enviar o certificado. A Corvo guarda criptografado e nunca devolve a senha. Conexões antigas continuam funcionando; para usar as ferramentas novas, conecte o agente de novo e marque a caixa. Em instalações self-hosted (sem cobrança), a compra de créditos não é oferecida."
+          "body": "Os dois escopos opcionais aparecem como caixas separadas na tela de aprovação e vêm desmarcados. Se você permitir, o agente pode enviar o certificado. A ContoBot guarda criptografado e nunca devolve a senha. Conexões antigas continuam funcionando; para usar as ferramentas novas, conecte o agente de novo e marque a caixa. Em instalações self-hosted (sem cobrança), a compra de créditos não é oferecida."
         },
         {
           "kind": "text",
@@ -3471,7 +3471,7 @@ curl -X POST "$BASE_URL/v1/integrations/connections/$CONNECTION_ID/activate" -H 
               "O perfil salvo (mesma regra dos três códigos)"
             ],
             ["`mei_limit_get`", "`nfse:read`", "`company_id` ou `tax_id`, `year?`", "O teto anual do MEI (R$ 81.000): `limit`, `revenue { total, corvo, portal, manual }`, `remaining`, `percentUsed`, `status`; `{ applicable: false }` para empresa que não é MEI"],
-            ["`mei_limit_set_manual_revenue`", "`nfse:write`", "`company_id` ou `tax_id`, `year`, `amount` (reais faturados fora da Corvo)", "Troca o valor informado do ano (0 limpa) e devolve o teto atualizado"],
+            ["`mei_limit_set_manual_revenue`", "`nfse:write`", "`company_id` ou `tax_id`, `year`, `amount` (reais faturados fora da ContoBot)", "Troca o valor informado do ano (0 limpa) e devolve o teto atualizado"],
             ["`company_numbering_check`", "`nfse:read`", "`company_id` ou `tax_id`", "Pergunta ao governo se os próximos números de DPS já foram usados; só leitura, não muda nada"],
             ["`webhook_deliveries_list`", "`nfse:read`", "`invoice_id?`, `event_type?`, `status?`, `hours?` (padrão 24, até 30 dias), `limit?`, `cursor?`", "`{ deliveries, next_cursor }`"],
             ["`webhook_delivery_retry`", "`nfse:write`", "`delivery_id`", "`{ delivery_id, retried: true }`; entrega com mais de 30 dias responde `WEBHOOK_DELIVERY_CONTENT_ERASED`"],
@@ -3569,7 +3569,7 @@ curl -X POST "$BASE_URL/v1/integrations/connections/$CONNECTION_ID/activate" -H 
         {
           "kind": "list",
           "items": [
-            "A senha do certificado fica no cofre do agente. A Corvo guarda criptografado e nunca devolve a senha nem o arquivo.",
+            "A senha do certificado fica no cofre do agente. A ContoBot guarda criptografado e nunca devolve a senha nem o arquivo.",
             "O certificado é validado como no site: um ativo por empresa e ambiente, e o novo substitui o anterior (a resposta avisa).",
             "O pagamento é sempre feito por você, com cartão ou Pix. O agente só mostra o QR Code ou o link; depois consulta `payment_status` até a confirmação.",
             "Antes de cobrar, o agente deve confirmar com você o valor e a quantidade de créditos. Quando faltar crédito, `nfse_issue` sugere `credits_purchase`."
@@ -3582,7 +3582,7 @@ curl -X POST "$BASE_URL/v1/integrations/connections/$CONNECTION_ID/activate" -H 
         },
         {
           "kind": "text",
-          "body": "Em Configurações → Auditoria (só para o papel admin), a Corvo lista as ações que mudam algo na conta, venham do site, da API ou de um agente: empresas, certificados, notas, cobranças, acessos e envios ao contador. Cada linha mostra quando, quem (pessoa, agente com a pessoa que o autorizou, chave de API ou Sistema), a ação e o item. Consultas e listagens não entram. Senhas e certificados nunca são gravados. Os eventos ficam por 1 ano."
+          "body": "Em Configurações → Auditoria (só para o papel admin), a ContoBot lista as ações que mudam algo na conta, venham do site, da API ou de um agente: empresas, certificados, notas, cobranças, acessos e envios ao contador. Cada linha mostra quando, quem (pessoa, agente com a pessoa que o autorizou, chave de API ou Sistema), a ação e o item. Consultas e listagens não entram. Senhas e certificados nunca são gravados. Os eventos ficam por 1 ano."
         },
         {
           "kind": "heading",
@@ -3602,11 +3602,11 @@ curl -X POST "$BASE_URL/v1/integrations/connections/$CONNECTION_ID/activate" -H 
     },
     "llms": {
       "title": "Integrar com IA (llms.txt)",
-      "description": "Entregue o llms.txt ao seu agente de código e deixe que ele implemente a integração com a Corvo.",
+      "description": "Entregue o llms.txt ao seu agente de código e deixe que ele implemente a integração com a ContoBot.",
       "blocks": [
         {
           "kind": "text",
-          "body": "A Corvo publica a documentação em um formato feito para agentes de IA que programam. Entregue o endereço ao seu agente (Claude Code, Cursor, Codex, Copilot e outros) e ele lê a API e escreve a integração no seu projeto, seguindo as mesmas regras desta documentação."
+          "body": "A ContoBot publica a documentação em um formato feito para agentes de IA que programam. Entregue o endereço ao seu agente (Claude Code, Cursor, Codex, Copilot e outros) e ele lê a API e escreve a integração no seu projeto, seguindo as mesmas regras desta documentação."
         },
         {
           "kind": "heading",
@@ -3646,7 +3646,7 @@ curl -X POST "$BASE_URL/v1/integrations/connections/$CONNECTION_ID/activate" -H 
           "kind": "code",
           "label": "Prompt",
           "language": "text",
-          "code": "Leia https://www.corvo.tech/llms-full.txt (a documentação da API de NFS-e da Corvo) e integre a emissão de notas neste projeto.\n\nMinha stack e onde as notas são criadas: [descreva a linguagem/framework e o ponto do código em que um pedido ou venda vira nota].\n\nSiga estas regras:\n- Use o ambiente de teste. Leia a chave da variável de ambiente CORVO_API_KEY (começa com corvo_test_). Nunca escreva uma chave no código, nos testes ou em commits.\n- Cadastre a empresa uma única vez com POST /v1/companies (taxId, taxRegime, municipalityCode) e guarde o id.\n- Antes de emitir, chame POST /v1/invoices/calculate e mostre os tributos quando fizer sentido.\n- Emita com POST /v1/invoices e envie um Idempotency-Key montado com o id do meu pedido, para que uma nova tentativa nunca crie uma segunda nota.\n- A emissão é assíncrona: salve o id da nota e atualize o status pelos webhooks nfse.invoice.authorized e nfse.invoice.rejected (verifique a assinatura) ou consultando GET /v1/invoices/:id.\n- Trate os erros documentados (validação, 409, 429 com Retry-After) e nunca registre em log documentos de clientes.\n- Escreva testes com HTTP simulado. Não chame o ambiente live.\n\nAo terminar, liste os arquivos que mudou e o que ainda preciso configurar (URL do webhook, variáveis de ambiente)."
+          "code": "Leia https://www.corvo.tech/llms-full.txt (a documentação da API de NFS-e da ContoBot) e integre a emissão de notas neste projeto.\n\nMinha stack e onde as notas são criadas: [descreva a linguagem/framework e o ponto do código em que um pedido ou venda vira nota].\n\nSiga estas regras:\n- Use o ambiente de teste. Leia a chave da variável de ambiente CORVO_API_KEY (começa com corvo_test_). Nunca escreva uma chave no código, nos testes ou em commits.\n- Cadastre a empresa uma única vez com POST /v1/companies (taxId, taxRegime, municipalityCode) e guarde o id.\n- Antes de emitir, chame POST /v1/invoices/calculate e mostre os tributos quando fizer sentido.\n- Emita com POST /v1/invoices e envie um Idempotency-Key montado com o id do meu pedido, para que uma nova tentativa nunca crie uma segunda nota.\n- A emissão é assíncrona: salve o id da nota e atualize o status pelos webhooks nfse.invoice.authorized e nfse.invoice.rejected (verifique a assinatura) ou consultando GET /v1/invoices/:id.\n- Trate os erros documentados (validação, 409, 429 com Retry-After) e nunca registre em log documentos de clientes.\n- Escreva testes com HTTP simulado. Não chame o ambiente live.\n\nAo terminar, liste os arquivos que mudou e o que ainda preciso configurar (URL do webhook, variáveis de ambiente)."
         },
         {
           "kind": "heading",

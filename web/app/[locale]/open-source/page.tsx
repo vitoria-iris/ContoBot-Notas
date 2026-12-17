@@ -61,11 +61,11 @@ export default async function OpenSourcePage({ params }: Props) {
       <section aria-labelledby="comparacao" className="border-y border-border-soft px-6 py-16 sm:px-10 sm:py-20">
         <div className="mx-auto max-w-[1120px]">
           <h2 id="comparacao" className={sectionTitle}>{t("table.title")}</h2>
-          <div className="mt-10 overflow-x-auto rounded-[18px] border border-white/[0.08] bg-[#101010]">
+          <div className="mt-10 overflow-x-auto rounded-[18px] border border-text/[0.08] bg-surface">
             <table className="w-full min-w-[640px] border-collapse text-left text-[14.5px] leading-relaxed">
               <caption className="sr-only">{t("table.caption")}</caption>
               <thead>
-                <tr className="border-b border-white/[0.08] text-text">
+                <tr className="border-b border-text/[0.08] text-text">
                   <th scope="col" className="w-[20%] p-4 font-semibold">{t("table.topic")}</th>
                   {SIDES.map((side) => (
                     <th key={side} scope="col" className="w-[40%] p-4 font-semibold">{t(`table.${side}`)}</th>
@@ -74,7 +74,7 @@ export default async function OpenSourcePage({ params }: Props) {
               </thead>
               <tbody>
                 {ROWS.map((row) => (
-                  <tr key={row} className="border-b border-white/[0.06] align-top last:border-0">
+                  <tr key={row} className="border-b border-text/[0.06] align-top last:border-0">
                     <th scope="row" className="p-4 font-medium text-text-3">{t(`table.rows.${row}.label`)}</th>
                     {SIDES.map((side) => (
                       <td key={side} className="p-4 text-text-2">{t(`table.rows.${row}.${side}`, prices)}</td>
@@ -92,7 +92,7 @@ export default async function OpenSourcePage({ params }: Props) {
           <h2 id="quando-escolher" className={sectionTitle}>{t("choose.title")}</h2>
           <div className="mt-10 grid gap-3.5 md:grid-cols-2">
             {SIDES.map((side) => (
-              <div key={side} className="rounded-[18px] border border-white/[0.08] bg-[#101010] p-6">
+              <div key={side} className="rounded-[18px] border border-text/[0.08] bg-surface p-6">
                 <h3 className="text-[17px] font-semibold tracking-[-0.01em] text-text">{t(`choose.${side}.title`)}</h3>
                 <ul className="mt-4 flex list-disc flex-col gap-2 pl-5 text-[14.5px] leading-relaxed text-text-2">
                   {BULLETS.map((id) => <li key={id}>{t(`choose.${side}.items.${id}`)}</li>)}

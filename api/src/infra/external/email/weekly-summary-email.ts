@@ -1,24 +1,19 @@
-import { escapeHtml, type RenderedEmail } from './email-templates';
+import { escapeHtml, LOGO_URL, type RenderedEmail } from './email-templates';
 
-/**
- * The weekly summary: a personal note from the founder, in Corvo's look (dark header with the
- * mark and mint accent, warm paper behind a white card). Email-safe: tables, inline styles,
- * 600px, text/plain twin, and a dark-mode override for the clients that honor it.
- */
+/** Weekly summary with inline styles and a plain-text version. */
 
-const LOGO_URL = 'https://www.corvo.tech/icon-192.png';
-const INK = '#0d0d0c';
-const INK_2 = '#4a4944';
-const MUTED = '#77756d';
-const PAPER = '#e9e7df';
-const LINE = '#ecebe4';
-const MINT = '#4ddba7';
-const GREEN_TEXT = '#1d7a52';
+const INK = '#0b3b3c';
+const INK_2 = '#1f2b2d';
+const MUTED = '#596466';
+const PAPER = '#f6f7f8';
+const LINE = '#e6eaeb';
+const MINT = '#47ccb0';
+const GREEN_TEXT = '#0e7c7b';
 const RED_TEXT = '#b4532e';
 const WARN_BG = '#fbf6e6';
 const WARN_LINE = '#eadfae';
 const FONT =
-  "'Instrument Sans',-apple-system,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif";
+  "'Inter',-apple-system,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif";
 
 export type WeeklyChange =
   | { kind: 'none' }
@@ -119,10 +114,10 @@ function changeLine(stats: NonNullable<WeeklySummaryEmailInput['stats']>): {
 
 function subjectOf(input: WeeklySummaryEmailInput): string {
   if (input.stats)
-    return `Sua semana na Corvo: ${plural(input.stats.count, 'nota', 'notas')}, ${input.stats.total}`;
+    return `Sua semana na ContoBot: ${plural(input.stats.count, 'nota', 'notas')}, ${input.stats.total}`;
   return input.attention.length > 0
-    ? `Sua semana na Corvo: ${input.attention.length === 1 ? 'algo pede' : 'alguns pontos pedem'} atenção`
-    : 'Sua semana na Corvo: semana tranquila';
+    ? `Sua semana na ContoBot: ${input.attention.length === 1 ? 'algo pede' : 'alguns pontos pedem'} atenção`
+    : 'Sua semana na ContoBot: semana tranquila';
 }
 
 function sectionTitle(label: string): string {
@@ -198,7 +193,7 @@ export function bigNumbers(count: number, total: string): string {
 
 const DARK_CSS = `
 @media (prefers-color-scheme: dark) {
-  body, .page { background:#0a0a0a !important; }
+  body, .page { background:#0b3b3c !important; }
   .card { background:#121212 !important; border-color:#262626 !important; }
   .ink { color:#ededec !important; }
   .soft { color:#b8b8b4 !important; }
@@ -265,19 +260,19 @@ ${change ? `<tr><td style="padding:10px 32px 0;font-family:${FONT};font-size:14p
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;font-size:1px;line-height:1px;color:${PAPER}">${escapeHtml(preheader)}${'&nbsp;&zwnj;'.repeat(40)}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="page" style="background:${PAPER}"><tr><td align="center" style="padding:28px 12px 40px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px">
-<tr><td style="padding:0 4px 16px"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td style="vertical-align:middle"><img src="${LOGO_URL}" width="36" height="36" alt="Corvo" style="display:block;border:0;border-radius:9px"></td><td style="vertical-align:middle;padding-left:10px;font-family:${FONT};font-size:19px;font-weight:700;letter-spacing:-0.01em;color:${INK}" class="ink">Corvo</td></tr></table></td></tr>
+<tr><td style="padding:0 4px 16px"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td style="vertical-align:middle"><img src="${LOGO_URL}" width="36" height="36" alt="ContoBot" style="display:block;border:0;border-radius:9px"></td><td style="vertical-align:middle;padding-left:10px;font-family:${FONT};font-size:19px;font-weight:700;letter-spacing:-0.01em;color:${INK}" class="ink">ContoBot</td></tr></table></td></tr>
 <tr><td class="card" style="background:#ffffff;border:1px solid #dcdad0;border-radius:16px;overflow:hidden">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-<tr><td bgcolor="#0a0a0a" style="background:#0a0a0a;padding:14px 32px;font-family:${FONT};font-size:12px;line-height:16px;letter-spacing:0.1em;font-weight:700;color:${MINT}">RESUMO DA SEMANA &nbsp;&middot;&nbsp; ${escapeHtml(input.weekLabel)}</td></tr>
+<tr><td bgcolor="#0b3b3c" style="background:#0b3b3c;padding:14px 32px;font-family:${FONT};font-size:12px;line-height:16px;letter-spacing:0.1em;font-weight:700;color:${MINT}">RESUMO DA SEMANA &nbsp;&middot;&nbsp; ${escapeHtml(input.weekLabel)}</td></tr>
 <tr><td style="padding:26px 0 0"></td></tr>
 ${headline}
 ${attentionBlock(input.attention)}
 ${tables}
 <tr><td style="padding:32px 32px 0"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="${MINT}" style="background:${MINT};border-radius:10px"><a href="${escapeHtml(input.dashboardUrl)}" style="display:inline-block;padding:15px 30px;font-family:${FONT};font-size:16px;line-height:20px;font-weight:700;color:#06231a;text-decoration:none;border-radius:10px">Ver painel completo</a></td></tr></table></td></tr>
-<tr><td class="ink" style="padding:32px 32px 0;font-family:${FONT};font-size:16px;line-height:24px;color:${INK}">Bom fim de semana.<br><strong style="font-size:17px">Pedro</strong><br><span class="muted" style="font-size:13px;color:${MUTED}">Fundador da Corvo</span></td></tr>
+<tr><td class="ink" style="padding:32px 32px 0;font-family:${FONT};font-size:16px;line-height:24px;color:${INK}">Bom fim de semana.<br><strong style="font-size:17px">Equipe ContoBot</strong></td></tr>
 <tr><td style="padding:32px 0 0"></td></tr>
 </table></td></tr>
-<tr><td class="muted" align="center" style="padding:20px 16px 0;font-family:${FONT};font-size:12px;line-height:18px;color:${MUTED}">Você recebe porque tem conta na Corvo &middot; <a href="${escapeHtml(input.unsubscribeUrl)}" class="muted" style="color:${MUTED};text-decoration:underline">Parar de receber o resumo semanal</a></td></tr>
+<tr><td class="muted" align="center" style="padding:20px 16px 0;font-family:${FONT};font-size:12px;line-height:18px;color:${MUTED}">Você recebe porque tem conta na ContoBot &middot; <a href="${escapeHtml(input.unsubscribeUrl)}" class="muted" style="color:${MUTED};text-decoration:underline">Parar de receber o resumo semanal</a></td></tr>
 </table></td></tr></table></body></html>`;
 
   const lines: string[] = [`RESUMO DA SEMANA · ${input.weekLabel}`, ''];
@@ -321,11 +316,10 @@ ${tables}
     `Ver painel completo: ${input.dashboardUrl}`,
     '',
     'Bom fim de semana.',
-    'Pedro',
-    'Fundador da Corvo',
+    'Equipe ContoBot',
     '',
     '--',
-    `Você recebe porque tem conta na Corvo. Parar de receber o resumo semanal: ${input.unsubscribeUrl}`,
+    `Você recebe porque tem conta na ContoBot. Parar de receber o resumo semanal: ${input.unsubscribeUrl}`,
   );
 
   return { subject, html, text: lines.join('\n') };

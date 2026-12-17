@@ -5,7 +5,9 @@ import { Conversation } from "@/components/landing/agents-section";
 
 import { motion, type Variants } from "motion/react";
 import { useTranslations, useLocale } from "next-intl";
-import { CrowHead } from "@/components/landing/crow-head";
+import Image from "next/image";
+
+export const HERO_IMAGE_SIZES = "(max-width: 640px) 42vw, (max-width: 1024px) 30vw, min(36vw, 460px)";
 
 const stagger: Variants = {
   hidden: {},
@@ -35,7 +37,7 @@ export function Hero() {
 
   return (
     <section className="relative w-full overflow-hidden px-6 sm:px-10 pt-14 sm:pt-20 pb-[calc(5vw+56px)] lg:min-h-[720px]">
-      <CrowHead className="pointer-events-none absolute -right-[18%] top-6 w-[78%] -scale-x-100 opacity-90 sm:-right-[8%] sm:w-[58%] lg:right-[-4%] lg:top-1/2 lg:w-[56%] lg:max-w-[820px] lg:-translate-y-[58%]" />
+      <Image src="/brand-contobot/arco-iris.webp" alt="" width={640} height={640} sizes={HERO_IMAGE_SIZES} priority className="pointer-events-none absolute right-6 top-2 w-[42vw] sm:w-[30vw] lg:right-[max(4%,calc(50%-560px))] lg:top-12 lg:w-[36vw] lg:max-w-[460px]" />
 
       <div className="relative mx-auto max-w-[1120px]">
         <motion.div
@@ -59,13 +61,13 @@ export function Hero() {
           <motion.div variants={fadeUp} className="flex w-full flex-col sm:w-auto sm:flex-row items-center gap-3 mb-5">
             <Link
               href="/login?mode=signup"
-              className="inline-flex items-center justify-center bg-accent text-[#06120d] px-5.5 py-3 rounded-[6px] text-[15px] font-semibold transition-[opacity,transform] hover:opacity-90 active:scale-[0.98] w-full sm:w-auto"
+              className="inline-flex items-center justify-center bg-accent text-cb-primaria-tinta px-5.5 py-3 rounded-[6px] text-[15px] font-semibold transition-[opacity,transform] hover:opacity-90 active:scale-[0.98] w-full sm:w-auto"
             >
               {t("startFree")}
             </Link>
             <a
               href={`/${locale}/docs`}
-              className="inline-flex items-center justify-center border border-border-strong px-5.5 py-3 rounded-[6px] text-[15px] text-[#d4d4d4] transition-[background-color,transform] hover:bg-white/[0.04] active:scale-[0.98] w-full sm:w-auto"
+              className="inline-flex items-center justify-center border border-border-strong px-5.5 py-3 rounded-[6px] text-[15px] text-text transition-[background-color,transform] hover:bg-text/[0.04] active:scale-[0.98] w-full sm:w-auto"
             >
               {t("viewDocs")}
             </a>

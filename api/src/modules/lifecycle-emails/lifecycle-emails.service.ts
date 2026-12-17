@@ -293,7 +293,7 @@ export class LifecycleEmailsService {
               what:
                 purchase.kind === 'avulso' && purchase.units
                   ? `${purchase.units} ${purchase.units === 1 ? 'nota' : 'notas'}`
-                  : 'uma assinatura do Corvo',
+                  : 'uma assinatura do ContoBot',
               billingUrl: this.page('billing'),
             }),
           ),
@@ -528,7 +528,7 @@ export class LifecycleEmailsService {
       ...email,
       from: this.config.get<string>(
         'WEEKLY_SUMMARY_FROM',
-        'Pedro da Corvo <pedro@news.corvo.tech>',
+        'Equipe ContoBot <pedro@news.corvo.tech>',
       ),
       replyTo: this.config.get<string>(
         'WEEKLY_SUMMARY_REPLY_TO',

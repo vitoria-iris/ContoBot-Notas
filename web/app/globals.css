@@ -1,33 +1,37 @@
 @import "tailwindcss";
+@import "./contobot-theme.css";
+@import "@fontsource-variable/inter/index.css";
+@import "@fontsource-variable/plus-jakarta-sans/index.css";
+@import "@fontsource-variable/jetbrains-mono/index.css";
 
 :root {
-  --bg: #0a0a0a;
-  --surface: #0d0d0d;
-  --surface-alt: #0c0c0c;
-  --border: #1f1f1f;
-  --border-soft: #1a1a1a;
-  --border-strong: #2b2b2b;
-  --text: #ededec;
-  --text-2: #a1a1a1;
-  --text-3: #8f8f8f;
-  --text-4: #7d7d7d;
-  --text-5: #6b6b6b;
-  --accent: oklch(0.82 0.14 165);
-  --accent-surface: #0e1512;
-  --accent-border: #2f3d38;
-  --warn: #c9b96e;
-  --danger: #c98a6e;
-  --info: #9ec9ff;
-  --hover: #141414;
-  --active: #1a1a1a;
-  --track: #1f1f1f;
-  --ok: #4ade80;
-  --danger-surface: #1c1210;
-  --danger-border: #3a2218;
-  --paper: #e9e7df;
-  --paper-edge: #d3d0c5;
-  --ink: #0d0d0c;
-  --ink-2: #4a4944;
+  --bg: var(--cb-fundo);
+  --surface: var(--cb-superficie);
+  --surface-alt: var(--cb-trilho);
+  --border: var(--cb-linha);
+  --border-soft: var(--cb-linha);
+  --border-strong: var(--cb-linha-forte);
+  --text: var(--cb-texto);
+  --text-2: var(--cb-texto-suave);
+  --text-3: var(--cb-texto-suave);
+  --text-4: var(--cb-texto-suave);
+  --text-5: var(--cb-texto-suave);
+  --accent: var(--cb-primaria);
+  --accent-surface: var(--cb-primaria-suave);
+  --accent-border: color-mix(in srgb, var(--cb-primaria) 32%, var(--bg));
+  --warn: var(--cb-alerta);
+  --danger: var(--cb-erro);
+  --info: var(--cb-primaria);
+  --hover: var(--cb-elevado-2);
+  --active: var(--cb-primaria-suave);
+  --track: var(--cb-linha);
+  --ok: var(--cb-sucesso);
+  --danger-surface: color-mix(in srgb, var(--cb-erro) 10%, var(--bg));
+  --danger-border: color-mix(in srgb, var(--cb-erro) 32%, var(--bg));
+  --paper: var(--cb-superficie);
+  --paper-edge: var(--cb-linha-forte);
+  --ink: var(--cb-tinta);
+  --ink-2: var(--cb-texto-suave);
 }
 
 @theme inline {
@@ -58,8 +62,12 @@
   --color-ok: var(--ok);
   --color-danger-surface: var(--danger-surface);
   --color-danger-border: var(--danger-border);
-  --font-sans: "Instrument Sans", "Helvetica Neue", Arial, sans-serif;
-  --font-mono: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
+  --font-sans: var(--cb-fonte-texto);
+  --font-mono: var(--cb-fonte-codigo);
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--cb-fonte-titulo);
 }
 
 body {
@@ -75,7 +83,7 @@ body {
 }
 
 ::selection {
-  background: oklch(0.82 0.14 165 / 0.3);
+  background: color-mix(in srgb, var(--accent) 30%, transparent);
 }
 
 @layer base {
@@ -138,12 +146,12 @@ html {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #2b2b2b;
+  background: var(--border-strong);
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #3a3a3a;
+  background: var(--cb-linha-3);
 }
 
 /* Toast animation */
@@ -239,37 +247,37 @@ html {
 
 @layer components {
   .btn {
-    @apply inline-flex min-h-9 shrink-0 cursor-pointer select-none items-center justify-center gap-2 whitespace-nowrap rounded-[8px] px-4 text-[13.5px] font-medium transition-[color,background-color,border-color,opacity,transform,box-shadow] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-40;
+    @apply inline-flex min-h-9 shrink-0 cursor-pointer select-none items-center justify-center gap-2 whitespace-nowrap rounded-cb-m px-4 text-[13.5px] font-medium transition-[color,background-color,border-color,opacity,transform,box-shadow] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-40;
   }
   .btn-sm {
-    @apply min-h-8 rounded-[7px] px-3 text-[12.5px];
+    @apply min-h-8 rounded-cb-p px-3 text-[12.5px];
   }
   .btn-primary {
-    @apply bg-text text-bg hover:bg-white;
+    @apply bg-accent text-cb-primaria-tinta hover:bg-cb-primaria-forte;
   }
   .btn-accent {
-    @apply bg-accent text-bg hover:brightness-110;
+    @apply bg-accent text-cb-primaria-tinta hover:bg-cb-primaria-forte;
   }
   .btn-secondary {
-    @apply border border-border-strong text-text hover:bg-white/5;
+    @apply border border-border-strong text-text hover:bg-text/5;
   }
   .btn-ghost {
-    @apply text-text-2 hover:bg-white/5 hover:text-text;
+    @apply text-text-2 hover:bg-text/5 hover:text-text;
   }
   .btn-danger {
     @apply border border-danger-border text-danger hover:bg-danger/10;
   }
 
   .field {
-    @apply w-full rounded-[9px] border border-border-strong bg-bg px-3 py-2.5 text-[16px] text-text outline-none transition-colors placeholder:text-text-5 sm:text-[14px];
+    @apply w-full rounded-cb-m border border-border-strong bg-bg px-3 py-2.5 text-[16px] text-text outline-none transition-colors placeholder:text-text-5 sm:text-[14px];
     min-height: 42px;
   }
   .field:hover {
-    border-color: #3a3a3a;
+    border-color: var(--cb-linha-3);
   }
   .field:focus-visible {
     border-color: var(--accent);
-    box-shadow: 0 0 0 3px oklch(0.82 0.14 165 / 0.18);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
     outline: none;
   }
   .field[aria-invalid="true"] {
@@ -287,10 +295,8 @@ html {
   input[type="checkbox"],
   input[type="radio"] {
     accent-color: var(--accent);
-    color-scheme: dark;
   }
   select.field {
-    color-scheme: dark;
     cursor: pointer;
     appearance: none;
     -webkit-appearance: none;
@@ -308,8 +314,8 @@ html {
     opacity: 0.55;
   }
   select.field option {
-    background-color: #151515;
-    color: #ededed;
+    background-color: var(--surface);
+    color: var(--text);
   }
   .field-label {
     @apply text-[13px] font-medium text-text-2;
@@ -346,7 +352,7 @@ html {
   }
 
   .choice {
-    @apply flex cursor-pointer items-center gap-3 rounded-[9px] border border-border-strong px-3.5 py-3 transition-colors hover:bg-hover;
+    @apply flex cursor-pointer items-center gap-3 rounded-cb-m border border-border-strong px-3.5 py-3 transition-colors hover:bg-hover;
     min-height: 48px;
   }
   .choice:has(input:checked),
@@ -360,11 +366,11 @@ html {
   }
 
   .surface {
-    @apply rounded-[12px] border border-border bg-surface;
+    @apply rounded-cb-g border border-border bg-surface;
   }
 
   .row-hover {
-    @apply transition-colors hover:bg-white/[0.025];
+    @apply transition-colors hover:bg-text/[0.025];
   }
 }
 
@@ -378,7 +384,7 @@ html {
 .dash-in-2 { animation-delay: 0.1s; }
 .dash-in-3 { animation-delay: 0.15s; }
 
-/* Landing: payment platforms feeding Corvo */
+/* Landing: payment platforms feeding ContoBot */
 @keyframes flow-dash { to { stroke-dashoffset: -22; } }
 @keyframes flow-line-move { to { background-position: 22px 0; } }
 .flow-path { animation: flow-dash 1.2s linear infinite; opacity: 0.7; }
@@ -400,7 +406,7 @@ html {
 }
 .skeleton {
   border-radius: 6px;
-  background: linear-gradient(90deg, #121212 25%, #1b1b1b 50%, #121212 75%);
+  background: linear-gradient(90deg, var(--surface) 25%, var(--track) 50%, var(--surface) 75%);
   background-size: 200% 100%;
   animation: shimmer 1.6s linear infinite;
 }
@@ -436,10 +442,8 @@ html {
 .premium-card {
   position: relative;
   isolation: isolate;
-  background:
-    radial-gradient(120% 80% at 0% 0%, color-mix(in oklch, var(--accent) 7%, transparent), transparent 55%),
-    linear-gradient(180deg, color-mix(in oklch, var(--surface) 92%, white), var(--surface));
-  box-shadow: inset 0 1px 0 color-mix(in oklch, white 6%, transparent), 0 24px 48px -32px rgb(0 0 0 / 0.8);
+  background: var(--cb-elevado);
+  box-shadow: var(--cb-sombra);
 }
 .kpi-tile { position: relative; transition: background-color 0.2s; }
 .kpi-tile::before {

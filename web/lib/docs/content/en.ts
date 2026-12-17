@@ -29,7 +29,7 @@ const enWithRetiredCredits: DocsTree = {
     blocks: [
       {
         kind: "text",
-        body: "The Corvo API lets you register companies (MEI and Simples Nacional), upload A1 certificates, calculate taxes before issuing, issue service invoices (NFS-e) and track their full lifecycle via webhooks. AI agents such as Claude Code, Cursor and Codex can do the same through the MCP server (see AI agents).",
+        body: "The ContoBot API lets you register companies (MEI and Simples Nacional), upload A1 certificates, calculate taxes before issuing, issue service invoices (NFS-e) and track their full lifecycle via webhooks. AI agents such as Claude Code, Cursor and Codex can do the same through the MCP server (see AI agents).",
       },
       { kind: "heading", level: 2, body: "Quickstart" },
       { kind: "text", body: "From signup to your first invoice, in the test environment. The test environment is not a simulation: it issues for real on the Sefin restricted production (no fiscal value), so the company needs an active A1 certificate in test too. Production needs a `corvo_live_` key, the company and its certificate registered in `live`, and credits." },
@@ -141,7 +141,7 @@ const enWithRetiredCredits: DocsTree = {
       title: "SDKs",
       description: "Official libraries for Node.js, Python, Go, PHP, Ruby, Rust, Java, Elixir and .NET.",
       blocks: [
-        { kind: "text", body: "Corvo has official SDKs in nine languages. They call the same API this documentation describes, with the same operations, field names and tax rules, so every guide here applies to all of them." },
+        { kind: "text", body: "ContoBot has official SDKs in nine languages. They call the same API this documentation describes, with the same operations, field names and tax rules, so every guide here applies to all of them." },
         { kind: "callout", tone: "accent", body: "OpenAPI: `https://corvo.tech/openapi.json` is the full contract of the public API (operations, request and response schemas, errors, rate-limit headers). Each operation has a stable `operationId` such as `invoices_create` or `customers_search`; the SDK methods follow those names. Download it to generate a client or to check a hand-written one." },
         { kind: "heading", level: 2, body: "Install" },
         {
@@ -372,7 +372,7 @@ const enWithRetiredCredits: DocsTree = {
             rows: [
               { name: "legalName", type: "string", required: true, description: "Legal name, up to 200 characters, not empty after trim." },
               { name: "taxId", type: "string", required: true, description: "Valid CNPJ; normalized before the duplicate check." },
-              { name: "taxRegime", type: "string", required: true, description: "`MEI` or `Simples Nacional`. Corvo serves only these two regimes: any other value returns `422` `ERROR_TAX_REGIME_NOT_SUPPORTED`." },
+              { name: "taxRegime", type: "string", required: true, description: "`MEI` or `Simples Nacional`. ContoBot serves only these two regimes: any other value returns `422` `ERROR_TAX_REGIME_NOT_SUPPORTED`." },
               { name: "tradeName", type: "string", required: false, description: "Up to 200 characters." },
               { name: "municipalReg", type: "string or null", required: false, description: "Optional, and nonblank when sent. It is stored but **not sent on the invoice** unless `sendMunicipalReg` is `true`. `null` clears it (and turns `sendMunicipalReg` off)." },
               { name: "sendMunicipalReg", type: "boolean", required: false, description: "Default `false`. Send the municipal registration in the DPS only if the city registered this company in the national registry and the tax authority requires it; otherwise the invoice is rejected (E0120)." },
@@ -380,7 +380,7 @@ const enWithRetiredCredits: DocsTree = {
               { name: "defaultServiceCode", type: "string", required: false, description: "Exactly 6 digits (cTribNac); default for new invoices. Without it, provide `service.code` when issuing." },
               { name: "simpleNational", type: "boolean", required: false, description: "If omitted, follows the regime (`true` for MEI and Simples Nacional)." },
               { name: "specialRegime", type: "string", required: false, description: "One of `\"0\"`–`\"6\"` (regEspTrib, RTC v1.01): 0 None, 1 Cooperative Act, 2 Estimate, 3 Municipal Microenterprise, 4 Notary or Registrar, 5 Self-employed Professional, 6 Professional Partnership." },
-              { name: "simplesRate", type: "string", required: false, description: "Required for `Simples Nacional`, ignored for `MEI`. Effective total rate (%) of your DAS, the one shown in the PGDAS-D, e.g. `\"6.54\"` (0 to 100, at most 2 decimals). It goes on every invoice (`pTotTribSN`). Corvo does not compute the DAS." },
+              { name: "simplesRate", type: "string", required: false, description: "Required for `Simples Nacional`, ignored for `MEI`. Effective total rate (%) of your DAS, the one shown in the PGDAS-D, e.g. `\"6.54\"` (0 to 100, at most 2 decimals). It goes on every invoice (`pTotTribSN`). ContoBot does not compute the DAS." },
               { name: "simplesIssRate", type: "string", required: false, description: "Optional, `Simples Nacional` only. Effective ISS rate (%) of your bracket (1.80 to 5.00), needed only when a customer withholds ISS. Ignored for `MEI`." },
               { name: "address", type: "object", required: false, description: "`street` (200), `number` (20), `complement` (100), `district` (100), `city` (100), `state` (2) and `zip` (10), all optional strings. A filled-in state must be a valid UF and is normalized to uppercase. A filled-in zip must be 8 digits and is stored without punctuation." },
             ],
@@ -545,7 +545,7 @@ console.log(body.data); // { data: Company }`,
             rows: [
               { name: "legalName", type: "string", required: false, description: "Legal name, up to 200 characters, not empty after trim." },
               { name: "taxId", type: "string", required: false, description: "The CNPJ cannot be changed. Sending the current CNPJ is accepted and ignored; any other value returns `422`. To use another CNPJ, create a new company." },
-              { name: "taxRegime", type: "string", required: false, description: "`MEI` or `Simples Nacional`. Corvo serves only these two regimes: any other value returns `422` `ERROR_TAX_REGIME_NOT_SUPPORTED`." },
+              { name: "taxRegime", type: "string", required: false, description: "`MEI` or `Simples Nacional`. ContoBot serves only these two regimes: any other value returns `422` `ERROR_TAX_REGIME_NOT_SUPPORTED`." },
               { name: "tradeName", type: "string", required: false, description: "Up to 200 characters." },
               { name: "municipalReg", type: "string or null", required: false, description: "Optional. Stored but not sent on the invoice unless `sendMunicipalReg` is `true`. `null` clears it." },
               { name: "municipalityCode", type: "string", required: false, description: "Exactly 7 digits when provided; omit to keep the existing value. Cannot be cleared." },
@@ -769,7 +769,7 @@ console.log(res.status); // 204`,
               { name: "amount", type: "number", required: true, description: "Value in reais, positive, up to 9999999999.99 with at most 2 decimals." },
               { name: "competenceDate", type: "string ISO 8601", required: true, description: "Valid competence date. Without `options.type` it cannot be in the future (`422` `ERROR_FUTURE_DATE`). With `SCHEDULE` or `RECURRING` it is the date of the first run, from tomorrow on (see Scheduled and recurring invoices)." },
               { name: "discount", type: "number", required: false, description: "Unconditional discount in BRL, from 0 up to the invoice amount, at most 2 decimal places." },
-              { name: "deduction", type: "number", required: false, description: "Deduction from the ISS base declared by the issuer, in BRL: greater than 0 and less than `amount` minus `discount`, at most 2 decimal places (`0` is the same as omitting it). Sent in the DPS as `vDedRed/vDR`, it reduces the ISS tax base. The invoice is still issued for the full amount. The issuer is responsible for the declared value; Corvo does not check whether the deduction is allowed. IBS/CBS is still calculated on the amount without the deduction. See ISS base deduction." },
+              { name: "deduction", type: "number", required: false, description: "Deduction from the ISS base declared by the issuer, in BRL: greater than 0 and less than `amount` minus `discount`, at most 2 decimal places (`0` is the same as omitting it). Sent in the DPS as `vDedRed/vDR`, it reduces the ISS tax base. The invoice is still issued for the full amount. The issuer is responsible for the declared value; ContoBot does not check whether the deduction is allowed. IBS/CBS is still calculated on the amount without the deduction. See ISS base deduction." },
               { name: "purchaseOrder", type: "string", required: false, description: "Purchase order or service order number the customer asked to see on the invoice, up to 60 characters on one line. Sent in the DPS as `serv/infoCompl/xPed` and printed on the PDF. It changes no tax." },
               { name: "notes", type: "string", required: false, description: "Free text printed on the invoice as complementary information, up to 2,000 characters (line breaks allowed). Sent in the DPS as `serv/infoCompl/xInfComp`. It changes no tax. A blank value is the same as omitting it." },
               { name: "email", type: "boolean", required: false, description: "Requests a notification; defaults to `false`." },
@@ -1156,8 +1156,8 @@ console.log(data.status, data.netReceivableAmount); // "ready" "50.00"`,
         { kind: "text", body: "An NF-e (`type: \"nfe\"`) can be scheduled and repeated the same way: send `options.type` `SCHEDULE` or `RECURRING` (and `options.recurrence`) with the NF-e body, and `competenceDate` as the day of the first run (from tomorrow on). The whole NF-e is checked now, exactly as `POST /v1/invoices/validate` does (company ready, recipient with full address, items, payments, XSD), so a broken note never becomes a schedule. The answer is `202` with the schedule, which has `type: \"nfe\"`." },
         { kind: "table", head: ["Situation", "Result"], rows: [
           ["Each run (09:00, business days)", "Issues the NF-e as it was saved, with an Idempotency-Key made of the schedule and the day: a retry or a restart never issues the same note twice. The credit is used at the run."],
-          ["Items and price", "They stay as they were saved: Corvo does not control stock. To change them, `PATCH /v1/schedules/:id` with `invoice` (each field sent replaces the stored one as a whole, so send the full `items`)."],
-          ["The SEFAZ is down at the run", "Nothing fails: the NF-e is queued as usual and Corvo sends it when the SEFAZ is back."],
+          ["Items and price", "They stay as they were saved: ContoBot does not control stock. To change them, `PATCH /v1/schedules/:id` with `invoice` (each field sent replaces the stored one as a whole, so send the full `items`)."],
+          ["The SEFAZ is down at the run", "Nothing fails: the NF-e is queued as usual and ContoBot sends it when the SEFAZ is back."],
           ["The NF-e is refused at the run (invalid data, company not ready, `NFE_PRODUCTION_DISABLED`, no credits)", "The attempt fails, is retried on the next business day and, after 3 failed attempts in a row, the schedule pauses and the workspace gets an e-mail. Resume it after fixing the cause."],
           ["`type: \"nfce\"` with `SCHEDULE` or `RECURRING`", "`422` with `INVOICE_OPERATION_NOT_SUPPORTED`: the NFC-e is a sale at the counter and is issued on the spot."],
         ] },
@@ -1198,7 +1198,7 @@ console.log(data.status, data.netReceivableAmount); // "ready" "50.00"`,
     }
   }'` },
         { kind: "heading", level: 3, body: "Foreign trade (`service.foreignTrade`)" },
-        { kind: "text", body: "A customer abroad always needs the foreign trade group of the DPS (`serv/comExt`). Without it the Sefin rejects the invoice with rule **E0330**, so Corvo answers `422` (in Portuguese) before queueing, without spending a credit, listing what is missing. Send `service.foreignTrade` together with `customer.foreign`. There are no defaults: each choice belongs to the issuer, and when in doubt confirm it with your accountant. Code `0` (\"unknown\") is refused by the Sefin (E0333, E0341, E0343 and E0345), so Corvo does not accept it." },
+        { kind: "text", body: "A customer abroad always needs the foreign trade group of the DPS (`serv/comExt`). Without it the Sefin rejects the invoice with rule **E0330**, so ContoBot answers `422` (in Portuguese) before queueing, without spending a credit, listing what is missing. Send `service.foreignTrade` together with `customer.foreign`. There are no defaults: each choice belongs to the issuer, and when in doubt confirm it with your accountant. Code `0` (\"unknown\") is refused by the Sefin (E0333, E0341, E0343 and E0345), so ContoBot does not accept it." },
         { kind: "table", head: ["Field", "Rule"], rows: [
           ["`serviceMode`", "Service mode (`mdPrestacao`): `1` Cross-border (Transfronteiriço); `2` Consumption in Brazil; `3` Temporary movement of individuals; `4` Consumption abroad; `5` Concurrent consumption in Brazil and abroad (NT 009 layout only)."],
           ["`relationship`", "Relationship between provider and customer (`vincPrest`): `0` No relationship; `1` Subsidiary (Controlada); `2` Parent company (Controladora); `3` Affiliate (Coligada); `4` Head office (Matriz); `5` Branch (Filial ou sucursal); `6` Other."],
@@ -1249,7 +1249,7 @@ console.log(data.status, data.netReceivableAmount); // "ready" "50.00"`,
   }'` },
         { kind: "text", body: "Without the block the answer is `422` with the field `service.foreignTrade` and a message in Portuguese: \"Tomador no exterior exige as informações de comércio exterior (regra E0330 da Sefin). Informe service.foreignTrade com: service.foreignTrade.serviceMode, service.foreignTrade.relationship, ...\". A code outside the list, a currency without 3 numbers, or an import/export document that disagrees with `temporaryGoodsMovement` also come back as `422`, field by field." },
         { kind: "text", body: "Two layouts: NT 009 uses `nFatura` (`invoiceNumber`), `nContCambio` (`exchangeContractNumber`), `nDUIMP` and `nDUE` in place of the v1.01 `nDI` and `nRE`. The same `importDeclarationNumber` and `exportRegistrationNumber` fields serve both." },
-        { kind: "callout", tone: "warn", body: "Corvo **does not set the service export on its own** (`tribISSQN` 3): informing the customer abroad and the foreign trade data does not change the invoice's tax treatment. Confirm the classification with your accountant. The block also applies to `POST /v1/invoices/calculate`, batches, schedules and the MCP tools `nfse_issue`, `nfse_issue_batch` and `nfse_calculate` (field `foreign_trade`, in snake_case)." },
+        { kind: "callout", tone: "warn", body: "ContoBot **does not set the service export on its own** (`tribISSQN` 3): informing the customer abroad and the foreign trade data does not change the invoice's tax treatment. Confirm the classification with your accountant. The block also applies to `POST /v1/invoices/calculate`, batches, schedules and the MCP tools `nfse_issue`, `nfse_issue_batch` and `nfse_calculate` (field `foreign_trade`, in snake_case)." },
         { kind: "callout", tone: "accent", body: "It applies to single invoices, batches, schedules and the MCP tool `nfse_issue` (field `customer.foreign`, in snake_case). In spreadsheets, use the optional customer-abroad columns (see Importing a spreadsheet). An accepted invoice saves the customer abroad in the saved customers (see Saved customers)." },
         { kind: "heading", level: 2, body: "Substituting an invoice" },
         { kind: "text", body: "`POST /v1/invoices/:id/substitute` issues a new invoice that replaces an **authorized** one. The Receita cancels the original in the same act that authorizes the substitute, so there is no gap without a valid invoice. The answer is `202` with the substitute in `queued`, with `substitutesInvoiceId` pointing at the original." },
@@ -1322,9 +1322,9 @@ console.log(res.status, data.status, data.substitutesInvoiceId); // 202 "queued"
 }`,
           },
         },
-        { kind: "callout", tone: "warn", body: "The deadline to substitute and some rules (for example, an invoice without an identified customer) are set by each municipality. Corvo does not know that deadline in advance: if the Receita refuses, the error code comes on the substitute invoice. Send `Idempotency-Key` to repeat the call without issuing two substitutes. On MCP, the tool is `nfse_substitute`." },
+        { kind: "callout", tone: "warn", body: "The deadline to substitute and some rules (for example, an invoice without an identified customer) are set by each municipality. ContoBot does not know that deadline in advance: if the Receita refuses, the error code comes on the substitute invoice. Send `Idempotency-Key` to repeat the call without issuing two substitutes. On MCP, the tool is `nfse_substitute`." },
         { kind: "heading", level: 2, body: "Saved customers" },
-        { kind: "text", body: "After an invoice with a customer is accepted, Corvo keeps the CPF or CNPJ, the name and the email of that customer (an accepted NF-e also keeps the address, the `indIeDest` and the state registration, to fill the next NF-e). On the next invoice for the same document, send only `customer.taxId`: the `name` (and, for an NFS-e, the saved address, when the request has none) comes from the saved customer. What you send in the request always wins, and an invoice already issued never changes." },
+        { kind: "text", body: "After an invoice with a customer is accepted, ContoBot keeps the CPF or CNPJ, the name and the email of that customer (an accepted NF-e also keeps the address, the `indIeDest` and the state registration, to fill the next NF-e). On the next invoice for the same document, send only `customer.taxId`: the `name` (and, for an NFS-e, the saved address, when the request has none) comes from the saved customer. What you send in the request always wins, and an invoice already issued never changes." },
         { kind: "table", head: ["Rule", "Detail"], rows: [
           ["Scope", "One saved customer per document in each workspace and environment. `test` and `live` never mix."],
           ["What is filled", "The `name`, when the request carries none, and the address, when the request carries no address at all. The saved email is not used to send the invoice."],
@@ -1505,7 +1505,7 @@ console.log(res.status); // 200`,
     "deduction": 40,
     "competenceDate": "2026-10-20"
   }'` },
-        { kind: "callout", tone: "warn", body: "The issuer declares the value and is responsible for it: Corvo issues what was reported, does not check whether the deduction is allowed for the service or the municipality, and does not replace your accountant. Acceptance of the deduction by the municipality and the national system has not been validated in Produção Restrita yet; if the invoice is rejected, the reason is in `lastErrorCode` and `lastErrorMessage`." },
+        { kind: "callout", tone: "warn", body: "The issuer declares the value and is responsible for it: ContoBot issues what was reported, does not check whether the deduction is allowed for the service or the municipality, and does not replace your accountant. Acceptance of the deduction by the municipality and the national system has not been validated in Produção Restrita yet; if the invoice is rejected, the reason is in `lastErrorCode` and `lastErrorMessage`." },
         { kind: "heading", level: 2, body: "Invoice schema" },
         { kind: "text", body: "Each invoice has these fields:" },
         {
@@ -2775,7 +2775,7 @@ async function issueWithRetry(buildBody, attempts = 3) {
       blocks: [
         {
           kind: "text",
-          body: "Corvo sends a JSON POST to your registered URL. Respond with HTTP 2xx within 10 seconds; enqueue slow work in your receiver.",
+          body: "ContoBot sends a JSON POST to your registered URL. Respond with HTTP 2xx within 10 seconds; enqueue slow work in your receiver.",
         },
         { kind: "heading", level: 2, body: "Request format" },
         {
@@ -2825,7 +2825,7 @@ async function issueWithRetry(buildBody, attempts = 3) {
             ["`nfse.invoice.documents_ready`", "Documents are ready; adds `accessKey`/`nfseNumber`/`documentsReadyAt`."],
             ["`nfse.invoice.email_sent`", "The notification email was sent; adds `sentAt`."],
             ["`nfse.invoice.email_failed`", "The notification email failed."],
-            ["`nfse.invoice.fiscal_discrepancy`", "`invoiceId`, `status` and `differences[]` (`field`, `local`, `authorized`, `delta`, `kind`): difference between Corvo's calculation and the authorized NFS-e, above R$ 0.01 per tax. The authorized XML is not changed."],
+            ["`nfse.invoice.fiscal_discrepancy`", "`invoiceId`, `status` and `differences[]` (`field`, `local`, `authorized`, `delta`, `kind`): difference between ContoBot's calculation and the authorized NFS-e, above R$ 0.01 per tax. The authorized XML is not changed."],
             ["`nfse.invoice.cancelled`", "The invoice was cancelled; adds `reason`. When it was cancelled directly on the national portal, it also adds `source: \"portal\"`."],
             ["`nfse.invoice.cancellation_rejected`", "The Sefin refused the cancellation; the invoice is `authorized` again; adds `errorCode` and `errorMessage`."],
             ["`nfse.invoice.taker_rejected`", "The taker rejected the invoice on the national portal; it stays `authorized`; adds `reason` (may be null) and `source: \"portal\"`."],
@@ -2912,15 +2912,15 @@ export function verifyWebhook(rawBody, signatureHeader, secret) {
       blocks: [
         {
           kind: "text",
-          body: "Connect your payment platform account to Corvo. When a payment is confirmed, Corvo issues the NFS-e through the same path as the API: it checks the company and certificate, uses one plan credit and sends the invoice to the city.",
+          body: "Connect your payment platform account to ContoBot. When a payment is confirmed, ContoBot issues the NFS-e through the same path as the API: it checks the company and certificate, uses one plan credit and sends the invoice to the city.",
         },
         { kind: "heading", level: 2, body: "How it works" },
         {
           kind: "list",
           items: [
-            "In the Corvo dashboard, open Integrations, choose the platform and connect your account. Copy the webhook URL shown during setup.",
-            "Register that address in the payment platform dashboard. The platform then notifies Corvo for every payment.",
-            "Corvo checks the notice's authentication, stores the event and answers right away. Processing happens in the background.",
+            "In the ContoBot dashboard, open Integrations, choose the platform and connect your account. Copy the webhook URL shown during setup.",
+            "Register that address in the payment platform dashboard. The platform then notifies ContoBot for every payment.",
+            "ContoBot checks the notice's authentication, stores the event and answers right away. Processing happens in the background.",
             "If the payment is confirmed and a service rule exists, the invoice is issued. The competence date is the confirmation date (São Paulo time zone).",
             "The same payment never produces two invoices, even if the platform sends the notice again.",
           ],
@@ -2930,22 +2930,22 @@ export function verifyWebhook(rawBody, signatureHeader, secret) {
         {
           kind: "list",
           items: [
-            "There is no credential to provide. Corvo generates an authentication token shown when you create the connection. Copy and save this token. The `test` environment uses the Woovi sandbox and `live` uses the production account.",
+            "There is no credential to provide. ContoBot generates an authentication token shown when you create the connection. Copy and save this token. The `test` environment uses the Woovi sandbox and `live` uses the production account.",
             "In Woovi, create a webhook with the connection `webhookUrl` and the paid charge event (`OPENPIX:CHARGE_COMPLETED`). Under HTTP headers, add an `Authorization` header with the `webhookToken` in the Value field.",
             "The invoice customer is the charge customer, never whoever paid the Pix.",
             "Each charge becomes one invoice, identified by its `correlationID`. The service description on the invoice is the charge `comment`; without one, the company default is used.",
-            "Refunds: also select `PIX_TRANSACTION_REFUND_SENT_CONFIRMED` in the webhook. Corvo links the refund to the sale by the Pix `endToEndId`. A partial refund is ignored.",
+            "Refunds: also select `PIX_TRANSACTION_REFUND_SENT_CONFIRMED` in the webhook. ContoBot links the refund to the sale by the Pix `endToEndId`. A partial refund is ignored.",
           ],
         },
         { kind: "heading", level: 3, body: "AbacatePay" },
         {
           kind: "list",
           items: [
-            "Credential: `apiKey`, an AbacatePay API v2 key (Integration > API > + New key) with the `CUSTOMER:READ` and `PRODUCT:READ` permissions. Corvo generates the `webhookSecret` and shows the full webhook URL when you create the connection. Copy and save that address.",
-            "In AbacatePay, create a webhook: paste the `webhookUrl` in the URL field and secret shown when creating the connection in the Secret field, and select `checkout.completed` and `transparent.completed`. Corvo accepts the Standard Webhooks signature (`webhook-id`, `webhook-timestamp`, `webhook-signature`) and the legacy format (`?webhookSecret=`).",
+            "Credential: `apiKey`, an AbacatePay API v2 key (Integration > API > + New key) with the `CUSTOMER:READ` and `PRODUCT:READ` permissions. ContoBot generates the `webhookSecret` and shows the full webhook URL when you create the connection. Copy and save that address.",
+            "In AbacatePay, create a webhook: paste the `webhookUrl` in the URL field and secret shown when creating the connection in the Secret field, and select `checkout.completed` and `transparent.completed`. ContoBot accepts the Standard Webhooks signature (`webhook-id`, `webhook-timestamp`, `webhook-signature`) and the legacy format (`?webhookSecret=`).",
             "The event `devMode` must match the connection environment: test events issue no invoice on a `live` connection, and the other way around.",
-            "The webhook carries the CPF/CNPJ masked, so Corvo looks the customer up on AbacatePay with your key and uses the full document. If the customer has no document, the sale stays pending (`customer_tax_id_missing`), or is issued without a customer if the rule has `allowAnonymousCustomer`.",
-            "A rule's `externalProductId` is the checkout item `id`. The service description on the invoice is the product name (Corvo looks it up with your key); without the `PRODUCT:READ` permission, the company default is used.",
+            "The webhook carries the CPF/CNPJ masked, so ContoBot looks the customer up on AbacatePay with your key and uses the full document. If the customer has no document, the sale stays pending (`customer_tax_id_missing`), or is issued without a customer if the rule has `allowAnonymousCustomer`.",
+            "A rule's `externalProductId` is the checkout item `id`. The service description on the invoice is the product name (ContoBot looks it up with your key); without the `PRODUCT:READ` permission, the company default is used.",
             "Refunds: also select `checkout.refunded` and `transparent.refunded` in the webhook. Without automatic cancellation, a refund or dispute after the invoice opens the `refund_after_invoice` pendency and the invoice is not cancelled.",
           ],
         },
@@ -2953,20 +2953,20 @@ export function verifyWebhook(rawBody, signatureHeader, secret) {
         {
           kind: "list",
           items: [
-            "There is no credential to provide. Corvo generates the `webhookSecret` (already inside the `webhookUrl`) and the `webhookToken`, shown only once when the connection is created. Copy and keep both. PushinPay does not sign its notices: authentication is the secret in the address plus the header carrying the token.",
-            "Pass Corvo's `webhookUrl` as `webhook_url` when creating each charge in your system (Pix, boleto or recurring Pix). In the PushinPay panel, set the custom header `x-corvo-token` to the `webhookToken`.",
-            "Everything arrives by webhook: Corvo never calls the PushinPay API. The notice carries no environment, email or description; the environment is the connection's, the service description comes from the rule or the company default, and the invoice is not emailed to the customer automatically.",
+            "There is no credential to provide. ContoBot generates the `webhookSecret` (already inside the `webhookUrl`) and the `webhookToken`, shown only once when the connection is created. Copy and keep both. PushinPay does not sign its notices: authentication is the secret in the address plus the header carrying the token.",
+            "Pass ContoBot's `webhookUrl` as `webhook_url` when creating each charge in your system (Pix, boleto or recurring Pix). In the PushinPay panel, set the custom header `x-corvo-token` to the `webhookToken`.",
+            "Everything arrives by webhook: ContoBot never calls the PushinPay API. The notice carries no environment, email or description; the environment is the connection's, the service description comes from the rule or the company default, and the invoice is not emailed to the customer automatically.",
             "Each paid charge (`status: paid`) becomes one invoice, identified by its `id`. Each installment of a recurring charge has its own `id` and produces its own invoice.",
-            "Refund: the reversal arrives with `status: canceled`. If the charge was already paid, Corvo treats it as a full refund (a partial refund cannot be told apart); if it was never paid, the notice is ignored. Disputes (MED) have no webhook and are not handled.",
+            "Refund: the reversal arrives with `status: canceled`. If the charge was already paid, ContoBot treats it as a full refund (a partial refund cannot be told apart); if it was never paid, the notice is ignored. Disputes (MED) have no webhook and are not handled.",
           ],
         },
         { kind: "heading", level: 3, body: "Stripe" },
         {
           kind: "list",
           items: [
-            "Credentials: `apiKey`, a restricted key (`rk_...`) with read-only access to Charges, Customers, Checkout Sessions and Invoices, and `webhookSigningSecret`, the endpoint `whsec_...`. Corvo generates the `webhookSecret` and shows the full webhook URL when you create the connection. Copy and save that address.",
-            "Steps: (1) in Developers > API keys, create the read-only restricted key; (2) in Developers > Webhooks, add an endpoint with the `webhookUrl` and the events `charge.succeeded`, `charge.refunded` and `charge.dispute.created`; (3) copy the endpoint `whsec_...` and paste it in Corvo.",
-            "Corvo checks the `Stripe-Signature` header (HMAC-SHA256, 5-minute tolerance) and the connection secret in the address.",
+            "Credentials: `apiKey`, a restricted key (`rk_...`) with read-only access to Charges, Customers, Checkout Sessions and Invoices, and `webhookSigningSecret`, the endpoint `whsec_...`. ContoBot generates the `webhookSecret` and shows the full webhook URL when you create the connection. Copy and save that address.",
+            "Steps: (1) in Developers > API keys, create the read-only restricted key; (2) in Developers > Webhooks, add an endpoint with the `webhookUrl` and the events `charge.succeeded`, `charge.refunded` and `charge.dispute.created`; (3) copy the endpoint `whsec_...` and paste it in ContoBot.",
+            "ContoBot checks the `Stripe-Signature` header (HMAC-SHA256, 5-minute tolerance) and the connection secret in the address.",
             "Each paid Charge becomes one invoice, identified by `stripe_charge:<id>`. Only `charge.succeeded` with `status` `succeeded` and `paid` true issues; Pix and boleto still pending are ignored. It works with Checkout, Payment Links, subscriptions and Pix on Stripe.",
             "BRL only: a charge in another currency is blocked with `unsupported_currency`.",
             "The event `livemode` must match the connection environment: test events issue no invoice on a `live` connection, and the other way around.",
@@ -2979,13 +2979,13 @@ export function verifyWebhook(rawBody, signatureHeader, secret) {
         {
           kind: "list",
           items: [
-            "Credentials: `token`, the webhook token you choose in Kiwify (use a long random value), and optionally `invoiceValue` (`total` or `mine`). Corvo generates the `webhookSecret` and shows the full webhook URL when you create the connection. Copy and save that address.",
-            "Steps: (1) in Kiwify, Apps > Webhooks, create a webhook with the `webhookUrl`, choosing the products; (2) set a token and paste the same token in Corvo, ticking the triggers `compra_aprovada`, `compra_reembolsada` and `chargeback`; (3) use \"Test Webhook\" to check. Do not include affiliate or co-production sales: the invoice covers your own sales only.",
-            "Corvo checks the `?signature=` query (HMAC-SHA1 of the raw body, key = `token`, lowercase hex) and the connection secret in the address. Kiwify signs no timestamp, so a replay is stopped by `order_id` + `webhook_event_type`.",
+            "Credentials: `token`, the webhook token you choose in Kiwify (use a long random value), and optionally `invoiceValue` (`total` or `mine`). ContoBot generates the `webhookSecret` and shows the full webhook URL when you create the connection. Copy and save that address.",
+            "Steps: (1) in Kiwify, Apps > Webhooks, create a webhook with the `webhookUrl`, choosing the products; (2) set a token and paste the same token in ContoBot, ticking the triggers `compra_aprovada`, `compra_reembolsada` and `chargeback`; (3) use \"Test Webhook\" to check. Do not include affiliate or co-production sales: the invoice covers your own sales only.",
+            "ContoBot checks the `?signature=` query (HMAC-SHA1 of the raw body, key = `token`, lowercase hex) and the connection secret in the address. Kiwify signs no timestamp, so a replay is stopped by `order_id` + `webhook_event_type`.",
             "Each approved purchase (`order_approved`, `order_status` `paid`) becomes one invoice, identified by `kiwify:<order_id>`. Each subscription charge has a new `order_id` and gets its own invoice; `subscription_renewed`, cancellations and free-trial events are ignored.",
             "BRL and Brazilian buyers only: another currency is blocked with `unsupported_currency`; with no CPF/CNPJ, an invalid document or a buyer from another country, the sale stays pending (`customer_tax_id_missing`), or is issued without a customer if the rule has `allowAnonymousCustomer`.",
             "Invoice amount: by default the total paid by the buyer (`Commissions.charge_amount`). With `invoiceValue` = `mine` it uses your share (`Commissions.my_commission`); if the notice has no such value, the sale goes to attention instead of using the total.",
-            "Kiwify has no test mode: \"Test Webhook\" sends fake data. Run that test on a Corvo test connection, never on a production one.",
+            "Kiwify has no test mode: \"Test Webhook\" sends fake data. Run that test on a ContoBot test connection, never on a production one.",
             "A refund and a chargeback link to the sale by `order_id`. With \"cancel invoice on refund\" on, a refund cancels the invoice; without it (and on a chargeback) the sale is only flagged (`refund_after_invoice`).",
           ],
         },
@@ -2993,12 +2993,12 @@ export function verifyWebhook(rawBody, signatureHeader, secret) {
         {
           kind: "list",
           items: [
-            "Credentials: `hottok`, the webhook token of your Hotmart account, and the `invoiceValue` option (\"Invoice amount\": `total` or `mine`). Corvo generates the `webhookSecret` and shows the full webhook URL when you create the connection. Copy and save that address.",
-            "Steps: (1) in Tools > Webhook, add the `webhookUrl` for all products with the events purchase approved, purchase complete, refund, chargeback and protest; (2) copy the `hottok` and paste it in Corvo; (3) send a test from Hotmart.",
-            "Hotmart does not sign the webhook: Corvo checks the `X-HOTMART-HOTTOK` header and the connection secret in the address, both in constant time. Events Corvo does not handle get a success response and are ignored, so Hotmart does not disable the webhook.",
+            "Credentials: `hottok`, the webhook token of your Hotmart account, and the `invoiceValue` option (\"Invoice amount\": `total` or `mine`). ContoBot generates the `webhookSecret` and shows the full webhook URL when you create the connection. Copy and save that address.",
+            "Steps: (1) in Tools > Webhook, add the `webhookUrl` for all products with the events purchase approved, purchase complete, refund, chargeback and protest; (2) copy the `hottok` and paste it in ContoBot; (3) send a test from Hotmart.",
+            "Hotmart does not sign the webhook: ContoBot checks the `X-HOTMART-HOTTOK` header and the connection secret in the address, both in constant time. Events ContoBot does not handle get a success response and are ignored, so Hotmart does not disable the webhook.",
             "Each paid purchase becomes one invoice, identified by `hotmart:<transaction>`. `PURCHASE_APPROVED` and `PURCHASE_COMPLETE` are the same sale and never issue twice. For subscriptions, each charge has its own `transaction` and issues one invoice.",
             "It only issues when `invoice_by` is `SELLER`. If Hotmart issues the invoice (`HOTMART` or `business_model` `R`), the sale is blocked with `seller_not_issuer`. Affiliate notices, with no buyer and no price, are ignored.",
-            "BRL only. A foreign buyer, or a document that is not a CPF/CNPJ, goes to complete data (`customer_tax_id_missing`): Corvo never issues on its own for foreigners. The CPF/CNPJ only arrives if the checkout asks for it.",
+            "BRL only. A foreign buyer, or a document that is not a CPF/CNPJ, goes to complete data (`customer_tax_id_missing`): ContoBot never issues on its own for foreigners. The CPF/CNPJ only arrives if the checkout asks for it.",
             "Invoice amount: `total` uses the amount paid (`full_price`); `mine` (\"my share\") subtracts coproducer and affiliate commissions. If the notice has no commissions, the sale goes to attention and does not issue.",
             "A refund (`PURCHASE_REFUNDED`) and a chargeback (`PURCHASE_CHARGEBACK`) cancel the invoice only if the rule has automatic cancellation on; a partial refund is ignored. A protest (`PURCHASE_PROTEST`) only flags the sale, without cancelling.",
             "Hotmart does not report the environment in the notice: the environment chosen on the connection applies. The notice fields still need to be confirmed with a real notice.",
@@ -3007,7 +3007,7 @@ export function verifyWebhook(rawBody, signatureHeader, secret) {
         { kind: "heading", level: 2, body: "Sales that need attention" },
         {
           kind: "text",
-          body: "When a sale cannot become an invoice automatically, check its pending status and reason in the integration sales list in the Corvo dashboard.",
+          body: "When a sale cannot become an invoice automatically, check its pending status and reason in the integration sales list in the ContoBot dashboard.",
         },
         {
           kind: "table",
@@ -3022,19 +3022,19 @@ export function verifyWebhook(rawBody, signatureHeader, secret) {
             ["`before_active_from`", "The payment happened before the connection start date. No invoice is issued."],
             ["`refunded` / `disputed`", "The payment was refunded or disputed before the invoice. No invoice is issued."],
             ["`refund_after_invoice`", "A refund or dispute arrived after the invoice and automatic cancellation is off. The invoice stays authorized. To cancel it, request cancellation from the invoice page; for future refunds, enable automatic cancellation in the integration settings (a dispute never cancels)."],
-            ["`cancel_requested`", "Nothing to do: Corvo asked for the invoice to be cancelled (reason \"Cancelado por reembolso\"). Follow the result on the invoice page."],
+            ["`cancel_requested`", "Nothing to do: ContoBot asked for the invoice to be cancelled (reason \"Cancelado por reembolso\"). Follow the result on the invoice page."],
             ["`cancel_failed`", "The cancellation could not be requested (for example, the invoice is in a state that does not allow it). Check the invoice and, if it can be cancelled, retry from the dashboard."],
           ],
         },
         {
           kind: "callout",
           tone: "warn",
-          body: "By default a refund or dispute does not cancel the invoice. To cancel on a refund, enable automatic refund cancellation in the integration settings: Corvo asks for the cancellation with the reason \"Cancelado por reembolso\" (the invoice credit is not returned). A dispute never cancels. To cancel manually, request cancellation from the invoice page.",
+          body: "By default a refund or dispute does not cancel the invoice. To cancel on a refund, enable automatic refund cancellation in the integration settings: ContoBot asks for the cancellation with the reason \"Cancelado por reembolso\" (the invoice credit is not returned). A dispute never cancels. To cancel manually, request cancellation from the invoice page.",
         },
         {
           kind: "callout",
           tone: "accent",
-          body: "The environment (`test` or `live`) is set on the connection. If the platform reports that an event belongs to another environment, Corvo drops it and issues no invoice.",
+          body: "The environment (`test` or `live`) is set on the connection. If the platform reports that an event belongs to another environment, ContoBot drops it and issues no invoice.",
         },
         { kind: "heading", level: 2, body: "Using the API" },
         {
@@ -3107,11 +3107,11 @@ curl -X POST "$BASE_URL/v1/integrations/connections/$CONNECTION_ID/activate" -H 
     },
     "mcp": {
       "title": "AI agents (MCP)",
-      "description": "Connect Claude Code, Claude Desktop, Cursor, VS Code, Codex and Windsurf to Corvo with OAuth.",
+      "description": "Connect Claude Code, Claude Desktop, Cursor, VS Code, Codex and Windsurf to ContoBot with OAuth.",
       "blocks": [
         {
           "kind": "text",
-          "body": "The Corvo MCP server lets AI agents (Claude Code, Cursor and other MCP clients) issue and query NFS-e on behalf of a user, without you writing an integration. The agent connects with OAuth: it opens the browser, you sign in to Corvo, pick the workspace and approve. No API key is copied."
+          "body": "The ContoBot MCP server lets AI agents (Claude Code, Cursor and other MCP clients) issue and query NFS-e on behalf of a user, without you writing an integration. The agent connects with OAuth: it opens the browser, you sign in to ContoBot, pick the workspace and approve. No API key is copied."
         },
         {
           "kind": "heading",
@@ -3161,7 +3161,7 @@ curl -X POST "$BASE_URL/v1/integrations/connections/$CONNECTION_ID/activate" -H 
           "kind": "list",
           "items": [
             "Open Settings → Connectors.",
-            "Click Add custom connector, enter a name (Corvo) and paste the server URL.",
+            "Click Add custom connector, enter a name (ContoBot) and paste the server URL.",
             "Click Connect and approve access in the browser.",
             "URL: `https://api.corvo.tech/mcp`"
           ]
@@ -3169,21 +3169,21 @@ curl -X POST "$BASE_URL/v1/integrations/connections/$CONNECTION_ID/activate" -H 
         {
           "kind": "callout",
           "tone": "warn",
-          "body": "Not yet verified with Corvo's OAuth: the VS Code, Codex, Windsurf and Claude Desktop formats follow each client's public documentation and the dashboard. If one does not connect, use the dashboard (AI agents) and tell us."
+          "body": "Not yet verified with ContoBot's OAuth: the VS Code, Codex, Windsurf and Claude Desktop formats follow each client's public documentation and the dashboard. If one does not connect, use the dashboard (AI agents) and tell us."
         },
         {
           "kind": "code",
           "label": "Test prompt",
           "language": "text",
-          "code": "List my companies on Corvo and issue a test NFS-e of R$ 100."
+          "code": "List my companies on ContoBot and issue a test NFS-e of R$ 100."
         },
         {
           "kind": "list",
           "items": [
             "Add the server to the agent with the URL `https://api.corvo.tech/mcp`.",
-            "The agent opens the browser on the Corvo approval screen. If you are not signed in, sign in first; you then return to the approval.",
+            "The agent opens the browser on the ContoBot approval screen. If you are not signed in, sign in first; you then return to the approval.",
             "Pick the workspace and click Allow (or Deny).",
-            "Go back to the agent. It now has the Corvo tools."
+            "Go back to the agent. It now has the ContoBot tools."
           ]
         },
         {
@@ -3228,7 +3228,7 @@ curl -X POST "$BASE_URL/v1/integrations/connections/$CONNECTION_ID/activate" -H 
         },
         {
           "kind": "text",
-          "body": "The two optional scopes appear as separate checkboxes on the approval screen and start unchecked. If you allow it, the agent can send the certificate. Corvo stores it encrypted and never returns the password. Older connections keep working; to use the new tools, connect the agent again and tick the box. On self-hosted installs (no billing), credit purchase is not offered."
+          "body": "The two optional scopes appear as separate checkboxes on the approval screen and start unchecked. If you allow it, the agent can send the certificate. ContoBot stores it encrypted and never returns the password. Older connections keep working; to use the new tools, connect the agent again and tick the box. On self-hosted installs (no billing), credit purchase is not offered."
         },
         {
           "kind": "text",
@@ -3474,7 +3474,7 @@ curl -X POST "$BASE_URL/v1/integrations/connections/$CONNECTION_ID/activate" -H 
               "The saved profile (same rule for the three codes)"
             ],
             ["`mei_limit_get`", "`nfse:read`", "`company_id` or `tax_id`, `year?`", "The yearly MEI limit (R$ 81,000): `limit`, `revenue { total, corvo, portal, manual }`, `remaining`, `percentUsed`, `status`; `{ applicable: false }` for a company that is not MEI"],
-            ["`mei_limit_set_manual_revenue`", "`nfse:write`", "`company_id` or `tax_id`, `year`, `amount` (reais billed outside Corvo)", "Replaces the value typed for that year (0 clears it) and returns the updated limit"],
+            ["`mei_limit_set_manual_revenue`", "`nfse:write`", "`company_id` or `tax_id`, `year`, `amount` (reais billed outside ContoBot)", "Replaces the value typed for that year (0 clears it) and returns the updated limit"],
             ["`company_numbering_check`", "`nfse:read`", "`company_id` or `tax_id`", "Asks the government whether the next DPS numbers were already used; read-only, changes nothing"],
             ["`webhook_deliveries_list`", "`nfse:read`", "`invoice_id?`, `event_type?`, `status?`, `hours?` (default 24, up to 30 days), `limit?`, `cursor?`", "`{ deliveries, next_cursor }`"],
             ["`webhook_delivery_retry`", "`nfse:write`", "`delivery_id`", "`{ delivery_id, retried: true }`; a delivery older than 30 days answers `WEBHOOK_DELIVERY_CONTENT_ERASED`"],
@@ -3572,7 +3572,7 @@ curl -X POST "$BASE_URL/v1/integrations/connections/$CONNECTION_ID/activate" -H 
         {
           "kind": "list",
           "items": [
-            "The certificate password stays in the agent's vault. Corvo stores it encrypted and never returns the password or the file.",
+            "The certificate password stays in the agent's vault. ContoBot stores it encrypted and never returns the password or the file.",
             "The certificate is validated like on the website: one active per company and environment, and the new one replaces the previous (the answer tells you).",
             "The payment is always made by you, by card or Pix. The agent only shows the QR Code or the link, then checks `payment_status` until it is confirmed.",
             "Before charging, the agent should confirm the amount and the number of credits with you. When credits run out, `nfse_issue` suggests `credits_purchase`."
@@ -3585,7 +3585,7 @@ curl -X POST "$BASE_URL/v1/integrations/connections/$CONNECTION_ID/activate" -H 
         },
         {
           "kind": "text",
-          "body": "In Settings → Audit (admin role only), Corvo lists the actions that change something in the account, whether they come from the website, the API or an agent: companies, certificates, invoices, charges, access and sends to the accountant. Each row shows when, who (a person, an agent with the person who authorized it, an API key or System), the action and the item. Lookups and lists are not recorded. Passwords and certificates are never stored. Events are kept for 1 year."
+          "body": "In Settings → Audit (admin role only), ContoBot lists the actions that change something in the account, whether they come from the website, the API or an agent: companies, certificates, invoices, charges, access and sends to the accountant. Each row shows when, who (a person, an agent with the person who authorized it, an API key or System), the action and the item. Lookups and lists are not recorded. Passwords and certificates are never stored. Events are kept for 1 year."
         },
         {
           "kind": "heading",
@@ -3605,11 +3605,11 @@ curl -X POST "$BASE_URL/v1/integrations/connections/$CONNECTION_ID/activate" -H 
     },
     "llms": {
       "title": "Build with AI (llms.txt)",
-      "description": "Give llms.txt to your coding agent and let it implement the Corvo integration.",
+      "description": "Give llms.txt to your coding agent and let it implement the ContoBot integration.",
       "blocks": [
         {
           "kind": "text",
-          "body": "Corvo publishes its documentation in a format built for AI coding agents. Give the address to your agent (Claude Code, Cursor, Codex, Copilot and others) and it reads the API and writes the integration in your project, following the same rules as this documentation."
+          "body": "ContoBot publishes its documentation in a format built for AI coding agents. Give the address to your agent (Claude Code, Cursor, Codex, Copilot and others) and it reads the API and writes the integration in your project, following the same rules as this documentation."
         },
         {
           "kind": "heading",
@@ -3649,7 +3649,7 @@ curl -X POST "$BASE_URL/v1/integrations/connections/$CONNECTION_ID/activate" -H 
           "kind": "code",
           "label": "Prompt",
           "language": "text",
-          "code": "Read https://www.corvo.tech/llms-full.txt (the Corvo NFS-e API documentation) and integrate invoice issuance into this project.\n\nMy stack and where invoices are created: [describe your language/framework and the place in the code where an order or sale becomes an invoice].\n\nFollow these rules:\n- Use the test environment. Read the key from the CORVO_API_KEY environment variable (it starts with corvo_test_). Never write a key in code, in tests or in commits.\n- Register the company once with POST /v1/companies (taxId, taxRegime, municipalityCode) and keep its id.\n- Before issuing, call POST /v1/invoices/calculate and show the taxes when it makes sense.\n- Issue with POST /v1/invoices and send an Idempotency-Key built from my own order id, so a retry never creates a second invoice.\n- Issuance is asynchronous: save the invoice id, and update the status from the nfse.invoice.authorized and nfse.invoice.rejected webhooks (verify the signature) or by polling GET /v1/invoices/:id.\n- Handle the documented errors (validation, 409, 429 with Retry-After) and never log customer documents.\n- Write tests with mocked HTTP. Do not call the live environment.\n\nWhen you finish, list the files you changed and what I still need to configure (webhook URL, environment variables)."
+          "code": "Read https://www.corvo.tech/llms-full.txt (the ContoBot NFS-e API documentation) and integrate invoice issuance into this project.\n\nMy stack and where invoices are created: [describe your language/framework and the place in the code where an order or sale becomes an invoice].\n\nFollow these rules:\n- Use the test environment. Read the key from the CORVO_API_KEY environment variable (it starts with corvo_test_). Never write a key in code, in tests or in commits.\n- Register the company once with POST /v1/companies (taxId, taxRegime, municipalityCode) and keep its id.\n- Before issuing, call POST /v1/invoices/calculate and show the taxes when it makes sense.\n- Issue with POST /v1/invoices and send an Idempotency-Key built from my own order id, so a retry never creates a second invoice.\n- Issuance is asynchronous: save the invoice id, and update the status from the nfse.invoice.authorized and nfse.invoice.rejected webhooks (verify the signature) or by polling GET /v1/invoices/:id.\n- Handle the documented errors (validation, 409, 429 with Retry-After) and never log customer documents.\n- Write tests with mocked HTTP. Do not call the live environment.\n\nWhen you finish, list the files you changed and what I still need to configure (webhook URL, environment variables)."
         },
         {
           "kind": "heading",

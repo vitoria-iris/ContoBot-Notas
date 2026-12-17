@@ -245,7 +245,7 @@ describe('LifecycleEmailsService.sendWeeklySummary', () => {
     expect(await f.service.sendWeeklySummary(tenantId, now)).toBe('sent');
     const [mail] = f.sent();
     expect(mail.to).toBe('dono@example.com');
-    expect(mail.subject).toBe('Sua semana na Corvo: 47 notas, R$ 38.420');
+    expect(mail.subject).toBe('Sua semana na ContoBot: 47 notas, R$ 38.420');
     expect(mail.html).toContain('Por tipo');
     expect(mail.html).toContain('↑ 12% nas notas');
     expect(mail.html).toContain('21/11 – 27/11');
@@ -255,7 +255,7 @@ describe('LifecycleEmailsService.sendWeeklySummary', () => {
     const f = build({ week: [], previous: [] });
     expect(await f.service.sendWeeklySummary(tenantId, now)).toBe('sent');
     const [mail] = f.sent();
-    expect(mail.subject).toBe('Sua semana na Corvo: semana tranquila');
+    expect(mail.subject).toBe('Sua semana na ContoBot: semana tranquila');
     expect(mail.html).toContain('semana parada por aqui');
     expect(mail.html).not.toContain('Por tipo');
     expect(mail.text).toContain('Sua conta está pronta para emitir');
@@ -280,11 +280,11 @@ describe('LifecycleEmailsService.sendWeeklySummary', () => {
     expect(fine.sent()[0].html).not.toContain('Pede atenção');
   });
 
-  it('sends from Pedro with reply-to and the unsubscribe headers', async () => {
+  it('sends from the ContoBot team with reply-to and the unsubscribe headers', async () => {
     const f = build();
     await f.service.sendWeeklySummary(tenantId, now);
     const [mail] = f.sent();
-    expect(mail.from).toBe('Pedro da Corvo <pedro@news.corvo.tech>');
+    expect(mail.from).toBe('Equipe ContoBot <pedro@news.corvo.tech>');
     expect(mail.replyTo).toBe('pedro@corvo.tech');
     expect(mail.headers['List-Unsubscribe-Post']).toBe(
       'List-Unsubscribe=One-Click',

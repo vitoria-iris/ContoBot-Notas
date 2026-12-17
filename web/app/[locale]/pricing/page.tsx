@@ -62,14 +62,14 @@ export default async function PricingPage({ params }: Props) {
           {PLANS.map((plan) => {
             const slug: PlanSlug = plan.slug;
             return (
-              <li key={slug} className="flex flex-col gap-3 rounded-[18px] border border-white/[0.08] bg-[#101010] p-6 shadow-[0_24px_50px_-26px_rgba(0,0,0,0.95)]">
+              <li key={slug} className="flex flex-col gap-3 rounded-[18px] border border-text/[0.08] bg-surface p-6 shadow-[0_24px_50px_-26px_rgba(0,0,0,0.95)]">
                 <h3 className="font-mono text-[13px] uppercase tracking-[0.08em] text-text-3">{plansT(`plans.${slug}.name`)}</h3>
                 <p className="text-[32px] font-semibold tracking-[-0.03em] text-text">{t("plans.monthly", { price: brl(plan.monthlyCents) })}</p>
                 <p className="text-[14.5px] font-medium text-text">{t("plans.notes", { count: nf.format(plan.credits) })}</p>
                 <p className="text-[13.5px] leading-snug text-text-2">
                   {t("plans.annual", { price: brl(plan.annualMonthlyCents) })}. {t("plans.annualTotal", { total: brl(chargeTotalCents(plan, "annual")) })}
                 </p>
-                <ul className="mt-2 flex flex-col gap-1.5 border-t border-white/[0.06] pt-4 text-[13.5px] leading-snug text-text-2">
+                <ul className="mt-2 flex flex-col gap-1.5 border-t border-text/[0.06] pt-4 text-[13.5px] leading-snug text-text-2">
                   {INCLUDES.map((key) => (
                     <li key={key}>{plansT(`plans.${slug}.includes.${key}`)}</li>
                   ))}

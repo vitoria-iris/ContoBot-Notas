@@ -57,7 +57,7 @@ export function EnvSwitch({ value, onChange, highlight }: EnvSwitchProps) {
           borderColor: isLive
             ? "color-mix(in oklch, var(--accent) 50%, transparent)"
             : "color-mix(in oklch, var(--warn) 40%, transparent)",
-          boxShadow: "inset 0 1px 0 rgba(255,255,255,0.06), 0 2px 6px rgba(0,0,0,0.4)",
+          boxShadow: "inset 0 1px 0 var(--border), 0 2px 6px rgba(0,0,0,0.4)",
         }}
       />
 

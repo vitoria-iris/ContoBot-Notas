@@ -1,13 +1,3 @@
-/*
- * ContoBot: ponte entre os tokens do design system (./contobot-tokens.css, `--cb-*`) e o Tailwind v4 do painel.
- *
- * AINDA NÃO ESTÁ LIGADO. Para ativar o visual ContoBot no painel:
- *   1. em app/globals.css, importe este arquivo logo depois de `@import "tailwindcss";`
- *   2. defina `data-theme="light"` ou `"dark"` no <html> (layout raiz)
- *   3. troque as cores antigas do Corvo (`--bg`, `--text`, `--accent`...) pelos nomes `cb-*` abaixo, tela a tela
- *
- * As classes geradas são `bg-cb-fundo`, `text-cb-texto`, `border-cb-linha`, `bg-cb-primaria`, `rounded-cb-m` etc.
- */
 @import "./contobot-tokens.css"; /* cópia de design/tokens.css (o build do painel só enxerga web/) */
 
 @theme inline {

@@ -57,11 +57,11 @@ describe("site FAQ data", () => {
     for (const id of ids) expect(id).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
   });
 
-  it.each(LOCALES)("every question and answer is filled in, plain text and names Corvo in the first sentence (%s)", (locale) => {
+  it.each(LOCALES)("every question and answer is filled in, plain text and names ContoBot in the first sentence (%s)", (locale) => {
     for (const item of siteFaqItems(locale)) {
       expect(item.question.trim().endsWith("?")).toBe(true);
       expect(item.answer.trim().length).toBeGreaterThan(80);
-      expect(item.answer.split(/\.\s/)[0]).toContain("Corvo");
+      expect(item.answer.split(/\.\s/)[0]).toContain("ContoBot");
       expect(`${item.question} ${item.answer}`).not.toMatch(/<[a-z]|!/i);
     }
   });
@@ -151,7 +151,7 @@ describe("/faq page", () => {
       "x-default": "https://www.corvo.tech/pt/faq",
     });
     const title = metadata.title as { absolute: string };
-    expect(title.absolute).toBe(locale === "pt" ? "Perguntas frequentes sobre a Corvo — API de nota fiscal (NFS-e, NF-e, NFC-e)" : "Frequently asked questions about Corvo — invoice API (NFS-e, NF-e, NFC-e)");
+    expect(title.absolute).toBe(locale === "pt" ? "Perguntas frequentes sobre a ContoBot — API de nota fiscal (NFS-e, NF-e, NFC-e)" : "Frequently asked questions about ContoBot — invoice API (NFS-e, NF-e, NFC-e)");
     expect(String(metadata.description).length).toBeGreaterThanOrEqual(120);
     expect(String(metadata.description).length).toBeLessThanOrEqual(160);
   });

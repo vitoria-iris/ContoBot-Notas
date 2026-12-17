@@ -33,7 +33,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 const linkClass = "text-accent underline-offset-4 hover:underline break-words";
 const sectionTitle = "mb-6 text-[clamp(24px,3vw,34px)] font-semibold leading-[1.1] tracking-[-0.03em] text-text";
-const tableBox = "overflow-x-auto rounded-[18px] border border-white/[0.08] bg-[#101010]";
+const tableBox = "overflow-x-auto rounded-[18px] border border-text/[0.08] bg-surface";
 const cell = "px-5 py-4 align-top";
 
 function Value({ value }: { value: AboutValue }) {
@@ -76,7 +76,7 @@ export default async function AboutPage({ params }: Props) {
               </thead>
               <tbody>
                 {aboutFacts(locale).map((fact) => (
-                  <tr key={fact.id} className="border-b border-white/[0.06] last:border-0">
+                  <tr key={fact.id} className="border-b border-text/[0.06] last:border-0">
                     <th scope="row" className={`${cell} w-[30%] font-medium text-text`}>{fact.label}</th>
                     <td className={`${cell} text-text-2`}>
                       <ul className="flex flex-col gap-1">
@@ -99,7 +99,7 @@ export default async function AboutPage({ params }: Props) {
           <div className={tableBox}>
             <table className="w-full min-w-[640px] border-collapse text-left text-[14.5px]">
               <thead>
-                <tr className="border-b border-white/[0.08] text-text">
+                <tr className="border-b border-text/[0.08] text-text">
                   {[copy.prices.plan, copy.prices.notes, copy.prices.monthly, copy.prices.annualMonthly, copy.prices.annualTotal].map((head) => (
                     <th key={head} scope="col" className={`${cell} font-semibold`}>{head}</th>
                   ))}
@@ -107,7 +107,7 @@ export default async function AboutPage({ params }: Props) {
               </thead>
               <tbody className="text-text-2">
                 {PLANS.map((plan) => (
-                  <tr key={plan.slug} className="border-b border-white/[0.06]">
+                  <tr key={plan.slug} className="border-b border-text/[0.06]">
                     <th scope="row" className={`${cell} font-medium capitalize text-text`}>{plan.slug}</th>
                     <td className={cell}>{new Intl.NumberFormat(locale === "pt" ? "pt-BR" : "en-US").format(plan.credits)}</td>
                     <td className={cell}>{brl(perMonthCents(plan, "monthly"))}</td>

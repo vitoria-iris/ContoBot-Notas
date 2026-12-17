@@ -91,7 +91,7 @@ function Guide({ company, canView, canManage }: { company: Company; canView: boo
       await companies.approveServiceTaxProfile(company.id, created.id);
     });
   };
-  const done = (label: string, detail?: string) => <li className="flex items-start gap-3 border-t border-border-soft py-3.5 first:border-t-0"><span aria-hidden className="mt-0.5 flex h-6 w-6 flex-none items-center justify-center rounded-full border border-accent bg-accent text-bg"><Check size={13} strokeWidth={3} /></span><div><p className="text-[14px]">{label}</p>{detail && <p className="text-[12.5px] text-text-4">{detail}</p>}</div></li>;
+  const done = (label: string, detail?: string) => <li className="flex items-start gap-3 border-t border-border-soft py-3.5 first:border-t-0"><span aria-hidden className="mt-0.5 flex h-6 w-6 flex-none items-center justify-center rounded-full border border-accent bg-accent text-cb-primaria-tinta"><Check size={13} strokeWidth={3} /></span><div><p className="text-[14px]">{label}</p>{detail && <p className="text-[12.5px] text-text-4">{detail}</p>}</div></li>;
   const todo = (label: string, hint: string, body: React.ReactNode) => <li className="flex flex-col gap-3 border-t border-border-soft py-3.5 first:border-t-0"><div><p className="text-[14px]">{label}</p><p className="text-[12.5px] text-text-4">{hint}</p></div>{canManage && body}</li>;
 
   return <Card className="flex flex-col gap-4 p-5" aria-busy={saving}>

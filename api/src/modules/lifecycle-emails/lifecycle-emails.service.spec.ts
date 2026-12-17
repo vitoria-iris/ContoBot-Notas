@@ -379,7 +379,7 @@ describe('LifecycleEmailsService: pending payment', () => {
       purchases: [purchase('p1', { kind: 'plan', units: null })],
     });
     await f.service.sendPaymentReminder(tenantId, now);
-    expect(sent(f)[0].text).toContain('uma assinatura do Corvo');
+    expect(sent(f)[0].text).toContain('uma assinatura do ContoBot');
   });
 
   it('never reminds twice about the same purchase', async () => {

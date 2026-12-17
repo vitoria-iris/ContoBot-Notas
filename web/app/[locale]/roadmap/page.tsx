@@ -47,7 +47,7 @@ export default async function RoadmapPage({ params }: Props) {
           {items ? (
             <RoadmapBoard items={items} interactive={false} />
           ) : (
-            <div role="status" className="rounded-[18px] border border-white/[0.08] bg-[#101010] p-6">
+            <div role="status" className="rounded-[18px] border border-text/[0.08] bg-surface p-6">
               <h2 className="text-[17px] font-semibold tracking-[-0.01em] text-text">{t("unavailable.title")}</h2>
               <p className="mt-2 text-[14.5px] leading-relaxed text-text-2">{t("unavailable.body")}</p>
             </div>

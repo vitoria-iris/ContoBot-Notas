@@ -2,10 +2,8 @@
 
 import { useRef } from "react";
 import { motion, useInView } from "motion/react";
-import Image from "next/image";
+import { ContoBotWordmark } from "@/components/ui/contobot-logo";
 import { useTranslations } from "next-intl";
-
-export const HERO_IMAGE_SIZES = "(max-width: 640px) calc(100vw - 48px), (max-width: 1200px) calc(100vw - 80px), 1120px";
 
 export function DashboardShowcase() {
   const t = useTranslations("Dashboard");
@@ -28,22 +26,31 @@ export function DashboardShowcase() {
 
       <motion.div
         ref={ref}
-        // No opacity fade: the screenshot is the LCP element and must paint with the first frame.
         initial={{ y: 30, scale: 0.98 }}
         animate={inView ? { y: 0, scale: 1 } : {}}
         transition={{ duration: 0.7, ease: [0.25, 0.1, 0.25, 1] }}
         className="w-full max-w-[1120px] relative"
       >
-        <Image
-          src="/dash/dashboard-hero-2000x1180.png"
-          alt={t("alt")}
-          width={2000}
-          height={1180}
-          // Rendered at most 1120px wide (max-w-[1120px] with px-6/px-10 padding).
-          sizes={HERO_IMAGE_SIZES}
-          className="w-full h-auto rounded-[8px] shadow-[0_24px_60px_-28px_rgba(13,13,12,0.7)]"
-          priority
-        />
+        <div role="img" aria-label={t("alt")} className="rounded-cb-g border bg-bg p-5 shadow-cb sm:p-9">
+          <div className="flex items-center justify-between border-b pb-5">
+            <ContoBotWordmark size={20} />
+            <span className="text-sm text-text-2">{t("example")}</span>
+          </div>
+          <div className="my-6 grid grid-cols-3 gap-3">
+            {([["issued", 136], ["queued", 4], ["creditsUsed", "142 / 200"]] as const).map(([label, value]) => (
+              <div key={label} className="rounded-cb-m bg-surface p-2 sm:p-5">
+                <div className="text-xs text-text-2 sm:text-sm">{t(label)}</div>
+                <div className="mt-2 font-cb-titulo text-sm font-bold sm:text-3xl">{value}</div>
+              </div>
+            ))}
+          </div>
+          <p className="font-semibold">{t("daily")}</p>
+          <div className="mt-4 flex h-36 items-end gap-1 border-b sm:gap-3">
+            {[3, 5, 2, 7, 4, 6, 9, 3, 4, 8, 6, 11, 4, 6, 8, 10, 12, 7, 9, 12].map((count, index) => (
+              <span key={index} className="flex-1 rounded-t-sm bg-accent" style={{ height: count * 8 + "%" }} />
+            ))}
+          </div>
+        </div>
       </motion.div>
     </section>
   );

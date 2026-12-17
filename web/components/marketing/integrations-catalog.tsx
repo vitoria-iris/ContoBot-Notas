@@ -72,7 +72,7 @@ export function IntegrationsCatalog({ filters, groups, groupLabel, connectHref }
           </div>
           <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
             {group.cards.map((card) => (
-              <article key={card.id} className="flex flex-col gap-4 rounded-[18px] border border-ink/15 bg-white/40 p-5">
+              <article key={card.id} className="flex flex-col gap-4 rounded-[18px] border border-ink/15 bg-text/40 p-5">
                 <div className="flex items-center gap-3">
                   <span aria-hidden className="grid h-11 w-11 shrink-0 place-items-center rounded-[12px] bg-ink text-[15px] font-semibold text-paper">{card.initial}</span>
                   <div className="min-w-0">

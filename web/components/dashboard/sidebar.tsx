@@ -27,7 +27,7 @@ import { canOpenPath } from "@/lib/route-permissions";
 import { billing } from "@/lib/api";
 import type { BillingPlan } from "@/lib/types";
 import { useBillingEnabled, useDeploymentConfig } from "@/lib/deployment-config-context";
-import { CorvoLogo } from "@/components/ui/corvo-logo";
+import { ContoBotWordmark } from "@/components/ui/contobot-logo";
 import { NotesBalance } from "@/components/dashboard/notes-balance";
 import { SidebarHelp } from "@/components/support/support-contacts";
 
@@ -134,15 +134,14 @@ export function Sidebar({ activePath, open, onClose, closeButtonRef }: SidebarPr
     >
       <div className="flex items-center justify-between px-2">
         <Link href="/app" onClick={onClose} className="flex items-center gap-2.5 rounded-md py-1">
-          <CorvoLogo size={16} variant="green" />
-          <span className="text-[16px] font-semibold tracking-tight">{t("Common.brand")}</span>
+          <ContoBotWordmark size={16} />
         </Link>
         <button
           ref={closeButtonRef}
           type="button"
           onClick={onClose}
           aria-label={t("Common.closeMenu")}
-          className="-mr-1 flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg text-text-3 transition-colors hover:bg-white/5 hover:text-text lg:hidden"
+          className="-mr-1 flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg text-text-3 transition-colors hover:bg-text/5 hover:text-text lg:hidden"
         >
           <X size={18} aria-hidden />
         </button>

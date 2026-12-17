@@ -97,7 +97,7 @@ export async function ExplainerPage({ locale: rawLocale, config }: { locale: str
         }
         note={<p className="max-w-[520px] text-[13.5px] leading-snug text-text-3">{t("hero.note")}</p>}
         aside={
-          <figure aria-label={t("example.label")} className="min-w-0 rounded-[18px] border border-white/[0.08] bg-[#101010] p-5 font-mono text-[12.5px] leading-[1.7] shadow-[0_24px_50px_-26px_rgba(0,0,0,0.95)] sm:p-6">
+          <figure aria-label={t("example.label")} className="min-w-0 rounded-[18px] border border-text/[0.08] bg-surface p-5 font-mono text-[12.5px] leading-[1.7] shadow-[0_24px_50px_-26px_rgba(0,0,0,0.95)] sm:p-6">
             <figcaption className="mb-3 text-text-3">{t("example.label")}</figcaption>
             <ol className="flex flex-col gap-2.5">
               {config.example.map(([id, role]) => (
@@ -107,7 +107,7 @@ export async function ExplainerPage({ locale: rawLocale, config }: { locale: str
                 </li>
               ))}
             </ol>
-            <p className="mt-4 border-t border-white/[0.06] pt-4 text-text-3">{t("example.caption")}</p>
+            <p className="mt-4 border-t border-text/[0.06] pt-4 text-text-3">{t("example.caption")}</p>
           </figure>
         }
       />
@@ -124,7 +124,7 @@ export async function ExplainerPage({ locale: rawLocale, config }: { locale: str
           <h2 id="como-funciona" className={sectionTitle}>{t("steps.title")}</h2>
           <ol className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {config.steps.map((id, index) => (
-              <li key={id} className="flex flex-col gap-2 rounded-[16px] border border-white/[0.08] bg-[#101010] p-5">
+              <li key={id} className="flex flex-col gap-2 rounded-[16px] border border-text/[0.08] bg-surface p-5">
                 <span className="font-mono text-[12px] text-accent">{String(index + 1).padStart(2, "0")}</span>
                 <p className="text-[16px] font-semibold text-text">{t(`steps.items.${id}.title`)}</p>
                 <p className="text-[14px] leading-snug text-text-2">{t(`steps.items.${id}.body`)}</p>
@@ -142,7 +142,7 @@ export async function ExplainerPage({ locale: rawLocale, config }: { locale: str
           <h2 id="perguntas" className={sectionTitle}>{t("faq.title")}</h2>
           <dl className="mt-10 grid gap-3.5 lg:grid-cols-2">
             {config.faq.map((id) => (
-              <div key={id} className="rounded-[18px] border border-white/[0.08] bg-[#101010] p-6">
+              <div key={id} className="rounded-[18px] border border-text/[0.08] bg-surface p-6">
                 <dt className="text-[17px] font-semibold tracking-[-0.01em] text-text">{t(`faq.items.${id}.q`)}</dt>
                 <dd className="mt-2.5 text-[14.5px] leading-relaxed text-text-2">{t(`faq.items.${id}.a`)}</dd>
               </div>
@@ -156,7 +156,7 @@ export async function ExplainerPage({ locale: rawLocale, config }: { locale: str
         <ul className="mt-10 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
           {config.links.map((link) => (
             <li key={link.id}>
-              <Link href={link.localized ? `/${locale}${link.href}` : link.href} className="flex h-full flex-col gap-2 rounded-[16px] border border-white/[0.08] bg-[#101010] p-5 transition-colors hover:border-white/[0.18]">
+              <Link href={link.localized ? `/${locale}${link.href}` : link.href} className="flex h-full flex-col gap-2 rounded-[16px] border border-text/[0.08] bg-surface p-5 transition-colors hover:border-text/[0.18]">
                 <span className="text-[16px] font-semibold text-text">{t(`links.items.${link.id}.title`)}</span>
                 <span className="text-[14px] leading-snug text-text-2">{t(`links.items.${link.id}.body`)}</span>
               </Link>

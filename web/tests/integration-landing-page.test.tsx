@@ -84,7 +84,7 @@ describe("integration landing pages", () => {
     for (const locale of ["pt", "en"]) {
       const meta = await generateMetadata(params(locale, id));
       const title = String(meta.title);
-      expect(`${title} | Corvo`.length).toBeLessThanOrEqual(60);
+      expect(`${title} | ContoBot`.length).toBeLessThanOrEqual(60);
       expect(String(meta.description).length).toBeGreaterThanOrEqual(120);
       expect(String(meta.description).length).toBeLessThanOrEqual(160);
       expect(meta.alternates?.canonical).toBe(`https://www.corvo.tech/${locale}/integrations/${id}`);

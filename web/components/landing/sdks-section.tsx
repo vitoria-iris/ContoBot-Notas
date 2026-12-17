@@ -30,7 +30,7 @@ function CopyButton({ text }: { text: string }) {
     <button
       type="button"
       onClick={() => void copy()}
-      className="inline-flex shrink-0 items-center gap-1.5 rounded-[8px] border border-white/[0.08] px-3 py-2 text-[12px] text-text-2 transition-colors hover:bg-white/[0.05] hover:text-text"
+      className="inline-flex shrink-0 items-center gap-1.5 rounded-[8px] border border-text/[0.08] px-3 py-2 text-[12px] text-text-2 transition-colors hover:bg-text/[0.05] hover:text-text"
     >
       {copied ? <Check size={13} className="text-accent" aria-hidden /> : <Copy size={13} aria-hidden />}
       {copied ? t("copied") : t("copy")}
@@ -54,11 +54,11 @@ function CodeWindow() {
   };
 
   return (
-    <div className="min-w-0 overflow-hidden rounded-[8px] border border-border-strong bg-[#0a0a0a]">
+    <div className="min-w-0 overflow-hidden rounded-[8px] border border-border-strong bg-bg">
       <div
         role="tablist"
         aria-label={t("tabsLabel")}
-        className="flex gap-1 overflow-x-auto border-b border-white/[0.06] px-3 py-2.5 [scrollbar-width:none]"
+        className="flex gap-1 overflow-x-auto border-b border-text/[0.06] px-3 py-2.5 [scrollbar-width:none]"
       >
         {SDKS.map((item, index) => (
           <button
@@ -75,7 +75,7 @@ function CodeWindow() {
             onKeyDown={(event) => onKeyDown(event, index)}
             className={cn(
               "shrink-0 rounded-[8px] px-3 py-1.5 font-mono text-[12px] transition-colors",
-              item.id === active ? "bg-white/[0.08] text-text" : "text-text-3 hover:bg-white/[0.04] hover:text-text-2",
+              item.id === active ? "bg-text/[0.08] text-text" : "text-text-3 hover:bg-text/[0.04] hover:text-text-2",
             )}
           >
             {item.name}
@@ -84,13 +84,13 @@ function CodeWindow() {
       </div>
 
       <div role="tabpanel" id="sdk-panel" aria-labelledby={`sdk-tab-${sdk.id}`} className="flex flex-col gap-4 p-4 sm:p-5">
-        <div className="flex items-start gap-2 rounded-[11px] border border-white/[0.08] bg-[#080808] py-1.5 pl-4 pr-1.5">
+        <div className="flex items-start gap-2 rounded-[11px] border border-text/[0.08] bg-bg py-1.5 pl-4 pr-1.5">
           <span aria-hidden className="select-none py-2 font-mono text-[13px] leading-snug text-accent">$</span>
           <code className="min-w-0 flex-1 break-all py-1.5 font-mono text-[12.5px] leading-snug text-text-2">{sdk.install}</code>
           <CopyButton text={sdk.install} />
         </div>
 
-        <pre className="max-h-[360px] overflow-auto rounded-[6px] border border-border bg-[#0d0d0d] p-4 font-mono text-[12.5px] leading-[1.65] text-text-2">
+        <pre className="max-h-[360px] overflow-auto rounded-[6px] border border-border bg-surface p-4 font-mono text-[12.5px] leading-[1.65] text-text-2">
           <code>{sdk.snippet}</code>
         </pre>
 

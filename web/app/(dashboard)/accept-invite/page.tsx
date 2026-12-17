@@ -9,7 +9,7 @@ import { useAuth } from "@/lib/auth";
 import { forgetInviteToken as forgetToken, takeInviteToken as takeToken } from "@/lib/invite-token";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { CorvoWordmark } from "@/components/ui/corvo-logo";
+import { ContoBotWordmark } from "@/components/ui/contobot-logo";
 
 type Problem = "invalid" | "expired" | "mismatch" | "missing" | "failed";
 
@@ -26,7 +26,7 @@ function problemOf(error: unknown): Problem {
 function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center gap-6 bg-bg px-4 py-10 text-text">
-      <CorvoWordmark size={18} variant="green" />
+      <ContoBotWordmark size={18} />
       <Card className="w-full max-w-[460px] p-6">{children}</Card>
     </div>
   );
@@ -109,7 +109,7 @@ export default function AcceptInvitePage() {
   return (
     <Shell>
       <div className="flex flex-col gap-4">
-        <span aria-hidden className="flex h-10 w-10 items-center justify-center rounded-full bg-accent text-bg"><MailCheck size={18} /></span>
+        <span aria-hidden className="flex h-10 w-10 items-center justify-center rounded-full bg-accent text-cb-primaria-tinta"><MailCheck size={18} /></span>
         <h1 className="text-[18px] font-semibold">{t("title")}</h1>
         <p className="text-[14.5px] text-text-2">
           {preview.invitedBy ? t("subtitle", { invitedBy: preview.invitedBy, role }) : t("subtitleNoName", { role })}

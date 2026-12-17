@@ -58,8 +58,8 @@ describe.each(PAGES)("/$name page", ({ Page, meta, path, h1 }) => {
       "x-default": `https://www.corvo.tech/pt${path}`,
     });
     const title = typeof metadata.title === "string" ? metadata.title : "";
-    expect(`${title} | Corvo`.length).toBeLessThanOrEqual(60);
-    expect(`${title} | Corvo`.length).toBeGreaterThanOrEqual(30);
+    expect(`${title} | ContoBot`.length).toBeLessThanOrEqual(60);
+    expect(`${title} | ContoBot`.length).toBeGreaterThanOrEqual(30);
     expect(String(metadata.description).length).toBeGreaterThanOrEqual(120);
     expect(String(metadata.description).length).toBeLessThanOrEqual(160);
   });

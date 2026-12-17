@@ -35,7 +35,7 @@ export function Pricing() {
         renderAction={() => (
           <Link
             href="/login?mode=signup"
-            className="inline-flex w-full sm:w-auto items-center justify-center rounded-[10px] bg-[#ededed] px-7 py-3 text-[14px] font-medium text-[#0a0a0a] transition-[color,background-color,border-color,opacity,transform,box-shadow] hover:opacity-90 hover:scale-[1.02] active:scale-[0.98]"
+            className="inline-flex w-full sm:w-auto items-center justify-center rounded-[10px] bg-accent px-7 py-3 text-[14px] font-medium text-cb-primaria-tinta transition-[color,background-color,border-color,opacity,transform,box-shadow] hover:opacity-90 hover:scale-[1.02] active:scale-[0.98]"
           >
             {t("ctaPaid")}
           </Link>

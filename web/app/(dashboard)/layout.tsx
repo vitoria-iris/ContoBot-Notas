@@ -32,7 +32,7 @@ export default async function DashboardRootLayout({
   const messages = (await import(`../../messages/${locale}.json`)).default;
 
   return (
-    <html lang={locale} className="h-full antialiased">
+    <html data-theme="light" lang={locale} className="h-full antialiased">
       <body className="min-h-full flex flex-col">
         <NextIntlClientProvider messages={messages} locale={locale}>
           <CookieConsentWrapper />

@@ -66,7 +66,7 @@ export default async function NfcePage({ params }: Props) {
       <PaperBand labelledBy="quando">
         <div className="flex flex-col gap-8">
           <h2 id="quando" className="text-[clamp(30px,4vw,48px)] font-semibold leading-[1.04] tracking-[-0.035em] text-ink">{t("compare.title")}</h2>
-          <div className="overflow-x-auto rounded-[18px] border border-ink/15 bg-white/40">
+          <div className="overflow-x-auto rounded-[18px] border border-ink/15 bg-text/40">
             <table className="w-full min-w-[620px] border-collapse text-left text-[15px]">
               <caption className="sr-only">{t("compare.caption")}</caption>
               <thead>

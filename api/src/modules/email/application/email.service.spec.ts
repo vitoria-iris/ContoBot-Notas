@@ -30,7 +30,7 @@ describe('EmailService', () => {
           to: 'user@example.com',
           code: '123456',
           email: expect.objectContaining({
-            subject: 'Seu código de acesso ao Corvo',
+            subject: 'Seu código de acesso ao ContoBot',
             html: expect.stringContaining('123456'),
           }),
         }),
@@ -50,7 +50,7 @@ describe('EmailService', () => {
           kind: 'welcome',
           to: 'new@example.com',
           email: expect.objectContaining({
-            subject: 'Sua conta no Corvo está pronta',
+            subject: 'Sua conta no ContoBot está pronta',
             html: expect.stringContaining('href="https://www.corvo.tech/app"'),
           }),
         }),

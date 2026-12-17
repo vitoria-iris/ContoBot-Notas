@@ -65,7 +65,7 @@ export default async function FaqPage({ params }: Props) {
             <h2 id={section.id} className={`${sectionTitle} scroll-mt-20`}>{section.title}</h2>
             <div className="mt-8 grid gap-3.5 lg:grid-cols-2">
               {section.items.map((item) => (
-                <article key={item.id} className="flex flex-col gap-2.5 rounded-[18px] border border-white/[0.08] bg-[#101010] p-6">
+                <article key={item.id} className="flex flex-col gap-2.5 rounded-[18px] border border-text/[0.08] bg-surface p-6">
                   <h3 id={item.id} className="scroll-mt-24 text-[17px] font-semibold tracking-[-0.01em] text-text">
                     {item.question}{" "}
                     <a href={`#${item.id}`} aria-label={t("anchor")} className="ml-1 text-text-3 no-underline transition-colors hover:text-accent">#</a>

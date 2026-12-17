@@ -51,7 +51,7 @@ export function pricingJsonLd({ locale, description, crumbs, faq, freeOfferName 
       {
         "@type": "SoftwareApplication",
         "@id": `${url}#software`,
-        name: "Corvo",
+        name: "ContoBot",
         applicationCategory: "DeveloperApplication",
         operatingSystem: "Web",
         description,

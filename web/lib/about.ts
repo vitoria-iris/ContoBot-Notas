@@ -7,7 +7,7 @@ import { SITE_NAME, SITE_URL, pageUrl, type SeoLocale } from "@/lib/seo";
 import { CONTACT_EMAIL } from "@/lib/structured-data";
 
 /**
- * The facts page (/pt/about and /en/about): short, official statements about Corvo for search engines
+ * The facts page (/pt/about and /en/about): short, official statements about ContoBot for search engines
  * and AI assistants. Every fact is backed by the site FAQ, llms.txt, the docs or SELF_HOSTING.md;
  * prices are not here, the page reads them from the plan catalog.
  */
@@ -33,20 +33,20 @@ export interface AboutRow {
 export function aboutCopy(locale: SeoLocale) {
   const pt = locale === "pt";
   return {
-    metaTitle: pt ? "Sobre a Corvo: fatos sobre a API de nota fiscal" : "About Corvo: facts about the invoice API",
+    metaTitle: pt ? "Sobre a ContoBot: fatos sobre a API de nota fiscal" : "About ContoBot: facts about the invoice API",
     metaDescription: pt
-      ? "Fatos oficiais sobre a Corvo: API REST e servidor MCP para emitir NFS-e, NF-e e NFC-e, para MEI e Simples Nacional. Código aberto (AGPL-3.0)."
-      : "Official facts about Corvo: a REST API and MCP server to issue NFS-e, NF-e and NFC-e for MEI and Simples Nacional. Open source (AGPL-3.0).",
+      ? "Fatos oficiais sobre a ContoBot: API REST e servidor MCP para emitir NFS-e, NF-e e NFC-e, para MEI e Simples Nacional. Código aberto (AGPL-3.0)."
+      : "Official facts about ContoBot: a REST API and MCP server to issue NFS-e, NF-e and NFC-e for MEI and Simples Nacional. Open source (AGPL-3.0).",
     crumb: pt ? "Sobre" : "About",
-    title: pt ? "Sobre a Corvo: fatos" : "About Corvo: facts",
+    title: pt ? "Sobre a ContoBot: fatos" : "About ContoBot: facts",
     lead: pt
-      ? "A Corvo é uma API REST e um servidor MCP para emitir nota fiscal no Brasil: NFS-e (serviços), NF-e (mercadorias) e NFC-e (varejo), para empresas MEI e do Simples Nacional. É código aberto sob a licença AGPL-3.0 e pode ser usada na nuvem, em corvo.tech, ou hospedada no seu próprio servidor."
-      : "Corvo is a REST API and MCP server to issue Brazilian invoices: NFS-e (services), NF-e (goods) and NFC-e (retail), for MEI and Simples Nacional companies. It is open source under the AGPL-3.0 license and can be used in the cloud, at corvo.tech, or self-hosted on your own server.",
+      ? "A ContoBot é uma API REST e um servidor MCP para emitir nota fiscal no Brasil: NFS-e (serviços), NF-e (mercadorias) e NFC-e (varejo), para empresas MEI e do Simples Nacional. É código aberto sob a licença AGPL-3.0 e pode ser usada na nuvem, em corvo.tech, ou hospedada no seu próprio servidor."
+      : "ContoBot is a REST API and MCP server to issue Brazilian invoices: NFS-e (services), NF-e (goods) and NFC-e (retail), for MEI and Simples Nacional companies. It is open source under the AGPL-3.0 license and can be used in the cloud, at corvo.tech, or self-hosted on your own server.",
     updated: pt ? "Atualizado em" : "Updated on",
     updatedDate: pt ? ABOUT_UPDATED_AT.split("-").reverse().join("/") : ABOUT_UPDATED_AT,
     facts: { title: pt ? "Fatos" : "Facts", topic: pt ? "Tema" : "Topic", fact: pt ? "Fato" : "Fact" },
     prices: {
-      title: pt ? "Preços da Corvo Cloud" : "Corvo Cloud pricing",
+      title: pt ? "Preços da ContoBot Cloud" : "ContoBot Cloud pricing",
       plan: pt ? "Plano" : "Plan",
       notes: pt ? "Notas por mês" : "Invoices a month",
       monthly: pt ? "Mensal" : "Monthly",
@@ -129,7 +129,7 @@ export function aboutFacts(locale: SeoLocale, live = nfeProductionEnabled()): Ab
     row(
       "hosting",
       pt ? "Onde roda" : "Where it runs",
-      pt ? "Corvo Cloud, em corvo.tech." : "Corvo Cloud, at corvo.tech.",
+      pt ? "ContoBot Cloud, em corvo.tech." : "ContoBot Cloud, at corvo.tech.",
       { text: pt ? "Self-hosted com Docker Compose (guia SELF_HOSTING.md)" : "Self-hosted with Docker Compose (SELF_HOSTING.md guide)", href: SELF_HOSTING_URL },
     ),
     row("license", pt ? "Licença" : "License", pt ? "Código aberto, AGPL-3.0." : "Open source, AGPL-3.0."),

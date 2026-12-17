@@ -39,7 +39,7 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       // Images and logos in /public: the browser keeps them for 30 days instead of 4 hours.
-      { source: "/:dir(dash|integrations|logos|brand)/:file*", headers: staticAssetCache },
+      { source: "/:dir(dash|integrations|logos|brand|brand-contobot)/:file*", headers: staticAssetCache },
       { source: "/app/:path*", headers: noIndex },
       { source: "/login", headers: noIndex },
       { source: "/mcp/:path*", headers: noIndex },

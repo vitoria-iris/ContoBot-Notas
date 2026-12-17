@@ -32,8 +32,8 @@ const icons: Record<ToastType, ReactNode> = {
 const styles: Record<ToastType, string> = {
   success: "border-accent-border bg-accent-surface",
   error: "border-danger-border bg-danger-surface",
-  warning: "border-[#3a3520] bg-[#1c1a10]",
-  info: "border-[#1a2a3a] bg-[#101a2a]",
+  warning: "border-warn/30 bg-warn/10",
+  info: "border-info/30 bg-info/10",
 };
 
 export function ToastProvider({ children }: { children: ReactNode }) {

@@ -28,9 +28,9 @@ describe("page metadata", () => {
 
   it("builds Open Graph and Twitter cards with the shared image in the page language", () => {
     const meta = pageMetadata({ locale: "pt", path: "/docs", title: "Docs", description: "d" });
-    expect(meta.openGraph).toMatchObject({ locale: "pt_BR", url: pageUrl("pt", "/docs"), siteName: "Corvo" });
-    expect(JSON.stringify(meta.openGraph?.images)).toContain("/og-corvo-1200x630.png");
-    expect(meta.twitter).toMatchObject({ card: "summary_large_image", images: ["/og-corvo-1200x630.png"] });
+    expect(meta.openGraph).toMatchObject({ locale: "pt_BR", url: pageUrl("pt", "/docs"), siteName: "ContoBot" });
+    expect(JSON.stringify(meta.openGraph?.images)).toContain("/og-contobot-1200x630.png");
+    expect(meta.twitter).toMatchObject({ card: "summary_large_image", images: ["/og-contobot-1200x630.png"] });
   });
 
   it("keeps titles and descriptions within search result limits", () => {
@@ -40,7 +40,7 @@ describe("page metadata", () => {
     }
   });
 
-  it("says Corvo is open source and names the three invoice types in both languages", () => {
+  it("says ContoBot is open source and names the three invoice types in both languages", () => {
     for (const locale of ["pt", "en"] as const) {
       const { title, description, ogAlt, tagline } = SITE_COPY[locale];
       for (const text of [title, description, ogAlt, tagline]) {
@@ -62,10 +62,10 @@ describe("page metadata", () => {
 describe("title and description fit", () => {
   it("gives short titles a product tail and leaves long ones alone", () => {
     expect(fitTitle("Webhooks", "en")).toBe("Webhooks (open source NFS-e, NF-e, NFC-e)");
-    // Too long for "open source" within 60 with " | Corvo": the shorter tail is used.
-    expect(fitTitle("Status do serviço API", "pt")).toBe("Status do serviço API (NFS-e, NF-e, NFC-e)");
+    // Too long for "open source" within 60 with " | ContoBot": the shorter tail is used.
+    expect(fitTitle("Status do serviço", "pt")).toBe("Status do serviço (NFS-e, NF-e, NFC-e)");
     for (const locale of ["pt", "en"] as const) {
-      for (let length = 1; length <= 40; length++) expect(`${fitTitle("x".repeat(length), locale)} | Corvo`.length).toBeLessThanOrEqual(60);
+      for (let length = 1; length <= 40; length++) expect(`${fitTitle("x".repeat(length), locale)} | ContoBot`.length).toBeLessThanOrEqual(60);
     }
     expect(fitTitle("Referência da API de NFS-e", "pt")).toBe("Referência da API de NFS-e");
   });

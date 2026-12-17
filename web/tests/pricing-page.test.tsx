@@ -64,7 +64,7 @@ describe("pricing page", () => {
       const meta = await generateMetadata(params(locale));
       expect(meta.alternates?.canonical).toBe(`https://www.corvo.tech/${locale}/pricing`);
       expect(meta.alternates?.languages).toMatchObject({ pt: "https://www.corvo.tech/pt/pricing", en: "https://www.corvo.tech/en/pricing" });
-      expect(`${meta.title as string} | Corvo`.length).toBeLessThanOrEqual(60);
+      expect(`${meta.title as string} | ContoBot`.length).toBeLessThanOrEqual(60);
       expect((meta.description as string).length).toBeLessThanOrEqual(160);
       expect((meta.description as string).length).toBeGreaterThanOrEqual(120);
     }

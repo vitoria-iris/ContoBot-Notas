@@ -108,7 +108,7 @@ The API reference is typed content, not Markdown: `lib/docs/content/en.ts` and `
 
 ## 🔎 SEO
 
-Per-page metadata (canonical, hreflang, Open Graph, Twitter) comes from `lib/seo.ts`. Structured data is rendered with `components/seo/json-ld.tsx`. `app/sitemap.ts` and `app/robots.ts` list every public page in both languages; the dashboard, login and agent approval screens are sent with `noindex`. The share image is `public/og-corvo-1200x630.png`.
+Per-page metadata (canonical, hreflang, Open Graph, Twitter) comes from `lib/seo.ts`. Structured data is rendered with `components/seo/json-ld.tsx`. `app/sitemap.ts` and `app/robots.ts` list every public page in both languages; the dashboard, login and agent approval screens are sent with `noindex`. The share image is `public/og-contobot-1200x630.png`.
 
 ## 🧪 Testing
 

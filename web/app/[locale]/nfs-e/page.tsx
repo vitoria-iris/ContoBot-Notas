@@ -65,10 +65,10 @@ export default async function NfsePage({ params }: Props) {
         }
         note={<p className="max-w-[520px] text-[13.5px] leading-snug text-text-3">{t("hero.scope")}</p>}
         aside={
-          <figure aria-label={t("code.label")} className="min-w-0 rounded-[18px] border border-white/[0.08] bg-[#101010] p-5 font-mono text-[12.5px] leading-[1.7] text-text shadow-[0_24px_50px_-26px_rgba(0,0,0,0.95)] sm:p-6">
+          <figure aria-label={t("code.label")} className="min-w-0 rounded-[18px] border border-text/[0.08] bg-surface p-5 font-mono text-[12.5px] leading-[1.7] text-text shadow-[0_24px_50px_-26px_rgba(0,0,0,0.95)] sm:p-6">
             <p className="text-text-3">POST /v1/invoices</p>
             <pre className="mt-2 overflow-x-auto whitespace-pre text-text">{REQUEST}</pre>
-            <div className="mt-4 flex flex-wrap gap-x-3 gap-y-1 border-t border-white/[0.06] pt-4">
+            <div className="mt-4 flex flex-wrap gap-x-3 gap-y-1 border-t border-text/[0.06] pt-4">
               <span className="text-accent">202</span>
               <span className="text-text-2">{t("code.result")}</span>
             </div>
@@ -81,7 +81,7 @@ export default async function NfsePage({ params }: Props) {
           <h2 id="como-funciona" className={`${H2} text-text`}>{t("how.title")}</h2>
           <ol className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {STEPS.map(([key, code]) => (
-              <li key={key} className="flex flex-col gap-2 rounded-[16px] border border-white/[0.08] bg-[#101010] p-5">
+              <li key={key} className="flex flex-col gap-2 rounded-[16px] border border-text/[0.08] bg-surface p-5">
                 <code className="break-words font-mono text-[11.5px] text-accent">{code}</code>
                 <p className="text-[16px] font-semibold text-text">{t(`how.steps.${key}.title`)}</p>
                 <p className="text-[14px] leading-snug text-text-2">{t(`how.steps.${key}.body`)}</p>
@@ -95,7 +95,7 @@ export default async function NfsePage({ params }: Props) {
       <PaperBand labelledBy="resumo">
         <div className="flex flex-col gap-8">
           <h2 id="resumo" className={`${H2} text-ink`}>{t("facts.title")}</h2>
-          <div className="overflow-x-auto rounded-[18px] border border-ink/15 bg-white/40">
+          <div className="overflow-x-auto rounded-[18px] border border-ink/15 bg-text/40">
             <table className="w-full border-collapse text-left text-[15px]">
               <caption className="sr-only">{t("facts.caption")}</caption>
               <thead>
@@ -128,7 +128,7 @@ export default async function NfsePage({ params }: Props) {
         <ul className="mt-10 grid gap-3 sm:grid-cols-2">
           {LINKS.map(([key, path]) => (
             <li key={key}>
-              <Link href={`/${locale}${path}`} className="block rounded-[12px] border border-white/[0.08] bg-[#101010] px-5 py-4 text-[15px] text-text-2 transition-colors hover:text-text">
+              <Link href={`/${locale}${path}`} className="block rounded-[12px] border border-text/[0.08] bg-surface px-5 py-4 text-[15px] text-text-2 transition-colors hover:text-text">
                 {t(`links.items.${key}`)}
               </Link>
             </li>

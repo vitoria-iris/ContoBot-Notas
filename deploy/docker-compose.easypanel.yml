@@ -6,7 +6,7 @@
 name: contobot-notas
 
 x-backend: &backend
-  image: corvo-api:local
+  image: contobot-notas-api:production
   env_file: ${CORVO_ENV_FILE:-.env}
   environment: &backend-environment
     NODE_ENV: ${NODE_ENV:-production}
@@ -99,7 +99,7 @@ services:
 
   migrations:
     # Reuses the image built by the `api` service (built once, not three times).
-    image: corvo-api:local
+    image: contobot-notas-api:production
     pull_policy: never
     environment:
       NODE_ENV: ${NODE_ENV:-production}
@@ -113,7 +113,7 @@ services:
     restart: 'no'
 
   rtc-calculator:
-    image: ${RTC_IMAGE:-corvo-rtc:local}
+    image: ${RTC_IMAGE:-contobot-notas-rtc:production}
     build:
       context: ../
       dockerfile: deploy/Dockerfile.rtc
@@ -137,7 +137,7 @@ services:
   worker:
     <<: *backend
     # Same image as the API; CORVO_RUNTIME_ROLE picks the worker process.
-    image: corvo-api:local
+    image: contobot-notas-api:production
     pull_policy: never
     healthcheck:
       test: ['CMD-SHELL', 'curl -f http://127.0.0.1:$${WORKER_PORT:-3002}/v1/health/live || exit 1']
@@ -152,7 +152,7 @@ services:
     # Worker health is reachable on port 3002 within the Compose network.
 
   web:
-    image: corvo-web:local
+    image: contobot-notas-web:production
     build:
       context: ../
       dockerfile: deploy/Dockerfile.web

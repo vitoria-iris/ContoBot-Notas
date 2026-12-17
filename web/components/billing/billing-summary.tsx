@@ -100,7 +100,7 @@ export function BillingSummary({
             : sub.scheduledPlan
               ? {
                   kind: "scheduled",
-                  tone: "border-white/15 bg-white/[0.04] text-text-2",
+                  tone: "border-text/15 bg-text/[0.04] text-text-2",
                   text: t("scheduled", {
                     plan: planName(sub.scheduledPlan),
                     date: sub.paidUntil ? date(sub.paidUntil) : "—",
@@ -206,7 +206,7 @@ export function BillingSummary({
         <div
           data-testid="pix-state"
           data-status={pix.status}
-          className="flex flex-col gap-3 rounded-[10px] border border-white/10 bg-white/[0.03] p-4 sm:flex-row sm:items-center sm:justify-between"
+          className="flex flex-col gap-3 rounded-[10px] border border-text/10 bg-text/[0.03] p-4 sm:flex-row sm:items-center sm:justify-between"
         >
           <div className="min-w-0">
             <p className="flex items-center gap-2 text-[14px] font-medium text-text">

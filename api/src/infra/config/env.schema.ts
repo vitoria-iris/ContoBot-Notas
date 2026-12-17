@@ -83,12 +83,12 @@ export const envSchema = z
     GRAPH_BASE_URL: z.string().url().default('https://graph.microsoft.com'),
     RESEND_API_KEY: z.string().trim().optional(),
     RESEND_BASE_URL: z.string().url().default('https://api.resend.com'),
-    EMAIL_FROM: z.string().min(1).default('Corvo <noreply@corvo.tech>'),
+    EMAIL_FROM: z.string().min(1).default('ContoBot <noreply@corvo.tech>'),
     /** Sender and reply-to of the weekly summary, a personal note from the founder (news.corvo.tech is the sending domain). */
     WEEKLY_SUMMARY_FROM: z
       .string()
       .min(1)
-      .default('Pedro da Corvo <pedro@news.corvo.tech>'),
+      .default('Equipe ContoBot <pedro@news.corvo.tech>'),
     WEEKLY_SUMMARY_REPLY_TO: z.string().min(1).default('pedro@corvo.tech'),
     // ─── WhatsApp Pacing ──────────────────────────────────────────
     WHATSAPP_PACING_DELAY_MIN_MS: z.coerce

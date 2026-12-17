@@ -27,7 +27,7 @@ function Toggle({ checked, onChange, label, description, disabled }: ToggleProps
         onClick={() => onChange(!checked)}
         className={cn(
           "relative inline-flex h-[24px] w-[42px] shrink-0 cursor-pointer items-center rounded-full transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-50",
-          checked ? "bg-accent" : "bg-[#2a2a2a]"
+          checked ? "bg-accent" : "bg-border-strong"
         )}
       >
         <span

@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="web/public/brand/corvo-faceted-green.png" alt="Corvo logo" width="160" />
+  <img src="web/public/brand-contobot/contobot.svg" alt="ContoBot logo" width="160" />
 </p>
 
 <p align="center">

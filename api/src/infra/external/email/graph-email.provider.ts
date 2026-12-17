@@ -68,7 +68,7 @@ export class GraphEmailProvider implements EmailProvider {
         `Microsoft Graph email needs ${missing.join(', ')} (EMAIL_PROVIDER=graph)`,
       );
     }
-    this.from = config.get<string>('EMAIL_FROM', `Corvo <${this.sender}>`);
+    this.from = config.get<string>('EMAIL_FROM', `ContoBot <${this.sender}>`);
     this.loginUrl = config
       .get<string>('GRAPH_LOGIN_URL', DEFAULT_LOGIN_URL)
       .replace(/\/$/, '');
