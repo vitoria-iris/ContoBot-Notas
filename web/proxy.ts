@@ -1,7 +1,7 @@
 import createMiddleware from "next-intl/middleware";
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { routing } from "./i18n/routing";
+import { resolveLocale, routing } from "./i18n/routing";
 import { PUBLISHED_DOC_SLUGS } from "./lib/docs/slugs";
 import { SITE_URL } from "./lib/seo";
 
@@ -95,13 +95,6 @@ export const GONE_PATHS = new Set([
   "/month",
 ]);
 
-/** Only a locale we serve is accepted (cookie, header or path); anything else is the default. */
-export function resolveLocale(value: string | null | undefined): (typeof routing.locales)[number] {
-  return (routing.locales as readonly string[]).includes(value ?? "")
-    ? (value as (typeof routing.locales)[number])
-    : routing.defaultLocale;
-}
-
 /** Missing page: rewrite to a path with no route, so Next renders the not-found page with a real 404 status. */
 const notFound = (request: NextRequest, locale: string) => {
   const origin = new URL(request.url).origin;
@@ -149,7 +142,7 @@ const gone = () =>
  * response, so we never 301 to `https://corvo.tech/...` and then again to www.
  * Query string is kept (canonical tags already omit it). The apex host is not a canonical.
  */
-function redirectTo(request: NextRequest, pathname: string, status: 301 | 308) {
+function redirectTo(request: NextRequest, pathname: string, status: 301 | 307 | 308) {
   const target = new URL(request.url);
   target.pathname = pathname;
   target.hash = "";
@@ -191,7 +184,7 @@ export function proxy(request: NextRequest) {
   const pathLocale = bare.match(/^\/(en|pt)/)?.[1];
   const locale = resolveLocale(pathLocale || cookieLocale);
 
-  const send = (target: string, status: 301 | 308) => {
+  const send = (target: string, status: 301 | 307 | 308) => {
     if (target === pathname && !onApex) return null;
     return redirectTo(request, target, status);
   };
@@ -270,7 +263,12 @@ export function proxy(request: NextRequest) {
     return redirectTo(request, `/${routing.defaultLocale}`, 308);
   }
 
-  // i18n routing for locale-prefixed paths and root. "/" stays a 307 so Accept-Language is not cached.
+  if (pathname === "/") {
+    const response = redirectTo(request, `/${locale}`, 307);
+    if (cookieLocale !== locale) response.cookies.set("NEXT_LOCALE", locale, { path: "/", sameSite: "lax" });
+    return response;
+  }
+
   const response = handleI18nRouting(request);
   if (isBot(request.headers.get("user-agent"))) {
     response.headers.delete("set-cookie");

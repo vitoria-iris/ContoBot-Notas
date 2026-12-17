@@ -137,6 +137,7 @@ export interface DocsChrome {
   groups: Record<DocGroupKey, string>;
   copy: {
     copy: string;
+    exampleLanguage: string;
     copied: string;
     response: string;
     close: string;

@@ -68,6 +68,7 @@ export function EndpointCard({
           curl={block.examples.curl}
           node={block.examples.node}
           copyLabel={copy.copy}
+          languageLabel={copy.exampleLanguage}
           copiedLabel={copy.copied}
         />
       </div>

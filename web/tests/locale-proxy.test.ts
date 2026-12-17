@@ -21,8 +21,14 @@ describe("locale proxy", () => {
     expect(new URL(response.headers.get("location")!).pathname).toBe("/pt");
   });
 
-  it("sends the root to /en for English browsers", () => {
+  it("defaults to Portuguese even for English browsers", () => {
     const response = proxy(request("/", { "accept-language": "en-US,en;q=0.9" }));
+    expect(new URL(response.headers.get("location")!).pathname).toBe("/pt");
+    expect(response.cookies.get("NEXT_LOCALE")?.value).toBe("pt");
+  });
+
+  it("respects a saved English preference", () => {
+    const response = proxy(request("/", { cookie: "NEXT_LOCALE=en", "accept-language": "pt-BR" }));
     expect(new URL(response.headers.get("location")!).pathname).toBe("/en");
   });
 

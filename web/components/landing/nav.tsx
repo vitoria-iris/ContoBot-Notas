@@ -78,7 +78,7 @@ export function Nav() {
       <button
         className="md:hidden flex flex-col justify-center items-center w-8 h-8 gap-1.5"
         onClick={() => setMobileOpen(!mobileOpen)}
-        aria-label="Toggle menu"
+        aria-label={locale === "pt" ? "Alternar menu" : "Toggle menu"}
       >
         <span
           className={cn(

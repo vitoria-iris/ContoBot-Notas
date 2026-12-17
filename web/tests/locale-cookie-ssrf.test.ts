@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { NextRequest } from "next/server";
-import { proxy, resolveLocale } from "@/proxy";
+import { resolveLocale } from "@/i18n/routing";
+import { proxy } from "@/proxy";
 
 const hostile = ["/127.0.0.1:9999/x?", "%2Fattacker.example", "//evil", "en/../..", "a".repeat(5000), "https://evil.example"];
 const withCookie = (path: string, value: string) =>

@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { OG_IMAGE_PATH, SITE_COPY, SITE_URL } from "@/lib/seo";
 
 // Fallback only (login, dashboard, errors): marketing pages set their own metadata per language.
-const fallback = SITE_COPY.en;
+const fallback = SITE_COPY.pt;
 
 /** Metadata shared by every root layout (marketing and dashboard). */
 export const rootMetadata: Metadata = {
