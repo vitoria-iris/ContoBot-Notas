@@ -50,10 +50,12 @@ EMAIL_FROM=ContoBot Notas <noreply@contobot.com.br>
 
 ## 3. Subir
 
-1. EasyPanel → novo projeto → serviço **Docker Compose** → repositório `vitoria-iris/ContoBot-Notas`, arquivo
-   `deploy/docker-compose.easypanel.yml`.
+1. EasyPanel → novo projeto → serviço **Docker Compose** → repositório `vitoria-iris/ContoBot-Notas`, branch `main`,
+   **Build Path** `/deploy` e arquivo `docker-compose.easypanel.yml` (assim o `.env` do EasyPanel fica ao lado do compose).
 2. Cole as variáveis e adicione os dois domínios.
-3. O primeiro build demora (calculadora RTC em Java, painel e API) e precisa de cerca de 3 GB livres em disco.
+3. Deploy automático: em Deployments, copie a URL de **Deployment Trigger** e cadastre no GitHub em Settings → Webhooks
+   (JSON, só evento push). Cada push na `main` publica sozinho. Trate a URL como segredo.
+4. O primeiro build demora (calculadora RTC em Java, painel e API) e precisa de cerca de 3 GB livres em disco.
 
 ## Avisos
 
