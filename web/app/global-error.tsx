@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect } from "react";
-import NextError from "next/error";
 import { posthogConfigured, withPostHog } from "@/lib/posthog";
 
 export default function GlobalError({
@@ -15,9 +14,12 @@ export default function GlobalError({
   }, [error]);
 
   return (
-    <html>
+    <html lang="pt-BR">
       <body>
-        <NextError statusCode={0} />
+        <main>
+          <h1>Não foi possível carregar a página</h1>
+          <button onClick={() => window.location.reload()}>Tentar novamente</button>
+        </main>
       </body>
     </html>
   );

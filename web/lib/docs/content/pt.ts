@@ -13,6 +13,7 @@ const ptWithRetiredCredits: DocsTree = {
     groups: { gettingStarted: "Começando", reference: "Referência", guides: "Guias", nfe: "NF-e (produtos)" },
     copy: {
       copy: "Copiar",
+      exampleLanguage: "Linguagem do exemplo",
       copied: "Copiado",
       response: "Resposta",
       close: "Fechar",

@@ -44,7 +44,7 @@ it("ParamTable renders rows and marks required fields", () => {
 it("CodeWindow switches tabs and copies", async () => {
   const writeText = vi.fn().mockResolvedValue(undefined);
   Object.assign(navigator, { clipboard: { writeText } });
-  render(<CodeWindow curl="curl one" node="node two" copyLabel="Copy" copiedLabel="Copied" />);
+  render(<CodeWindow curl="curl one" node="node two" languageLabel="Example language" copyLabel="Copy" copiedLabel="Copied" />);
   expect(screen.getByText("curl one")).toBeDefined();
   fireEvent.click(screen.getByText("JavaScript"));
   expect(screen.getByText("node two")).toBeDefined();

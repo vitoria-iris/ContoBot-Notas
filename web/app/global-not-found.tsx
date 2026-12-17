@@ -6,13 +6,13 @@ import "./globals.css";
 // The app has two root layouts ([locale] and (dashboard)), so unmatched URLs use this page.
 export const metadata = {
   ...rootMetadata,
-  title: "Page not found",
+  title: "Página não encontrada",
   robots: { index: false, follow: true },
 };
 
 export default function NotFound() {
   return (
-    <html lang="en" className="h-full antialiased">
+    <html lang="pt-BR" className="h-full antialiased">
       <body className="min-h-full flex flex-col">
     <div className="min-h-screen bg-bg text-text font-sans flex flex-col">
       {/* Nav */}
@@ -24,7 +24,7 @@ export default function NotFound() {
           href="/pt"
           className="text-sm text-text-3 hover:text-text transition-colors"
         >
-          Back to home
+          Voltar ao início
         </Link>
       </nav>
 
@@ -66,10 +66,10 @@ export default function NotFound() {
 
           {/* Message */}
           <h1 className="text-[22px] font-semibold tracking-tight mb-3">
-            Page not found
+            Página não encontrada
           </h1>
           <p className="text-[15px] text-text-3 leading-relaxed mb-8">
-            The page you&apos;re looking for doesn&apos;t exist or has been moved.
+            A página que você procura não existe ou mudou de endereço.
           </p>
 
           {/* Actions */}
@@ -78,13 +78,13 @@ export default function NotFound() {
               href="/pt"
               className="inline-flex items-center justify-center bg-[#ededec] text-[#0a0a0a] px-5 py-2.5 rounded-[8px] text-[14px] font-medium transition-[color,background-color,border-color,opacity,transform,box-shadow] hover:opacity-90 hover:scale-[1.02] active:scale-[0.98]"
             >
-              Go home
+              Ir para o início
             </Link>
             <Link
               href="/app"
               className="inline-flex items-center justify-center border border-border-strong px-5 py-2.5 rounded-[8px] text-[14px] text-[#d4d4d4] transition-[color,background-color,border-color,opacity,transform,box-shadow] hover:bg-white/[0.04] hover:scale-[1.02] active:scale-[0.98]"
             >
-              Open dashboard
+              Abrir painel
             </Link>
           </div>
         </div>
@@ -101,9 +101,9 @@ export default function NotFound() {
             <span>·</span>
             <Link href="/pt/docs" className="hover:text-text-2 transition-colors">API</Link>
             <span>·</span>
-            <Link href="/pt/security" className="hover:text-text-2 transition-colors">Security</Link>
+            <Link href="/pt/security" className="hover:text-text-2 transition-colors">Segurança</Link>
             <span>·</span>
-            <Link href="/pt/terms" className="hover:text-text-2 transition-colors">Terms</Link>
+            <Link href="/pt/terms" className="hover:text-text-2 transition-colors">Termos</Link>
           </div>
         </div>
       </footer>

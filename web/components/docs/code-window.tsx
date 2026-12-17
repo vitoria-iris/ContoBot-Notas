@@ -8,11 +8,13 @@ export function CodeWindow({
   curl,
   node,
   copyLabel,
+  languageLabel,
   copiedLabel,
 }: {
   curl: string;
   node: string;
   copyLabel: string;
+  languageLabel: string;
   copiedLabel: string;
 }) {
   const [tab, setTab] = useState<Tab>("curl");
@@ -38,7 +40,7 @@ export function CodeWindow({
           <span className="size-2.5 rounded-full bg-warn" aria-hidden="true" />
           <span className="size-2.5 rounded-full bg-ok" aria-hidden="true" />
         </div>
-        <div className="flex items-center gap-1" role="tablist" aria-label="Example language">
+        <div className="flex items-center gap-1" role="tablist" aria-label={languageLabel}>
           <button type="button" role="tab" aria-selected={tab === "curl"} onClick={() => setTab("curl")} className={tabClass(tab === "curl")}>
             cURL
           </button>

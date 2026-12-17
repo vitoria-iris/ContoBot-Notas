@@ -27,7 +27,7 @@ export function DocsSidebar({
   const isActive = (href: string) => pathname === href;
 
   const nav = (
-    <nav aria-label="Docs" className="space-y-6 p-5">
+    <nav aria-label={homeHref.startsWith("/pt/") ? "Documentação" : "Docs"} className="space-y-6 p-5">
       <div>
         <Link
           href={homeHref}

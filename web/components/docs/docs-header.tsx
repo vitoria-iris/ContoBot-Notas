@@ -18,7 +18,7 @@ export function DocsHeader({
         <Link href={`/${locale}`}>
           <CorvoWordmark size={16} variant="green" />
         </Link>
-        <nav aria-label="Breadcrumb" className="font-mono text-xs text-text-4">
+        <nav aria-label={locale === "pt" ? "Caminho de navegação" : "Breadcrumb"} className="font-mono text-xs text-text-4">
           <span>docs</span>
           <span className="mx-1.5">/</span>
           <span className="text-text-2">{slug ? slug : "intro"}</span>

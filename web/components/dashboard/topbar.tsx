@@ -70,7 +70,7 @@ export function Topbar({ page, menuOpen, onMenuToggle }: TopbarProps) {
         >
           <Menu size={19} aria-hidden />
         </button>
-        <nav aria-label="Breadcrumb" className="min-w-0 text-[14.5px]">
+        <nav aria-label={locale === "pt" ? "Caminho de navegação" : "Breadcrumb"} className="min-w-0 text-[14.5px]">
           <ol className="flex min-w-0 items-center">
             <li className="hidden text-text-3 sm:block">
               {t("Common.brand")}
