@@ -11,8 +11,8 @@ Dois subdomínios apontando (registro A) para o IP da VPS:
 
 | Serviço | Exemplo | Porta | Para que serve |
 | --- | --- | --- | --- |
-| `web` | `notas.seudominio.com.br` | 3000 | Painel que as pessoas abrem no navegador |
-| `api` | `api-notas.seudominio.com.br` | 3000 | API pública, links de download nos e-mails e webhooks |
+| `web` | `notas.contobot.com.br` | 3000 | Painel que as pessoas abrem no navegador |
+| `api` | `api-notas.contobot.com.br` | 3000 | API pública, links de download nos e-mails e webhooks |
 
 Para testar sem domínio próprio, use os endereços gerados pelo EasyPanel (HTTPS incluso).
 
@@ -23,8 +23,8 @@ EasyPanel. Acrescente ou ajuste:
 
 ```dotenv
 DEPLOYMENT_MODE=self_hosted
-APP_ORIGIN=https://notas.seudominio.com.br
-PUBLIC_API_URL=https://api-notas.seudominio.com.br
+APP_ORIGIN=https://notas.contobot.com.br
+PUBLIC_API_URL=https://api-notas.contobot.com.br
 PLATFORM_ADMIN_EMAILS=seu-email@exemplo.com
 AUTH_SIGNUP_MODE=closed
 
@@ -45,7 +45,7 @@ NFSE_PROXY_MODE_ENABLED=true
 # E-mail (o login é por código enviado por e-mail)
 EMAIL_PROVIDER=smtp
 SMTP_URL=smtp://usuario:senha@smtp.exemplo.com:587
-EMAIL_FROM=ContoBot Notas <noreply@seudominio.com.br>
+EMAIL_FROM=ContoBot Notas <noreply@contobot.com.br>
 ```
 
 ## 3. Subir
