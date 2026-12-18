@@ -25,6 +25,7 @@ export function FirstNoteBanner({ invoiceId }: { invoiceId: string }) {
     invoices.list({ limit: 2 }).then((page) => {
       if (cancelled || page.items.length !== 1 || page.items[0].id !== invoiceId) return;
       setShown(true);
+      writeFlag(tenantId, "envHighlightPending");
       window.dispatchEvent(new CustomEvent(HIGHLIGHT_ENV_EVENT));
     }).catch(() => undefined);
     return () => { cancelled = true; };

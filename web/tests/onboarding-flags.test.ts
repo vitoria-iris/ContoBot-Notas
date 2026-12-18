@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { readFlag, writeFlag } from "@/lib/onboarding-flags";
+import { clearFlag, readFlag, writeFlag } from "@/lib/onboarding-flags";
 
 afterEach(() => { vi.restoreAllMocks(); localStorage.clear(); });
 
@@ -9,6 +9,12 @@ describe("onboarding flags", () => {
     writeFlag("t1", "noteBannerDismissed");
     expect(readFlag("t1", "noteBannerDismissed")).toBe(true);
     expect(readFlag("t2", "noteBannerDismissed")).toBe(false);
+  });
+
+  it("clears a flag once consumed", () => {
+    writeFlag("t1", "envHighlightPending");
+    clearFlag("t1", "envHighlightPending");
+    expect(readFlag("t1", "envHighlightPending")).toBe(false);
   });
 
   it("does not break when the browser storage is unavailable", () => {

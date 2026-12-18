@@ -174,10 +174,7 @@
   "Topbar": {
     "docs": "Docs",
     "user": "User",
-    "docsLabel": "API documentation",
-    "environment": "Fiscal environment",
-    "test": "Test",
-    "live": "Production"
+    "docsLabel": "API documentation"
   },
   "GettingStarted": {
     "progress": "{done} of {total}",
@@ -809,6 +806,13 @@
     },
     "title": "Settings",
     "subtitle": "Environment and billing settings.",
+    "environment": {
+      "title": "Fiscal environment",
+      "description": "Choose test (notes with no tax validity) or production (real notes). The choice applies to the whole dashboard.",
+      "label": "Fiscal environment",
+      "test": "Test",
+      "live": "Production"
+    },
     "billing": "Billing",
     "visa": "Visa",
     "receiptsTo": "Receipts sent to financeiro@acme.com",
@@ -2179,7 +2183,7 @@
       "title": "Your first test note",
       "status": "Status: authorized means the Receita accepted the note; processing, that it is still being sent; rejected, that the Receita refused it and the reason shows up here.",
       "files": "PDF and XML: the PDF is the document for your customer and the XML is the official tax file. Both can be downloaded on this page.",
-      "env": "This is a test note: it has no legal validity and does not use credits. Test as much as you like. When you are ready to issue for real, switch to Production in the selector up here.",
+      "env": "This is a test note: it has no legal validity and does not use credits. Test as much as you like. When you are ready to issue for real, switch to Production in Settings, on the General tab.",
       "dismiss": "Got it"
     }
   },
@@ -4125,7 +4129,7 @@
       "continue": "Continue",
       "rows": "{count, plural, one {# row} other {# rows}}",
       "empty": "No imports in {env} yet.",
-      "emptyHint": "Switch the environment in the selector at the top to see the other one.",
+      "emptyHint": "Switch the environment in Settings, on the General tab, to see the other one.",
       "env_live": "Production",
       "env_test": "Test",
       "loadError": "Could not load the imports.",

@@ -13,12 +13,21 @@ const mocks = vi.hoisted(() => ({
   toastError: vi.fn(),
   toastSuccess: vi.fn(),
   canManage: true,
+  environment: "test" as "test" | "live",
+  switchEnvironment: vi.fn(),
 }));
 vi.mock("@/lib/api", async (original) => ({
   ...(await original<typeof import("@/lib/api")>()),
   billing: { plan: mocks.plan, portal: mocks.portal, cancelPix: mocks.cancelPix },
 }));
-vi.mock("@/lib/auth", () => ({ useAuth: () => ({ can: (permission: string) => permission === "billing.manage" && mocks.canManage }) }));
+vi.mock("@/lib/auth", () => ({
+  useAuth: () => ({
+    can: (permission: string) => permission === "billing.manage" && mocks.canManage,
+    tenantId: "t1",
+    fiscalEnvironment: mocks.environment,
+    switchFiscalEnvironment: mocks.switchEnvironment,
+  }),
+}));
 vi.mock("@/components/ui/toast", () => ({ useToast: () => ({ error: mocks.toastError, success: mocks.toastSuccess }) }));
 
 const assign = vi.fn();
@@ -32,6 +41,16 @@ beforeEach(() => {
   Object.defineProperty(window, "location", { configurable: true, value: { assign } });
 });
 afterEach(cleanup);
+
+describe("Settings general: fiscal environment", () => {
+  it("shows the test/production switch in general settings and switches the environment", () => {
+    mocks.plan.mockResolvedValue(account());
+    renderPage();
+    expect(screen.getByRole("heading", { name: "Fiscal environment" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("radio", { name: "Production" }));
+    expect(mocks.switchEnvironment).toHaveBeenCalledWith("live");
+  });
+});
 
 describe("Settings payments: card", () => {
   it("opens the Stripe portal only for an account that has a Stripe customer", async () => {

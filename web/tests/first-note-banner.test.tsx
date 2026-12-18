@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FirstNoteBanner } from "@/components/onboarding/first-note-banner";
+import { readFlag } from "@/lib/onboarding-flags";
 import messages from "@/messages/en.json";
 
 const mocks = vi.hoisted(() => ({ list: vi.fn(), env: "test" as "test" | "live" }));
@@ -28,6 +29,7 @@ describe("FirstNoteBanner", () => {
     expect(screen.getByText(/PDF and XML/)).toBeTruthy();
     expect(screen.getByText(/Status: authorized/)).toBeTruthy();
     expect(highlight).toHaveBeenCalledTimes(1);
+    expect(readFlag("t1", "envHighlightPending")).toBe(true);
   });
 
   it("does not show on a note that is not the account's only test note", async () => {

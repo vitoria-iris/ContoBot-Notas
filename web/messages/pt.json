@@ -174,10 +174,7 @@
   "Topbar": {
     "docs": "Docs",
     "user": "Usuário",
-    "docsLabel": "Documentação da API",
-    "environment": "Ambiente fiscal",
-    "test": "Teste",
-    "live": "Produção"
+    "docsLabel": "Documentação da API"
   },
   "GettingStarted": {
     "progress": "{done} de {total}",
@@ -809,6 +806,13 @@
     },
     "title": "Configurações",
     "subtitle": "Configurações de ambiente e faturamento.",
+    "environment": {
+      "title": "Ambiente fiscal",
+      "description": "Escolha entre teste (notas sem validade fiscal) e produção (notas reais). A escolha vale para todo o painel.",
+      "label": "Ambiente fiscal",
+      "test": "Teste",
+      "live": "Produção"
+    },
     "billing": "Faturamento",
     "visa": "Visa",
     "receiptsTo": "Recibos enviados para financeiro@acme.com",
@@ -2179,7 +2183,7 @@
       "title": "Sua primeira nota de teste",
       "status": "Status: autorizada quer dizer que a Receita aceitou a nota; processando, que ela ainda está sendo enviada; rejeitada, que a Receita recusou e o motivo aparece aqui.",
       "files": "PDF e XML: o PDF é o documento para o seu cliente e o XML é o arquivo fiscal oficial. Os dois podem ser baixados nesta página.",
-      "env": "Esta é uma nota de teste: não tem validade legal e não consome créditos. Teste quantas quiser. Quando for emitir de verdade, troque para Produção no seletor aqui em cima.",
+      "env": "Esta é uma nota de teste: não tem validade legal e não consome créditos. Teste quantas quiser. Quando for emitir de verdade, troque para Produção em Configurações, na aba Geral.",
       "dismiss": "Entendi"
     }
   },
@@ -4125,7 +4129,7 @@
       "continue": "Continuar",
       "rows": "{count, plural, one {# linha} other {# linhas}}",
       "empty": "Nenhuma importação em {env} ainda.",
-      "emptyHint": "Troque o ambiente no seletor do topo para ver as de outro ambiente.",
+      "emptyHint": "Troque o ambiente em Configurações, na aba Geral, para ver as de outro ambiente.",
       "env_live": "Produção",
       "env_test": "Teste",
       "loadError": "Não foi possível carregar as importações.",

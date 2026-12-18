@@ -16,7 +16,7 @@ interface EnvSwitchProps {
 const OPTIONS: FiscalEnv[] = ["test", "live"];
 
 export function EnvSwitch({ value, onChange, highlight }: EnvSwitchProps) {
-  const t = useTranslations("Topbar");
+  const t = useTranslations("Settings.environment");
   const isLive = value === "live";
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -30,7 +30,7 @@ export function EnvSwitch({ value, onChange, highlight }: EnvSwitchProps) {
   return (
     <div
       role="radiogroup"
-      aria-label={t("environment")}
+      aria-label={t("label")}
       onKeyDown={onKeyDown}
       data-env-state={value}
       data-highlight={highlight ? "true" : undefined}

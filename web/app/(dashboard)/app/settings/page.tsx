@@ -11,6 +11,9 @@ import { useOfficeMode } from "@/lib/use-office-mode";
 import { PaymentsCard } from "@/components/settings/payments-card";
 import { NameForm } from "@/components/profile/name-form";
 import { WeeklySummaryToggle } from "@/components/profile/weekly-summary-toggle";
+import { EnvSwitch } from "@/components/dashboard/env-switch";
+import { HIGHLIGHT_ENV_EVENT } from "@/components/onboarding/first-note-banner";
+import { clearFlag, readFlag } from "@/lib/onboarding-flags";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page-header";
 import { useToast } from "@/components/ui/toast";
@@ -21,7 +24,7 @@ export default function SettingsPage() {
   const apiError = useApiErrorText();
   const tc = useTranslations("Common");
   const tb = useTranslations("Billing");
-  const { can, profile } = useAuth();
+  const { can, profile, tenantId, fiscalEnvironment, switchFiscalEnvironment } = useAuth();
   const tp = useTranslations("Profile");
   const { error: toastError, success } = useToast();
   const billingEnabled = useBillingEnabled();
@@ -32,6 +35,7 @@ export default function SettingsPage() {
   const [billing, setBilling] = useState<BillingPlan | null>(null);
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState<"portal" | "cancel-pix" | null>(null);
+  const [highlightEnv, setHighlightEnv] = useState(() => Boolean(tenantId && readFlag(tenantId, "envHighlightPending")));
 
   const load = useCallback((isCancelled: () => boolean = () => false) => {
     billingApi
@@ -46,6 +50,29 @@ export default function SettingsPage() {
     load(() => cancelled);
     return () => { cancelled = true; };
   }, [load, billingEnabled]);
+
+  // After the first test note the selector is pointed out for a few seconds.
+  useEffect(() => {
+    if (tenantId && readFlag(tenantId, "envHighlightPending")) clearFlag(tenantId, "envHighlightPending");
+    const onHighlight = () => {
+      if (tenantId) clearFlag(tenantId, "envHighlightPending");
+      setHighlightEnv(true);
+    };
+    window.addEventListener(HIGHLIGHT_ENV_EVENT, onHighlight);
+    return () => { window.removeEventListener(HIGHLIGHT_ENV_EVENT, onHighlight); };
+  }, [tenantId]);
+
+  useEffect(() => {
+    if (!highlightEnv) return;
+    const timer = setTimeout(() => setHighlightEnv(false), 6000);
+    return () => clearTimeout(timer);
+  }, [highlightEnv]);
+
+  const handleEnvironment = (env: "test" | "live") => {
+    setHighlightEnv(false);
+    switchFiscalEnvironment(env);
+    window.dispatchEvent(new CustomEvent("fiscal-environment-change", { detail: env }));
+  };
 
   const fail = (cause: unknown) => {
     if (cause instanceof ApiError && cause.status === 429) toastError(tb("errors.ERROR_RATE_LIMIT_EXCEEDED", { seconds: cause.retryAfterSeconds ?? 60 }));
@@ -81,6 +108,14 @@ export default function SettingsPage() {
   return (
     <div className="flex max-w-[720px] flex-col gap-6">
       <PageHeader title={t("title")} subtitle={t("subtitle")} />
+
+      <section aria-labelledby="environment-title" className="dash-in flex flex-col gap-4 rounded-[12px] border border-border p-5">
+        <div className="flex flex-col gap-1">
+          <h2 id="environment-title" className="text-[14px] font-medium text-text">{t("environment.title")}</h2>
+          <p className="text-[13px] text-text-3">{t("environment.description")}</p>
+        </div>
+        <EnvSwitch value={fiscalEnvironment} onChange={handleEnvironment} highlight={highlightEnv} />
+      </section>
 
       <section aria-labelledby="profile-title" className="dash-in flex flex-col gap-4 rounded-[12px] border border-border p-5">
         <div className="flex flex-col gap-1">
