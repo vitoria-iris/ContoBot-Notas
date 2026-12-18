@@ -52,10 +52,10 @@ describePostgres('customer directory with restricted role', () => {
     ]);
     await admin.query(
       `INSERT INTO "${schema}".nfse_companies
-         (id, tenant_id, legal_name, tax_id, tax_regime, environment)
-       VALUES ($1, $4, 'Empresa A1', '11111111000111', 'simples', 'live'),
-              ($2, $4, 'Empresa A2', '22222222000122', 'simples', 'live'),
-              ($3, $5, 'Empresa B', '33333333000133', 'simples', 'live')`,
+         (id, tenant_id, legal_name, tax_id, environment)
+       VALUES ($1, $4, 'Empresa A1', '11111111000111', 'live'),
+              ($2, $4, 'Empresa A2', '22222222000122', 'live'),
+              ($3, $5, 'Empresa B', '33333333000133', 'live')`,
       [companyA1, companyA2, companyB, tenantA, tenantB],
     );
     const password = randomBytes(24).toString('hex');
@@ -235,7 +235,7 @@ describePostgres('customer directory with restricted role', () => {
     const cpf = await directory.find(scope, CPF);
     await admin.query(
       `UPDATE "${schema}".company_customers
-       SET last_used_at = CASE customer_id WHEN $1 THEN $2 ELSE $3 END
+       SET last_used_at = CASE customer_id WHEN $1 THEN $2::timestamptz ELSE $3::timestamptz END
        WHERE company_id = $4`,
       [cnpj!.id, '2026-01-01T00:00:00Z', '2026-02-01T00:00:00Z', companyA2],
     );

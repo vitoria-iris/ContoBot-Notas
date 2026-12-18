@@ -42,8 +42,8 @@ describePostgres('company customers migration', () => {
     ]);
     await db.query(
       `INSERT INTO "${schema}".nfse_companies
-         (id, tenant_id, legal_name, tax_id, tax_regime, environment)
-       VALUES ($1, $2, 'Empresa', '11111111000111', 'simples', 'live')`,
+         (id, tenant_id, legal_name, tax_id, environment)
+       VALUES ($1, $2, 'Empresa', '11111111000111', 'live')`,
       [company, tenant],
     );
     await db.query(
