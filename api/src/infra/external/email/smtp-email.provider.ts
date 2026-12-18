@@ -31,7 +31,10 @@ export class SmtpEmailProvider implements EmailProvider {
       disableUrlAccess: true,
     };
     this.transport = createTransport(options);
-    this.from = config.get<string>('EMAIL_FROM', 'ContoBot <noreply@corvo.tech>');
+    this.from = config.get<string>(
+      'EMAIL_FROM',
+      'ContoBot <noreply@corvo.tech>',
+    );
   }
 
   async send(input: SendEmailInput): Promise<SendEmailOutput> {

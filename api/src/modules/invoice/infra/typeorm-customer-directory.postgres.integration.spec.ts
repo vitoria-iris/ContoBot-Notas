@@ -192,7 +192,6 @@ describePostgres('customer directory with restricted role', () => {
     expect((await directory.find(live(tenantA), CNPJ))?.name).toBe('Acme Ltda');
   });
 
-
   it('links customers to companies, filters by company and unlinks without deleting the customer', async () => {
     const scope = live(tenantA);
     await directory.remember(scope, {
@@ -204,7 +203,9 @@ describePostgres('customer directory with restricted role', () => {
       taxId: CPF,
       name: 'Maria da Silva',
     });
-    expect((await directory.find(scope, CNPJ))?.companyIds).toEqual([companyA1]);
+    expect((await directory.find(scope, CNPJ))?.companyIds).toEqual([
+      companyA1,
+    ]);
     expect((await directory.find(scope, CPF))?.companyIds).toEqual([]);
 
     const onlyA1 = await directory.list(
@@ -255,11 +256,19 @@ describePostgres('customer directory with restricted role', () => {
       taxId: CPF,
       companyIds: [companyA2],
     });
-    expect(await directory.link(live(tenantA), '99999999999', companyA1)).toBeNull();
-    expect(await directory.unlink(live(tenantA), '99999999999', companyA1)).toBeNull();
+    expect(
+      await directory.link(live(tenantA), '99999999999', companyA1),
+    ).toBeNull();
+    expect(
+      await directory.unlink(live(tenantA), '99999999999', companyA1),
+    ).toBeNull();
     expect(await directory.link(live(tenantB), CNPJ, companyB)).toBeNull();
     expect(
-      await directory.link({ tenantId: tenantA, environment: 'test' }, CNPJ, companyA1),
+      await directory.link(
+        { tenantId: tenantA, environment: 'test' },
+        CNPJ,
+        companyA1,
+      ),
     ).toBeNull();
   });
 
