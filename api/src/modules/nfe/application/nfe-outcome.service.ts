@@ -67,6 +67,7 @@ export class NfeOutcomeService {
           address,
           indIeDest,
           stateRegistration,
+          companyId: doc.companyId,
         },
       );
     } catch (error) {

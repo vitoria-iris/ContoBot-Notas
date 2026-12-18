@@ -4261,9 +4261,14 @@
       "label": "Search customer",
       "placeholder": "Name, CPF or CNPJ"
     },
+    "companyFilter": {
+      "label": "Company",
+      "all": "All companies"
+    },
     "columns": {
       "name": "Name",
       "taxId": "CPF/CNPJ",
+      "companies": "Companies",
       "email": "Email",
       "lastUsed": "Last invoice",
       "actions": "Actions"
@@ -4273,6 +4278,14 @@
       "body": "Customers show up here on their own after the first invoice issued with a CPF or CNPJ and a name.",
       "action": "Issue an invoice",
       "noMatch": "No customer with that name or document."
+    },
+    "links": {
+      "action": "Companies",
+      "open": "Companies of {name}",
+      "title": "Linked companies",
+      "body": "Choose in which companies {name} appears in the customer search.",
+      "empty": "No company registered in this environment.",
+      "failed": "Could not update the customer links."
     },
     "edit": {
       "action": "Correct",

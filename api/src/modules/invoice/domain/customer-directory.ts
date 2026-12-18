@@ -34,6 +34,8 @@ export interface SavedCustomer {
   address: CustomerAddress | null;
   indIeDest: 1 | 2 | 9 | null;
   stateRegistration: string | null;
+  /** Companies of this workspace and environment the customer is linked to. */
+  companyIds: string[];
   lastUsedAt: Date;
   createdAt: Date;
   updatedAt: Date;
@@ -62,6 +64,8 @@ export interface CustomerScope {
 export interface CustomerListFilter {
   /** Matches the name (any part, case-insensitive) or the start of the document. */
   search?: string;
+  /** Only customers linked to this company, most recently used by it first. */
+  companyId?: string;
 }
 
 export interface CustomerListResult {
@@ -93,6 +97,7 @@ export abstract class CustomerDirectory {
       taxId: string;
       name: string;
       email?: string | null;
+      companyId?: string;
     } & CustomerNfeData,
   ): Promise<void>;
 
@@ -102,7 +107,12 @@ export abstract class CustomerDirectory {
    */
   abstract rememberForeign(
     scope: CustomerScope,
-    customer: { name: string; email?: string | null; foreign: ForeignCustomer },
+    customer: {
+      name: string;
+      email?: string | null;
+      foreign: ForeignCustomer;
+      companyId?: string;
+    },
   ): Promise<void>;
 
   abstract list(
@@ -110,6 +120,20 @@ export abstract class CustomerDirectory {
     filter: CustomerListFilter,
     page: { limit: number; offset: number },
   ): Promise<CustomerListResult>;
+
+  /** Links the customer to a company; linking twice is a no-op. Null when the customer does not exist. */
+  abstract link(
+    scope: CustomerScope,
+    key: CustomerKey | string,
+    companyId: string,
+  ): Promise<SavedCustomer | null>;
+
+  /** Removes the link between customer and company; the customer stays saved. Null when the customer does not exist. */
+  abstract unlink(
+    scope: CustomerScope,
+    key: CustomerKey | string,
+    companyId: string,
+  ): Promise<SavedCustomer | null>;
 
   /** Changes only the fields sent. Returns null when the customer does not exist. */
   abstract update(

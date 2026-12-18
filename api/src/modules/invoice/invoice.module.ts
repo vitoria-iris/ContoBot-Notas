@@ -57,6 +57,7 @@ import { InvoiceIntakeService } from './application/invoice-intake.service';
 import { CustomerRecorder } from './application/customer-recorder';
 import { CustomerDirectory } from './domain/customer-directory';
 import { CustomerOrmEntity } from './infra/customer.orm-entity';
+import { CompanyCustomerOrmEntity } from './infra/company-customer.orm-entity';
 import { TypeOrmCustomerDirectory } from './infra/typeorm-customer-directory';
 import { CustomerRegistryPort } from './domain/customer-registry';
 import { BrasilApiCustomerRegistry } from '@/infra/external/cnpj/brasilapi-customer-registry';
@@ -147,6 +148,7 @@ const ACCOUNTANT_PACKAGE = {
       InvoiceFiscalSnapshotOrmEntity,
       InvoiceFiscalReconciliationOrmEntity,
       CustomerOrmEntity,
+      CompanyCustomerOrmEntity,
       AccountantPackageSendOrmEntity,
     ]),
     PlansModule,

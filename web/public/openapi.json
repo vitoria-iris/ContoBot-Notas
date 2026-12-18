@@ -12,7 +12,7 @@
       "url": "https://www.gnu.org/licenses/agpl-3.0.html"
     },
     "title": "Corvo API",
-    "version": "0.6.0"
+    "version": "0.7.0"
   },
   "servers": [
     {
@@ -4370,7 +4370,7 @@
     },
     "/customers": {
       "get": {
-        "description": "Customers saved from accepted invoices, most recently used first. `search` matches part of the name or the first digits of the CPF/CNPJ (or of the NIF of a customer abroad). A customer abroad has `taxId: null` and the NIF, country and address abroad in `foreign`. The `cursor` is the offset of the next page and is opaque to clients.\n\nPermission: `nfse.invoices.view`.",
+        "description": "Customers saved from accepted invoices, most recently used first. `search` matches part of the name or the first digits of the CPF/CNPJ (or of the NIF of a customer abroad). `companyId` narrows the list to customers linked to that company, most recently used by it first. A customer abroad has `taxId: null` and the NIF, country and address abroad in `foreign`. `companyIds` lists the companies the customer is linked to. The `cursor` is the offset of the next page and is opaque to clients.\n\nPermission: `nfse.invoices.view`.",
         "operationId": "customers_search",
         "parameters": [
           {
@@ -4400,6 +4400,16 @@
             "required": false,
             "schema": {
               "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "description": "Only customers linked to this company, most recently used by it first.",
+            "in": "query",
+            "name": "companyId",
+            "required": false,
+            "schema": {
+              "format": "uuid",
               "type": "string"
             }
           }
@@ -4714,6 +4724,182 @@
           }
         ],
         "summary": "Correct the name, email, address or state registration of a saved customer",
+        "tags": [
+          "Customers"
+        ],
+        "x-required-permissions": [
+          "nfse.invoices.issue"
+        ]
+      }
+    },
+    "/customers/{taxId}/companies/{companyId}": {
+      "delete": {
+        "description": "Removes the link between a saved customer and a company. The customer stays saved in the workspace and linked to its other companies; issued invoices are not changed.\n\nPermission: `nfse.invoices.issue`.",
+        "operationId": "customers_unlinkCompany",
+        "parameters": [
+          {
+            "description": "CPF (11 digits) or CNPJ (14 characters, letters allowed in the first 12) of the customer, without punctuation; for a customer abroad, its `id` (UUID).",
+            "in": "path",
+            "name": "taxId",
+            "required": true,
+            "schema": {
+              "pattern": "^(\\d{11}|[0-9A-Za-z]{12}\\d{2}|[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Identifier (UUID) of the company.",
+            "in": "path",
+            "name": "companyId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SavedCustomer"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "X-RateLimit-Limit": {
+                "$ref": "#/components/headers/X-RateLimit-Limit"
+              },
+              "X-RateLimit-Remaining": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-RateLimit-Reset"
+              },
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Unlink a saved customer from a company",
+        "tags": [
+          "Customers"
+        ],
+        "x-required-permissions": [
+          "nfse.invoices.issue"
+        ]
+      },
+      "put": {
+        "description": "Links a saved customer to a company of the workspace, so the company can select it and it appears in `GET /customers?companyId=`. Linking twice is a no-op; the link is also created automatically when an invoice of the company uses the customer. The customer stays one shared row in the workspace.\n\nPermission: `nfse.invoices.issue`.",
+        "operationId": "customers_linkCompany",
+        "parameters": [
+          {
+            "description": "CPF (11 digits) or CNPJ (14 characters, letters allowed in the first 12) of the customer, without punctuation; for a customer abroad, its `id` (UUID).",
+            "in": "path",
+            "name": "taxId",
+            "required": true,
+            "schema": {
+              "pattern": "^(\\d{11}|[0-9A-Za-z]{12}\\d{2}|[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Identifier (UUID) of the company.",
+            "in": "path",
+            "name": "companyId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SavedCustomer"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "X-RateLimit-Limit": {
+                "$ref": "#/components/headers/X-RateLimit-Limit"
+              },
+              "X-RateLimit-Remaining": {
+                "$ref": "#/components/headers/X-RateLimit-Remaining"
+              },
+              "X-RateLimit-Reset": {
+                "$ref": "#/components/headers/X-RateLimit-Reset"
+              },
+              "X-Request-Id": {
+                "$ref": "#/components/headers/X-Request-Id"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Link a saved customer to a company",
         "tags": [
           "Customers"
         ],
@@ -19286,6 +19472,14 @@
               }
             ]
           },
+          "companyIds": {
+            "description": "Companies of this workspace and environment the customer is linked to.",
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": "array"
+          },
           "createdAt": {
             "format": "date-time",
             "type": "string"
@@ -19354,6 +19548,7 @@
           "address",
           "indIeDest",
           "stateRegistration",
+          "companyIds",
           "lastUsedAt",
           "createdAt",
           "updatedAt"

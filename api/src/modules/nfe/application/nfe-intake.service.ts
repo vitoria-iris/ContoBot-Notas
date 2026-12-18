@@ -203,7 +203,8 @@ export class NfeIntakeService {
 
   /** The balance cache and the customer directory: neither may undo or delay an accepted NF-e. */
   private async afterCommit(document: NfeDocument): Promise<void> {
-    const { tenantId, environment, recipient } = document.toSnapshot();
+    const { tenantId, environment, companyId, recipient } =
+      document.toSnapshot();
     try {
       if (environment === 'live')
         await this.cache.delete(`credit:balance:${tenantId}`);
@@ -224,6 +225,7 @@ export class NfeIntakeService {
             address: recipient.address,
             indIeDest: recipient.indIeDest,
             stateRegistration: recipient.stateRegistration,
+            companyId,
           },
         ),
       );

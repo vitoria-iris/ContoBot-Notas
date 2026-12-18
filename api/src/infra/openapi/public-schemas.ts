@@ -1390,6 +1390,10 @@ export const COMPONENT_SCHEMAS: Record<string, Schema> = {
         }),
       ),
       stateRegistration: nullable(str()),
+      companyIds: array(uuid(), {
+        description:
+          'Companies of this workspace and environment the customer is linked to.',
+      }),
       lastUsedAt: dateTime(),
       createdAt: dateTime(),
       updatedAt: dateTime(),

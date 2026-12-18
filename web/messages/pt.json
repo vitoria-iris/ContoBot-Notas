@@ -4261,9 +4261,14 @@
       "label": "Buscar cliente",
       "placeholder": "Nome, CPF ou CNPJ"
     },
+    "companyFilter": {
+      "label": "Empresa",
+      "all": "Todas as empresas"
+    },
     "columns": {
       "name": "Nome",
       "taxId": "CPF/CNPJ",
+      "companies": "Empresas",
       "email": "E-mail",
       "lastUsed": "Última nota",
       "actions": "Ações"
@@ -4273,6 +4278,14 @@
       "body": "Os clientes aparecem aqui sozinhos depois da primeira nota emitida com CPF ou CNPJ e nome.",
       "action": "Emitir uma nota",
       "noMatch": "Nenhum cliente com esse nome ou documento."
+    },
+    "links": {
+      "action": "Empresas",
+      "open": "Empresas de {name}",
+      "title": "Empresas vinculadas",
+      "body": "Escolha em quais empresas {name} aparece na busca de clientes.",
+      "empty": "Nenhuma empresa cadastrada neste ambiente.",
+      "failed": "Não foi possível atualizar os vínculos do cliente."
     },
     "edit": {
       "action": "Corrigir",

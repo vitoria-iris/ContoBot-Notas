@@ -650,7 +650,7 @@ export interface ServiceFavoriteInput { label: string; description: string; serv
 /** Address of a saved customer, as the NF-e recipient needs it (`cityCode` is the IBGE code). */
 export interface CustomerAddress { street: string; number: string; complement: string | null; district: string; zip: string; cityCode: string; city: string; state: string }
 /** `taxId` is null for a customer abroad: it is identified by `id` and carries `foreign` (NIF or reason, country, address abroad). */
-export interface SavedCustomer { id: string; taxId: string | null; foreign?: ForeignCustomer | null; name: string; email: string | null; address?: CustomerAddress | null; indIeDest?: 1 | 2 | 9 | null; stateRegistration?: string | null; lastUsedAt: string; createdAt: string; updatedAt: string }
+export interface SavedCustomer { id: string; taxId: string | null; foreign?: ForeignCustomer | null; name: string; email: string | null; address?: CustomerAddress | null; indIeDest?: 1 | 2 | 9 | null; stateRegistration?: string | null; companyIds?: string[]; lastUsedAt: string; createdAt: string; updatedAt: string }
 /** Fields of a saved customer the person can correct; null clears one. */
 export interface CustomerPatch { name?: string; email?: string | null; address?: CustomerAddress | null; indIeDest?: 1 | 2 | 9 | null; stateRegistration?: string | null }
 

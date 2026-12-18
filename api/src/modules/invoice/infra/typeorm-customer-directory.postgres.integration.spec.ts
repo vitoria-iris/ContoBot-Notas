@@ -29,6 +29,9 @@ const live = (tenantId: string): CustomerScope => ({
 });
 const CNPJ = '11222333000181';
 const CPF = '52998224725';
+const companyA1 = randomUUID();
+const companyA2 = randomUUID();
+const companyB = randomUUID();
 
 describePostgres('customer directory with restricted role', () => {
   let admin: DataSource;
@@ -47,6 +50,14 @@ describePostgres('customer directory with restricted role', () => {
       tenantA,
       tenantB,
     ]);
+    await admin.query(
+      `INSERT INTO "${schema}".nfse_companies
+         (id, tenant_id, legal_name, tax_id, tax_regime, environment)
+       VALUES ($1, $4, 'Empresa A1', '11111111000111', 'simples', 'live'),
+              ($2, $4, 'Empresa A2', '22222222000122', 'simples', 'live'),
+              ($3, $5, 'Empresa B', '33333333000133', 'simples', 'live')`,
+      [companyA1, companyA2, companyB, tenantA, tenantB],
+    );
     const password = randomBytes(24).toString('hex');
     await admin.query(
       `CREATE ROLE "${role}" LOGIN PASSWORD '${password}' NOSUPERUSER NOBYPASSRLS NOINHERIT`,
@@ -179,6 +190,89 @@ describePostgres('customer directory with restricted role', () => {
       await directory.update(live(tenantB), CNPJ, { name: 'Invasor' }),
     ).toBeNull();
     expect((await directory.find(live(tenantA), CNPJ))?.name).toBe('Acme Ltda');
+  });
+
+
+  it('links customers to companies, filters by company and unlinks without deleting the customer', async () => {
+    const scope = live(tenantA);
+    await directory.remember(scope, {
+      taxId: CNPJ,
+      name: 'Acme Ltda',
+      companyId: companyA1,
+    });
+    await directory.remember(scope, {
+      taxId: CPF,
+      name: 'Maria da Silva',
+    });
+    expect((await directory.find(scope, CNPJ))?.companyIds).toEqual([companyA1]);
+    expect((await directory.find(scope, CPF))?.companyIds).toEqual([]);
+
+    const onlyA1 = await directory.list(
+      scope,
+      { companyId: companyA1 },
+      { limit: 50, offset: 0 },
+    );
+    expect(onlyA1.items.map((c) => c.taxId)).toEqual([CNPJ]);
+    expect(onlyA1.total).toBe(1);
+    const onlyA2 = await directory.list(
+      scope,
+      { companyId: companyA2 },
+      { limit: 50, offset: 0 },
+    );
+    expect(onlyA2).toEqual({ items: [], total: 0 });
+
+    const linked = await directory.link(scope, CNPJ, companyA1);
+    expect(linked?.companyIds).toEqual([companyA1]);
+    const alsoA2 = await directory.link(scope, CNPJ, companyA2);
+    expect(alsoA2?.companyIds).toEqual(
+      expect.arrayContaining([companyA1, companyA2]),
+    );
+    expect(alsoA2?.companyIds).toHaveLength(2);
+
+    await directory.link(scope, CPF, companyA2);
+    const cnpj = await directory.find(scope, CNPJ);
+    const cpf = await directory.find(scope, CPF);
+    await admin.query(
+      `UPDATE "${schema}".company_customers
+       SET last_used_at = CASE customer_id WHEN $1 THEN $2 ELSE $3 END
+       WHERE company_id = $4`,
+      [cnpj!.id, '2026-01-01T00:00:00Z', '2026-02-01T00:00:00Z', companyA2],
+    );
+    const orderedA2 = await directory.list(
+      scope,
+      { companyId: companyA2 },
+      { limit: 50, offset: 0 },
+    );
+    expect(orderedA2.items.map((c) => c.id)).toEqual([cpf!.id, cnpj!.id]);
+
+    const unlinked = await directory.unlink(scope, CNPJ, companyA1);
+    expect(unlinked?.companyIds).toEqual([companyA2]);
+    expect(await directory.find(scope, CNPJ)).toMatchObject({
+      name: 'Acme Ltda',
+      companyIds: [companyA2],
+    });
+    expect(await directory.unlink(scope, CPF, companyA1)).toMatchObject({
+      taxId: CPF,
+      companyIds: [companyA2],
+    });
+    expect(await directory.link(live(tenantA), '99999999999', companyA1)).toBeNull();
+    expect(await directory.unlink(live(tenantA), '99999999999', companyA1)).toBeNull();
+    expect(await directory.link(live(tenantB), CNPJ, companyB)).toBeNull();
+    expect(
+      await directory.link({ tenantId: tenantA, environment: 'test' }, CNPJ, companyA1),
+    ).toBeNull();
+  });
+
+  it('keeps the company link when remembering the same customer again', async () => {
+    const scope = live(tenantA);
+    await directory.remember(scope, {
+      taxId: CNPJ,
+      name: 'Acme Ltda',
+      companyId: companyA1,
+    });
+    expect((await directory.find(scope, CNPJ))?.companyIds).toEqual(
+      expect.arrayContaining([companyA1, companyA2]),
+    );
   });
 
   it('searches by part of the name or the start of the document, most recent first', async () => {

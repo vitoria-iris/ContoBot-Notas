@@ -427,7 +427,7 @@ export const nfeMarketplaces = {
 };
 
 export const customers = {
-  list: async (params: PageParams & { search?: string } = {}, signal?: AbortSignal): Promise<Page<SavedCustomer>> => toPage(await request<ListBody<SavedCustomer>>(`/customers${query(params)}`, { signal })),
+  list: async (params: PageParams & { search?: string; companyId?: string } = {}, signal?: AbortSignal): Promise<Page<SavedCustomer>> => toPage(await request<ListBody<SavedCustomer>>(`/customers${query(params)}`, { signal })),
   /** Null when the document was never saved (the API answers 404). */
   find: async (taxId: string, signal?: AbortSignal): Promise<SavedCustomer | null> => {
     try { return unwrap(await request<Envelope<SavedCustomer>>(`/customers/${idPath(taxId)}`, { signal })); }
@@ -440,6 +440,8 @@ export const customers = {
   },
   update: async (taxId: string, patch: CustomerPatch) => unwrap(await request<Envelope<SavedCustomer>>(`/customers/${idPath(taxId)}`, json(patch, "PATCH"))),
   remove: async (taxId: string): Promise<void> => { await request<Envelope<null>>(`/customers/${idPath(taxId)}`, { method: "DELETE" }); },
+  link: async (taxId: string, companyId: string) => unwrap(await request<Envelope<SavedCustomer>>(`/customers/${idPath(taxId)}/companies/${idPath(companyId)}`, { method: "PUT" })),
+  unlink: async (taxId: string, companyId: string) => unwrap(await request<Envelope<SavedCustomer>>(`/customers/${idPath(taxId)}/companies/${idPath(companyId)}`, { method: "DELETE" })),
 };
 export const webhooks = {
   list: async (params: PageParams = {}) => toPage(await request<ListBody<WebhookEndpoint>>(`/webhooks${query(params)}`)),
