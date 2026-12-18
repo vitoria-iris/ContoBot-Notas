@@ -121,7 +121,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   const permission = permissionForPath(pathname);
   return (
-    <div key={tenantId} className="flex min-h-dvh flex-row bg-bg font-sans text-text">
+    <div key={tenantId} className="flex min-h-dvh flex-row bg-cb-trilho font-sans text-text lg:gap-3 lg:p-3">
       {/* Mobile scrim */}
       {sidebarOpen && (
         <div aria-hidden className="fixed inset-0 z-40 bg-black/60 lg:hidden" onClick={closeSidebar} />
@@ -131,7 +131,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
       <Sidebar activePath={pathname} open={sidebarOpen} onClose={closeSidebar} closeButtonRef={closeButtonRef} />
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 flex-col bg-bg lg:rounded-[20px] lg:shadow-[var(--cb-sombra)]">
         <Topbar page={page} menuOpen={sidebarOpen} onMenuToggle={() => setOpenAt(pathname)} />
         <main
           id="main"

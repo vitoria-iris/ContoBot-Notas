@@ -110,11 +110,10 @@ export function Sidebar({ activePath, open, onClose, closeButtonRef }: SidebarPr
           onClick={onClose}
           aria-current={active ? "page" : undefined}
           className={cn(
-            "group relative flex min-h-10 items-center gap-3 rounded-[8px] px-3 text-[14.5px] transition-colors",
+            "group relative flex min-h-10 items-center gap-3 rounded-cb-m px-3 text-[14.5px] transition-colors",
             active ? "bg-active text-text" : "text-text-3 hover:bg-hover hover:text-text"
           )}
         >
-          {active && <span aria-hidden className="absolute -left-[14px] top-2 bottom-2 w-[2px] rounded-full bg-accent" />}
           <Icon size={16} aria-hidden className={cn("flex-none transition-colors", active ? "text-accent" : "text-text-4 group-hover:text-text-2")} />
           <NavLabel text={t(key)} />
         </Link>
@@ -126,9 +125,9 @@ export function Sidebar({ activePath, open, onClose, closeButtonRef }: SidebarPr
     <aside
       id="app-sidebar"
       className={cn(
-        "fixed inset-y-0 left-0 z-50 flex w-[272px] max-w-[85vw] flex-col gap-6 border-r border-border bg-bg px-3.5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4",
+        "fixed inset-y-0 left-0 z-50 flex w-[272px] max-w-[85vw] flex-col gap-6 bg-surface px-3.5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4",
         "transition-[transform,visibility] duration-200 ease-out",
-        "lg:sticky lg:top-0 lg:z-30 lg:h-dvh lg:w-[240px] lg:max-w-none lg:translate-x-0 lg:visible",
+        "lg:sticky lg:top-3 lg:z-30 lg:h-[calc(100dvh-1.5rem)] lg:w-[240px] lg:rounded-[20px] lg:shadow-[var(--cb-sombra)] lg:max-w-none lg:translate-x-0 lg:visible",
         open ? "translate-x-0 visible" : "-translate-x-full invisible"
       )}
     >

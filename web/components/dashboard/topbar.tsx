@@ -58,7 +58,7 @@ export function Topbar({ page, menuOpen, onMenuToggle }: TopbarProps) {
   };
 
   return (
-    <header className="sticky top-0 z-20 flex h-14 flex-none items-center justify-between border-b border-border bg-bg/80 px-4 backdrop-blur-md supports-[backdrop-filter]:bg-bg/70 lg:px-8">
+    <header className="sticky top-0 z-20 flex h-16 flex-none items-center justify-between bg-bg/80 lg:rounded-t-[20px] px-4 backdrop-blur-md supports-[backdrop-filter]:bg-bg/70 lg:px-8">
       <div className="flex min-w-0 items-center gap-2">
         <button
           type="button"

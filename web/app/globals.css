@@ -366,7 +366,7 @@ html {
   }
 
   .surface {
-    @apply rounded-cb-g border border-border bg-surface;
+    @apply rounded-[18px] border border-transparent bg-surface;
   }
 
   .row-hover {
