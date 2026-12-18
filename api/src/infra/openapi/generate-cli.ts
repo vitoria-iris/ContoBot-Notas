@@ -10,6 +10,7 @@ import {
   ADDED_IN_0_4_0,
   ADDED_IN_0_5_0,
   ADDED_IN_0_6_0,
+  ADDED_IN_0_7_0,
 } from './public-operations';
 
 /**
@@ -48,6 +49,14 @@ function sortKeys(value: unknown, top = false): unknown {
 const ROUTES_START = '<!-- routes:start -->';
 const ROUTES_END = '<!-- routes:end -->';
 
+const VERSIONED_ROUTES: [string, ReadonlySet<string>][] = [
+  ['0.7.0', ADDED_IN_0_7_0],
+  ['0.6.0', ADDED_IN_0_6_0],
+  ['0.5.0', ADDED_IN_0_5_0],
+  ['0.4.0', ADDED_IN_0_4_0],
+  ['0.3.0', ADDED_IN_0_3_0],
+];
+
 function routeTable(document: OpenApiDocument): string {
   const rows: { tag: string; line: string }[] = [];
   for (const [path, item] of Object.entries(document.paths))
@@ -58,15 +67,8 @@ function routeTable(document: OpenApiDocument): string {
         summary: string;
       };
       const key = `${method.toUpperCase()} ${path}`;
-      const since = ADDED_IN_0_6_0.has(key)
-        ? '0.6.0'
-        : ADDED_IN_0_5_0.has(key)
-          ? '0.5.0'
-          : ADDED_IN_0_4_0.has(key)
-            ? '0.4.0'
-            : ADDED_IN_0_3_0.has(key)
-              ? '0.3.0'
-              : '0.2.0';
+      const since =
+        VERSIONED_ROUTES.find(([, routes]) => routes.has(key))?.[0] ?? '0.2.0';
       rows.push({
         tag: op.tags[0],
         line: `| \`${op.operationId}\` | ${method.toUpperCase()} | \`${path}\` | ${since} | ${op.summary.replace(/\|/g, '/')} |`,

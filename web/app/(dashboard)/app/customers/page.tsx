@@ -11,12 +11,12 @@ import { Field, Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Modal } from "@/components/ui/modal";
 import { PageHeader } from "@/components/ui/page-header";
-import { customers as customersApi } from "@/lib/api";
+import { companies as companiesApi, customers as customersApi } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { formatDate } from "@/lib/i18n-helpers";
 import { maskState, maskZip } from "@/lib/masks";
 import { customerDocument, customerKey } from "@/lib/saved-customer";
-import type { CustomerAddress, SavedCustomer } from "@/lib/types";
+import type { Company, CustomerAddress, SavedCustomer } from "@/lib/types";
 import { useApiErrorText } from "@/lib/use-api-error";
 
 const PAGE_SIZE = 50;
@@ -47,6 +47,8 @@ export default function CustomersPage() {
 
   const [search, setSearch] = useState("");
   const [term, setTerm] = useState("");
+  const [companies, setCompanies] = useState<Company[]>([]);
+  const [companyFilter, setCompanyFilter] = useState("");
   const [rows, setRows] = useState<SavedCustomer[]>([]);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -57,6 +59,9 @@ export default function CustomersPage() {
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [removing, setRemoving] = useState<SavedCustomer | null>(null);
+  const [linking, setLinking] = useState<SavedCustomer | null>(null);
+  const [linkBusy, setLinkBusy] = useState<string | null>(null);
+  const [linkError, setLinkError] = useState<string | null>(null);
   const [revision, setRevision] = useState(0);
 
   // The search runs when the typing stops, not on every key.
@@ -67,25 +72,35 @@ export default function CustomersPage() {
 
   useEffect(() => {
     const controller = new AbortController();
-    customersApi.list({ limit: PAGE_SIZE, ...(term ? { search: term } : {}) }, controller.signal)
+    companiesApi.list({ limit: 1000 }, controller.signal)
+      .then((page) => { if (!controller.signal.aborted) setCompanies(page.items); })
+      .catch(() => undefined);
+    return () => controller.abort();
+    // Companies belong to the environment in use.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fiscalEnvironment]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    customersApi.list({ limit: PAGE_SIZE, ...(term ? { search: term } : {}), ...(companyFilter ? { companyId: companyFilter } : {}) }, controller.signal)
       .then((page) => { setRows(page.items); setNextCursor(page.hasMore ? page.nextCursor : null); setError(null); })
       .catch((cause: unknown) => { if (!controller.signal.aborted) setError(apiError(cause, t("loadFailed"))); })
       .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
     // The saved customers belong to the environment in use: reload when it changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [term, fiscalEnvironment, revision]);
+  }, [term, companyFilter, fiscalEnvironment, revision]);
 
   const loadMore = useCallback(async () => {
     if (!nextCursor) return;
     setLoadingMore(true);
     try {
-      const page = await customersApi.list({ limit: PAGE_SIZE, cursor: nextCursor, ...(term ? { search: term } : {}) });
+      const page = await customersApi.list({ limit: PAGE_SIZE, cursor: nextCursor, ...(term ? { search: term } : {}), ...(companyFilter ? { companyId: companyFilter } : {}) });
       setRows((current) => [...current, ...page.items]);
       setNextCursor(page.hasMore ? page.nextCursor : null);
     } catch (cause) { setError(apiError(cause, t("loadFailed"))); }
     finally { setLoadingMore(false); }
-  }, [nextCursor, term, apiError, t]);
+  }, [nextCursor, term, companyFilter, apiError, t]);
 
   function openEdit(customer: SavedCustomer) {
     setForm(formOf(customer));
@@ -128,15 +143,42 @@ export default function CustomersPage() {
     finally { setSaving(false); }
   }
 
+  const companyName = (id: string) => {
+    const company = companies.find((item) => item.id === id);
+    return company?.tradeName || company?.legalName || id;
+  };
+
+  async function toggleLink(companyId: string) {
+    if (!linking) return;
+    setLinkBusy(companyId);
+    setLinkError(null);
+    const isLinked = (linking.companyIds ?? []).includes(companyId);
+    try {
+      const updated = isLinked
+        ? await customersApi.unlink(customerKey(linking), companyId)
+        : await customersApi.link(customerKey(linking), companyId);
+      setLinking(updated);
+      setRows((current) => {
+        const next = current.map((row) => (row.id === updated.id ? updated : row));
+        return companyFilter && !(updated.companyIds ?? []).includes(companyFilter)
+          ? next.filter((row) => row.id !== updated.id)
+          : next;
+      });
+    } catch (cause) { setLinkError(apiError(cause, t("links.failed"))); }
+    finally { setLinkBusy(null); }
+  }
+
   const columns: Column<SavedCustomer>[] = [
     { id: "name", header: t("columns.name"), primary: true, cell: (c) => <span className="font-medium text-text">{c.name}</span> },
     { id: "taxId", header: t("columns.taxId"), cell: (c) => <span className="font-mono text-[13px] tabular-nums text-text-2">{customerDocument(c, t("noNif"))}</span> },
+    { id: "companies", header: t("columns.companies"), hideOnMobile: true, cell: (c) => <span className="text-[13px] text-text-3">{(c.companyIds ?? []).length > 0 ? (c.companyIds ?? []).map(companyName).join(", ") : "—"}</span> },
     { id: "email", header: t("columns.email"), hideOnMobile: true, cell: (c) => <span className="text-[13px] text-text-3">{c.email ?? "—"}</span> },
     { id: "lastUsed", header: t("columns.lastUsed"), cell: (c) => <span className="text-[13px] text-text-4">{formatDate(c.lastUsedAt, locale)}</span> },
     ...(canEdit ? [{
       id: "actions", header: t("columns.actions"), action: true, align: "right" as const,
       cell: (c: SavedCustomer) => (
         <span className="flex justify-end gap-2">
+          <Button variant="ghost" onClick={() => { setLinkError(null); setLinking(c); }} aria-label={t("links.open", { name: c.name })}>{t("links.action")}</Button>
           <Button variant="ghost" onClick={() => openEdit(c)} aria-label={t("edit.open", { name: c.name })}>{t("edit.action")}</Button>
           <Button variant="ghost" onClick={() => setRemoving(c)} aria-label={t("remove.open", { name: c.name })}>{tc("delete")}</Button>
         </span>
@@ -150,11 +192,23 @@ export default function CustomersPage() {
     <div className="flex flex-col gap-6">
       <PageHeader title={t("title")} subtitle={t("subtitle")} />
 
-      <Field label={t("search.label")}>
-        {(c) => (
-          <input {...c} type="search" className="field max-w-[420px]" placeholder={t("search.placeholder")} value={search} onChange={(event) => setSearch(event.target.value)} autoComplete="off" spellCheck={false} />
-        )}
-      </Field>
+      <div className="grid items-end gap-4 sm:grid-cols-2">
+        <Field label={t("search.label")}>
+          {(c) => (
+            <input {...c} type="search" className="field" placeholder={t("search.placeholder")} value={search} onChange={(event) => setSearch(event.target.value)} autoComplete="off" spellCheck={false} />
+          )}
+        </Field>
+        <Field label={t("companyFilter.label")}>
+          {(c) => (
+            <Select {...c} value={companyFilter} onChange={(event) => setCompanyFilter(event.target.value)}>
+              <option value="">{t("companyFilter.all")}</option>
+              {companies.map((company) => (
+                <option key={company.id} value={company.id}>{company.tradeName || company.legalName}</option>
+              ))}
+            </Select>
+          )}
+        </Field>
+      </div>
 
       {error && <p role="alert" className="banner banner-danger">{error}</p>}
 
@@ -209,6 +263,30 @@ export default function CustomersPage() {
             <Button type="submit" loading={saving}>{t("edit.save")}</Button>
           </div>
         </form>
+      </Modal>
+
+      <Modal open={linking !== null} onClose={() => setLinking(null)} title={t("links.title")}>
+        <div className="flex flex-col gap-4">
+          <p className="text-[14px] text-text-2">{t("links.body", { name: linking?.name ?? "" })}</p>
+          {linkError && <p role="alert" className="banner banner-danger">{linkError}</p>}
+          {companies.length === 0 ? <p className="text-[13px] text-text-3">{t("links.empty")}</p> : (
+            <div className="flex max-h-72 flex-col gap-1 overflow-y-auto">
+              {companies.map((company) => {
+                const checked = (linking?.companyIds ?? []).includes(company.id);
+                return (
+                  <label key={company.id} className="flex cursor-pointer items-center gap-3 rounded-lg px-2 py-2 text-[13px] hover:bg-active">
+                    <input type="checkbox" checked={checked} disabled={linkBusy !== null} onChange={() => void toggleLink(company.id)} />
+                    <span className="min-w-0 flex-1 truncate text-text-2">{company.tradeName || company.legalName}</span>
+                    <span className="font-mono text-[12px] tabular-nums text-text-4">{company.taxId}</span>
+                  </label>
+                );
+              })}
+            </div>
+          )}
+          <div className="flex justify-end">
+            <Button type="button" variant="ghost" onClick={() => setLinking(null)}>{tc("close")}</Button>
+          </div>
+        </div>
       </Modal>
 
       <Modal open={removing !== null} onClose={() => setRemoving(null)} title={t("remove.title")}>

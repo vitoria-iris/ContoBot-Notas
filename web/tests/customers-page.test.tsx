@@ -3,24 +3,25 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import CustomersPage from "@/app/(dashboard)/app/customers/page";
-import type { SavedCustomer } from "@/lib/types";
+import type { Company, SavedCustomer } from "@/lib/types";
 import messages from "@/messages/en.json";
 
-const mocks = vi.hoisted(() => ({ canEdit: true, list: vi.fn(), update: vi.fn(), remove: vi.fn() }));
+const mocks = vi.hoisted(() => ({ canEdit: true, list: vi.fn(), update: vi.fn(), remove: vi.fn(), companies: vi.fn(), link: vi.fn(), unlink: vi.fn() }));
 vi.mock("@/lib/auth", () => ({ useAuth: () => ({ can: () => mocks.canEdit, fiscalEnvironment: "live" }) }));
-vi.mock("@/lib/api", async (original) => ({ ...await original<typeof import("@/lib/api")>(), customers: { list: mocks.list, update: mocks.update, remove: mocks.remove } }));
+vi.mock("@/lib/api", async (original) => ({ ...await original<typeof import("@/lib/api")>(), customers: { list: mocks.list, update: mocks.update, remove: mocks.remove, link: mocks.link, unlink: mocks.unlink }, companies: { ...(await original<typeof import("@/lib/api")>()).companies, list: mocks.companies } }));
 
 const acme: SavedCustomer = { id: "c2", taxId: "11222333000181", name: "Acme Ltda", email: "financeiro@acme.test", lastUsedAt: "2026-11-10T12:00:00Z", createdAt: "2026-11-01T12:00:00Z", updatedAt: "2026-11-10T12:00:00Z" };
 const maria: SavedCustomer = { id: "c1", taxId: "52998224725", name: "Maria da Silva", email: null, lastUsedAt: "2026-11-09T12:00:00Z", createdAt: "2026-11-01T12:00:00Z", updatedAt: "2026-11-09T12:00:00Z" };
 const globex: SavedCustomer = { id: "c3", taxId: null, foreign: { taxId: "123456789", country: "US", postalCode: "10001", city: "New York", region: "NY", street: "Main St", number: "1", district: "Midtown" }, name: "Globex Inc", email: null, lastUsedAt: "2026-11-08T12:00:00Z", createdAt: "2026-11-01T12:00:00Z", updatedAt: "2026-11-08T12:00:00Z" };
 const initech: SavedCustomer = { ...globex, id: "c4", name: "Initech GmbH", foreign: { ...globex.foreign!, taxId: undefined, noTaxIdReason: "exempt", country: "DE" } };
+const company: Company = { id: "co1", tenantId: "t1", legalName: "Acme Indústria", taxId: "11111111000111", taxRegime: null, simpleNational: false, environment: "live", address: {}, status: "ready", createdAt: "", updatedAt: "" };
 const page = (items: SavedCustomer[]) => ({ items, hasMore: false, nextCursor: null });
 const renderPage = () => render(<NextIntlClientProvider locale="en" messages={messages}><CustomersPage /></NextIntlClientProvider>);
 const t = messages.Customers;
 // The list renders a table and, for small screens, the same rows as cards: read the table.
 const table = async () => within(await screen.findByRole("table"));
 
-beforeEach(() => { mocks.canEdit = true; mocks.list.mockReset(); mocks.update.mockReset(); mocks.remove.mockReset(); mocks.list.mockResolvedValue(page([acme, maria])); });
+beforeEach(() => { mocks.canEdit = true; mocks.list.mockReset(); mocks.update.mockReset(); mocks.remove.mockReset(); mocks.companies.mockReset(); mocks.link.mockReset(); mocks.unlink.mockReset(); mocks.list.mockResolvedValue(page([acme, maria])); mocks.companies.mockResolvedValue(page([company])); });
 afterEach(cleanup);
 
 describe("Customers page", () => {
@@ -65,6 +66,27 @@ describe("Customers page", () => {
     fireEvent.change(screen.getByLabelText(t.search.label), { target: { value: " maria " } });
     await waitFor(() => expect(mocks.list).toHaveBeenLastCalledWith({ limit: 50, search: "maria" }, expect.anything()));
     await waitFor(() => expect(within(screen.getByRole("table")).queryByText("Acme Ltda")).toBeNull());
+  });
+
+  it("filters by company and links or unlinks customers to companies", async () => {
+    const linked = { ...acme, companyIds: ["co1"] };
+    mocks.list.mockResolvedValue(page([linked]));
+    mocks.unlink.mockResolvedValue({ ...acme, companyIds: [] });
+    mocks.link.mockResolvedValue(linked);
+    renderPage();
+    const rows = await table();
+    expect(rows.getByText("Acme Indústria")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText(t.companyFilter.label), { target: { value: "co1" } });
+    await waitFor(() => expect(mocks.list).toHaveBeenLastCalledWith({ limit: 50, companyId: "co1" }, expect.anything()));
+    fireEvent.click(rows.getByRole("button", { name: "Companies of Acme Ltda" }));
+    const dialog = screen.getByRole("dialog");
+    const checkbox = within(dialog).getByRole("checkbox");
+    expect((checkbox as HTMLInputElement).checked).toBe(true);
+    fireEvent.click(checkbox);
+    await waitFor(() => expect(mocks.unlink).toHaveBeenCalledWith("11222333000181", "co1"));
+    await waitFor(() => expect((screen.getByRole("checkbox") as HTMLInputElement).checked).toBe(false));
+    fireEvent.click(screen.getByRole("checkbox"));
+    await waitFor(() => expect(mocks.link).toHaveBeenCalledWith("11222333000181", "co1"));
   });
 
   it("explains the empty list and points to issuing an invoice", async () => {
@@ -130,5 +152,6 @@ describe("Customers page", () => {
     await table();
     expect(screen.queryByRole("button", { name: "Correct Acme Ltda" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Delete Acme Ltda" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Companies of Acme Ltda" })).toBeNull();
   });
 });

@@ -6,6 +6,7 @@ import {
   NotFoundException,
   Param,
   Patch,
+  Put,
   Query,
   Req,
   UseGuards,
@@ -26,6 +27,7 @@ import {
 } from '@/shared/http/pagination';
 import { data } from '@/shared/http/response';
 import { parseCustomerTaxId } from '@/shared/tax-id';
+import { CompanyService } from '@/modules/company/application/company.service';
 import { CustomerRegistryPort } from '../domain/customer-registry';
 import {
   CustomerDirectory,
@@ -57,6 +59,7 @@ export class CustomerController {
   constructor(
     private readonly customers: CustomerDirectory,
     private readonly registry: CustomerRegistryPort,
+    private readonly companies: CompanyService,
   ) {}
 
   private scope(req: RequestWithAuthContext): CustomerScope {
@@ -64,6 +67,14 @@ export class CustomerController {
       tenantId: req.authContext!.activeTenantId,
       environment: executionEnvironment(req.authContext!),
     };
+  }
+
+  private async assertCompany(
+    req: RequestWithAuthContext,
+    companyId: string,
+  ): Promise<void> {
+    const scope = this.scope(req);
+    await this.companies.findById(companyId, scope.tenantId, scope.environment);
   }
 
   /** A customer abroad is addressed by its `id`; a document that is not a valid CPF/CNPJ cannot have been saved. */
@@ -84,9 +95,10 @@ export class CustomerController {
   ) {
     const limit = normalizeLimit(query.limit);
     const offset = offsetOf(query.cursor);
+    if (query.companyId) await this.assertCompany(req, query.companyId);
     const result = await this.customers.list(
       this.scope(req),
-      { search: query.search },
+      { search: query.search, companyId: query.companyId },
       { limit, offset },
     );
     const next = offset + result.items.length;
@@ -108,6 +120,52 @@ export class CustomerController {
     const parsed = parseCustomerTaxId(cnpj);
     if (parsed?.kind !== 'CNPJ') return data(null);
     return data(await this.registry.lookup(parsed.value));
+  }
+
+  @Put(':taxId/companies/:companyId')
+  @ApiKeyEndpoint()
+  @RequirePermission('nfse.invoices.issue')
+  @ApiOperation({
+    summary: 'Link a saved customer to a company',
+    description:
+      'The customer is shared in the workspace; the link makes it available to the company. Linking twice is a no-op.',
+  })
+  async link(
+    @Param('taxId') taxId: string,
+    @Param('companyId') companyId: string,
+    @Req() req: RequestWithAuthContext,
+  ) {
+    await this.assertCompany(req, companyId);
+    const customer = await this.customers.link(
+      this.scope(req),
+      this.key(taxId),
+      companyId,
+    );
+    if (!customer) throw notFound();
+    return data(toCustomerResponse(customer));
+  }
+
+  @Delete(':taxId/companies/:companyId')
+  @ApiKeyEndpoint()
+  @RequirePermission('nfse.invoices.issue')
+  @ApiOperation({
+    summary: 'Unlink a saved customer from a company',
+    description:
+      'The customer stays saved for the workspace and other companies.',
+  })
+  async unlink(
+    @Param('taxId') taxId: string,
+    @Param('companyId') companyId: string,
+    @Req() req: RequestWithAuthContext,
+  ) {
+    await this.assertCompany(req, companyId);
+    const customer = await this.customers.unlink(
+      this.scope(req),
+      this.key(taxId),
+      companyId,
+    );
+    if (!customer) throw notFound();
+    return data(toCustomerResponse(customer));
   }
 
   @Get(':taxId')

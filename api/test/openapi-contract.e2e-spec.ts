@@ -676,6 +676,18 @@ describe('OpenAPI contract against the real API (e2e)', () => {
         [tenantId, CUSTOMER_TAX_ID],
       );
       await call('GET /customers', { status: 200 });
+      await call('PUT /customers/{taxId}/companies/{companyId}', {
+        path: `/customers/${CUSTOMER_TAX_ID}/companies/${companyId}`,
+        status: 200,
+      });
+      await call('GET /customers', {
+        query: { companyId },
+        status: 200,
+      });
+      await call('DELETE /customers/{taxId}/companies/{companyId}', {
+        path: `/customers/${CUSTOMER_TAX_ID}/companies/${companyId}`,
+        status: 200,
+      });
       await call('GET /customers/{taxId}', {
         path: `/customers/${CUSTOMER_TAX_ID}`,
         status: 200,

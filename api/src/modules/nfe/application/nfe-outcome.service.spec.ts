@@ -20,6 +20,7 @@ const doc = (name = 'Maria da Silva') =>
     id: 'n1',
     tenantId: 't1',
     environment: 'test',
+    companyId: 'c1',
     toSnapshot: () => ({
       recipient: {
         taxId: '12345678909',
@@ -28,6 +29,7 @@ const doc = (name = 'Maria da Silva') =>
         address,
         indIeDest: 9,
         stateRegistration: null,
+        companyId: 'c1',
       },
     }),
   }) as unknown as NfeDocument;
@@ -66,6 +68,7 @@ describe('NfeOutcomeService: saving the recipient', () => {
         address,
         indIeDest: 9,
         stateRegistration: null,
+        companyId: 'c1',
       },
     );
   });

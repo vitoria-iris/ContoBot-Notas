@@ -112,6 +112,15 @@ const DELIVERY_PARAMS: Schema[] = [
 ];
 
 /**
+ * Operations added in 0.7.0: linking saved customers to companies and filtering the list by company.
+ * Used by the route table of docs/openapi/README.md.
+ */
+export const ADDED_IN_0_7_0: ReadonlySet<string> = new Set([
+  'PUT /customers/{taxId}/companies/{companyId}',
+  'DELETE /customers/{taxId}/companies/{companyId}',
+]);
+
+/**
  * Operations added in 0.6.0: the marketplaces of a company (NF-e intermediary). Used by the route
  * table of docs/openapi/README.md.
  */
@@ -947,7 +956,7 @@ export const PUBLIC_OPERATIONS: Record<string, PublicOperation> = {
     id: 'customers_search',
     tag: 'Customers',
     description:
-      'Customers saved from accepted invoices, most recently used first. `search` matches part of the name or the first digits of the CPF/CNPJ (or of the NIF of a customer abroad). A customer abroad has `taxId: null` and the NIF, country and address abroad in `foreign`. The `cursor` is the offset of the next page and is opaque to clients.',
+      'Customers saved from accepted invoices, most recently used first. `search` matches part of the name or the first digits of the CPF/CNPJ (or of the NIF of a customer abroad). `companyId` narrows the list to customers linked to that company, most recently used by it first. A customer abroad has `taxId: null` and the NIF, country and address abroad in `foreign`. `companyIds` lists the companies the customer is linked to. The `cursor` is the offset of the next page and is opaque to clients.',
     ok: { 200: page(ref('SavedCustomer')) },
   },
   'GET /customers/{taxId}': {
@@ -969,6 +978,22 @@ export const PUBLIC_OPERATIONS: Record<string, PublicOperation> = {
     tag: 'Customers',
     description: 'Forgets a saved customer. Issued invoices are not changed.',
     ok: { 200: nothing },
+  },
+  'PUT /customers/{taxId}/companies/{companyId}': {
+    id: 'customers_linkCompany',
+    tag: 'Customers',
+    description:
+      'Links a saved customer to a company of the workspace, so the company can select it and it appears in `GET /customers?companyId=`. Linking twice is a no-op; the link is also created automatically when an invoice of the company uses the customer. The customer stays one shared row in the workspace.',
+    ok: { 200: data(ref('SavedCustomer')) },
+    errors: [404],
+  },
+  'DELETE /customers/{taxId}/companies/{companyId}': {
+    id: 'customers_unlinkCompany',
+    tag: 'Customers',
+    description:
+      'Removes the link between a saved customer and a company. The customer stays saved in the workspace and linked to its other companies; issued invoices are not changed.',
+    ok: { 200: data(ref('SavedCustomer')) },
+    errors: [404],
   },
 
   // --- Service favorites ---------------------------------------------------

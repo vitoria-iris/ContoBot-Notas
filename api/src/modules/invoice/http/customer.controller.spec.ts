@@ -12,6 +12,7 @@ const saved = {
   taxId: '11222333000181',
   name: 'Acme Ltda',
   email: null,
+  companyIds: [],
   lastUsedAt: new Date('2026-11-10T12:00:00Z'),
   createdAt: new Date('2026-11-01T12:00:00Z'),
   updatedAt: new Date('2026-11-10T12:00:00Z'),
@@ -23,10 +24,20 @@ describe('CustomerController', () => {
     find: jest.fn(),
     update: jest.fn(),
     remove: jest.fn(),
+    link: jest.fn(),
+    unlink: jest.fn(),
   };
   const registry = { lookup: jest.fn() };
-  const controller = new CustomerController(directory as never, registry);
-  beforeEach(() => jest.clearAllMocks());
+  const companies = { findById: jest.fn() };
+  const controller = new CustomerController(
+    directory as never,
+    registry,
+    companies as never,
+  );
+  beforeEach(() => {
+    jest.clearAllMocks();
+    companies.findById.mockResolvedValue({ id: 'company' });
+  });
 
   it('lists in the workspace and environment of the caller, with a cursor to the next page', async () => {
     directory.list.mockResolvedValue({ items: [saved], total: 3 });
@@ -36,17 +47,72 @@ describe('CustomerController', () => {
     );
     expect(directory.list).toHaveBeenCalledWith(
       { tenantId: TENANT, environment: 'test' },
-      { search: 'acme' },
+      { search: 'acme', companyId: undefined },
       { limit: 1, offset: 0 },
     );
     expect(page.data).toEqual([
       expect.objectContaining({
         taxId: '11222333000181',
         name: 'Acme Ltda',
+        companyIds: [],
         lastUsedAt: '2026-11-10T12:00:00.000Z',
       }),
     ]);
     expect(page.pagination).toMatchObject({ hasMore: true, nextCursor: '1' });
+  });
+
+  it('lists only the customers linked to a company after checking it belongs to the caller', async () => {
+    const companyId = '0192aaaa-0000-7000-8000-000000000010';
+    directory.list.mockResolvedValue({ items: [], total: 0 });
+    await controller.list({ limit: 20, companyId }, request('test'));
+    expect(companies.findById).toHaveBeenCalledWith(companyId, TENANT, 'test');
+    expect(directory.list).toHaveBeenCalledWith(
+      { tenantId: TENANT, environment: 'test' },
+      { search: undefined, companyId },
+      { limit: 20, offset: 0 },
+    );
+  });
+
+  it('links and unlinks a customer to a company, checking the company first', async () => {
+    const companyId = '0192aaaa-0000-7000-8000-000000000010';
+    const linked = { ...saved, companyIds: [companyId] };
+    directory.link.mockResolvedValue(linked);
+    const result = await controller.link(
+      '11.222.333/0001-81',
+      companyId,
+      request(),
+    );
+    expect(companies.findById).toHaveBeenCalledWith(companyId, TENANT, 'live');
+    expect(directory.link).toHaveBeenCalledWith(
+      { tenantId: TENANT, environment: 'live' },
+      { taxId: '11222333000181' },
+      companyId,
+    );
+    expect(result.data.companyIds).toEqual([companyId]);
+    directory.unlink.mockResolvedValue(saved);
+    const removed = await controller.unlink(
+      '11222333000181',
+      companyId,
+      request(),
+    );
+    expect(directory.unlink).toHaveBeenCalledWith(
+      { tenantId: TENANT, environment: 'live' },
+      { taxId: '11222333000181' },
+      companyId,
+    );
+    expect(removed.data.companyIds).toEqual([]);
+  });
+
+  it('answers 404 when linking or unlinking an unknown customer', async () => {
+    const companyId = '0192aaaa-0000-7000-8000-000000000010';
+    directory.link.mockResolvedValue(null);
+    directory.unlink.mockResolvedValue(null);
+    await expect(
+      controller.link('11222333000181', companyId, request()),
+    ).rejects.toBeInstanceOf(NotFoundException);
+    await expect(
+      controller.unlink('11222333000181', companyId, request()),
+    ).rejects.toBeInstanceOf(NotFoundException);
   });
 
   it('looks up a valid CNPJ in the public registry', async () => {

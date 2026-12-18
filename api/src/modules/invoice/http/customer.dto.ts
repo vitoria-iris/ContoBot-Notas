@@ -6,6 +6,7 @@ import {
   IsNotEmpty,
   IsOptional,
   IsString,
+  IsUUID,
   Matches,
   MaxLength,
   ValidateIf,
@@ -29,6 +30,15 @@ export class ListCustomersQuery extends CursorQuery {
   @IsString()
   @MaxLength(100)
   search?: string;
+
+  @ApiPropertyOptional({
+    format: 'uuid',
+    description:
+      'Only customers linked to this company, most recently used by it first.',
+  })
+  @IsOptional()
+  @IsUUID()
+  companyId?: string;
 }
 
 export class CustomerAddressDto {
@@ -180,6 +190,12 @@ export class CustomerResponseDto {
   indIeDest!: 1 | 2 | 9 | null;
   @ApiProperty({ nullable: true, type: String })
   stateRegistration!: string | null;
+  @ApiProperty({
+    type: [String],
+    description:
+      'Companies of this workspace and environment linked to the customer.',
+  })
+  companyIds!: string[];
   @ApiProperty() lastUsedAt!: string;
   @ApiProperty() createdAt!: string;
   @ApiProperty() updatedAt!: string;
@@ -197,6 +213,7 @@ export function toCustomerResponse(
     address: customer.address,
     indIeDest: customer.indIeDest,
     stateRegistration: customer.stateRegistration,
+    companyIds: customer.companyIds ?? [],
     lastUsedAt: customer.lastUsedAt.toISOString(),
     createdAt: customer.createdAt.toISOString(),
     updatedAt: customer.updatedAt.toISOString(),

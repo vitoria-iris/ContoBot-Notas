@@ -13,8 +13,8 @@ const maria: SavedCustomer = { id: "c1", taxId: "52998224725", name: "Maria da S
 const acme: SavedCustomer = { id: "c2", taxId: "11222333000181", name: "Acme Ltda", email: null, lastUsedAt: "", createdAt: "", updatedAt: "" };
 const globex: SavedCustomer = { id: "c3", taxId: null, foreign: { taxId: "123456789", country: "US", postalCode: "10001", city: "New York", region: "NY", street: "Main St", number: "1", district: "Midtown" }, name: "Globex Inc", email: null, lastUsedAt: "", createdAt: "", updatedAt: "" };
 const flush = async () => { await act(async () => { await vi.advanceTimersByTimeAsync(400); }); };
-const setup = (onPick = vi.fn(), brazilianOnly = false) => {
-  render(<NextIntlClientProvider locale="pt" messages={pt}><CustomerPicker id="picker" onPick={onPick} brazilianOnly={brazilianOnly} /></NextIntlClientProvider>);
+const setup = (onPick = vi.fn(), brazilianOnly = false, companyId?: string) => {
+  render(<NextIntlClientProvider locale="pt" messages={pt}><CustomerPicker id="picker" onPick={onPick} brazilianOnly={brazilianOnly} companyId={companyId} /></NextIntlClientProvider>);
   return { onPick, input: screen.getByRole("combobox") };
 };
 
@@ -31,6 +31,14 @@ describe("CustomerPicker", () => {
     expect(list.mock.calls.at(-1)![0]).toEqual({ search: "acme", limit: 8 });
     fireEvent.mouseDown(screen.getByRole("option", { name: /Acme Ltda/ }));
     expect(onPick).toHaveBeenCalledWith(acme);
+  });
+
+  it("offers only the customers linked to the selected company", async () => {
+    list.mockResolvedValue({ items: [maria], hasMore: false, nextCursor: null });
+    const { input } = setup(vi.fn(), false, "co1");
+    fireEvent.focus(input);
+    await flush();
+    expect(list.mock.calls.at(-1)![0]).toEqual({ search: undefined, limit: 8, companyId: "co1" });
   });
 
   it("offers a customer abroad with country and NIF, except where only a CPF/CNPJ works", async () => {

@@ -2,6 +2,7 @@ import { Invoice } from '../domain/invoice';
 import { CustomerRecorder } from './customer-recorder';
 
 const TENANT = '01927de2-1234-7890-abcd-ef0123456789';
+const COMPANY = '01927de2-aaaa-7890-abcd-ef0123456789';
 
 const FOREIGN = {
   country: 'US',
@@ -28,7 +29,7 @@ const invoiceFor = (
   Invoice.create(
     {
       environment,
-      companyId: '01927de2-aaaa-7890-abcd-ef0123456789',
+      companyId: COMPANY,
       customer,
       service: {
         description: 'Consultoria',
@@ -64,6 +65,7 @@ describe('CustomerRecorder', () => {
         taxId: '11222333000181',
         name: 'Acme Ltda',
         email: 'financeiro@acme.test',
+        companyId: COMPANY,
       },
     );
   });
@@ -74,7 +76,7 @@ describe('CustomerRecorder', () => {
     );
     expect(directory.remember).toHaveBeenCalledWith(
       { tenantId: TENANT, environment: 'test' },
-      { taxId: '52998224725', name: 'Maria', email: null },
+      { taxId: '52998224725', name: 'Maria', email: null, companyId: COMPANY },
     );
   });
 
@@ -101,7 +103,7 @@ describe('CustomerRecorder', () => {
     );
     expect(directory.rememberForeign).toHaveBeenCalledWith(
       { tenantId: TENANT, environment: 'live' },
-      { name: 'Globex Inc', email: null, foreign: withNif },
+      { name: 'Globex Inc', email: null, foreign: withNif, companyId: COMPANY },
     );
     const noNif = { ...FOREIGN, noTaxIdReason: 'exempt' as const };
     await recorder.rememberFrom(
@@ -109,7 +111,12 @@ describe('CustomerRecorder', () => {
     );
     expect(directory.rememberForeign).toHaveBeenLastCalledWith(
       { tenantId: TENANT, environment: 'live' },
-      { name: 'Initech', email: 'ap@initech.test', foreign: noNif },
+      {
+        name: 'Initech',
+        email: 'ap@initech.test',
+        foreign: noNif,
+        companyId: COMPANY,
+      },
     );
     expect(directory.remember).not.toHaveBeenCalled();
   });

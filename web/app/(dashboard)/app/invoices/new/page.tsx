@@ -471,7 +471,7 @@ export default function NewInvoicePage() {
               ))}
             </div>
             <Field label={t("fields.pickCustomer")} optionalLabel={t("fields.optional")}>
-              {(c) => <CustomerPicker id={c.id} onPick={pickCustomer} />}
+              {(c) => <CustomerPicker id={c.id} companyId={form.companyId || undefined} onPick={pickCustomer} />}
             </Field>
             {!abroad && (
               <div className="grid gap-4 sm:grid-cols-2">

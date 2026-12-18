@@ -15,10 +15,12 @@ interface Props {
   onPick: (customer: SavedCustomer) => void;
   /** NF-e recipients need a CPF/CNPJ: hide the customers abroad. */
   brazilianOnly?: boolean;
+  /** When set, only customers linked to this company are offered. */
+  companyId?: string;
 }
 
 /** Search the saved customers by name or document and pick one. A failed search just shows no result. */
-export function CustomerPicker({ id, onPick, brazilianOnly }: Props) {
+export function CustomerPicker({ id, onPick, brazilianOnly, companyId }: Props) {
   const t = useTranslations("CustomerPicker");
   const listId = useId();
   const [open, setOpen] = useState(false);
@@ -30,12 +32,12 @@ export function CustomerPicker({ id, onPick, brazilianOnly }: Props) {
     if (!open) return;
     const controller = new AbortController();
     const timer = setTimeout(() => {
-      customersApi.list({ search: query.trim() || undefined, limit: MAX_RESULTS }, controller.signal)
+      customersApi.list({ search: query.trim() || undefined, limit: MAX_RESULTS, ...(companyId ? { companyId } : {}) }, controller.signal)
         .then((page) => { if (!controller.signal.aborted) { setAnswer({ query, items: brazilianOnly ? page.items.filter((item) => item.taxId) : page.items }); setActive(0); } })
         .catch(() => { if (!controller.signal.aborted) setAnswer({ query, items: [] }); });
     }, query ? SEARCH_PAUSE_MS : 0);
     return () => { clearTimeout(timer); controller.abort(); };
-  }, [open, query, brazilianOnly]);
+  }, [open, query, brazilianOnly, companyId]);
 
   const items = answer?.items ?? [];
   const waiting = answer?.query !== query;

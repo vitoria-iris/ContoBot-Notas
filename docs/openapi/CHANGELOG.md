@@ -4,6 +4,14 @@ What changed in the public API since **2026-10-26** (version `0.2.0` of the SDKs
 
 Built from `git log --since=2026-10-26` and the diff of the controllers and DTOs against commit `0543600` (the last one of 2026-10-26).
 
+## 0.7.0 (2026-12-18)
+
+Contract `0.7.0` lets a saved customer be linked to the companies of the workspace. Every change is additive: nothing from 0.6.0 was removed or renamed, and a request valid in 0.6.0 is still valid.
+
+- **Link customers to companies:** new operations `customers_linkCompany` (`PUT /customers/{taxId}/companies/{companyId}`) and `customers_unlinkCompany` (`DELETE /customers/{taxId}/companies/{companyId}`). Both accept the CPF/CNPJ or the customer `id` in `{taxId}` and answer the updated `SavedCustomer`. Linking twice is a no-op; unlinking keeps the customer saved for the workspace and its other companies. The link is also created automatically when an invoice of the company uses the customer. Unknown customer or company answers `404`.
+- **`SavedCustomer` gains `companyIds`:** the companies of the workspace and environment linked to the customer.
+- **`customers_search` gains `companyId`:** narrows the list to customers linked to that company, most recently used by it first. An unknown company answers `404`.
+
 ## 0.6.0 (2026-12-16)
 
 Contract `0.6.0` collects what reached `main` after 0.5.0: the NF-e sold through a marketplace (intermediary), the alphanumeric CNPJ and the customer abroad in Clientes. Every change is additive: nothing from 0.5.0 was removed or renamed, and a request valid in 0.5.0 is still valid. Treat `code` and enum values as open strings.

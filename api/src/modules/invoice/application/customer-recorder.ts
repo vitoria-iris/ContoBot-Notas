@@ -37,12 +37,14 @@ export class CustomerRecorder {
           name,
           email: customer.email ?? null,
           foreign: customer.foreign,
+          companyId: invoice.companyId,
         });
       else
         await this.directory.remember(scope, {
           taxId: customer.taxId!,
           name,
           email: customer.email ?? null,
+          companyId: invoice.companyId,
         });
     } catch (error) {
       this.logger.warn(
