@@ -149,7 +149,7 @@
       "admin": "Admin"
     },
     "selfHosted": "Self-hosted",
-    "account": "CONTA",
+    "account": "Conta",
     "balance": "SALDO",
     "buyCredits": "Comprar créditos →",
     "signOut": "Sair",
@@ -1006,7 +1006,7 @@
     },
     "freeCreditsTag": "5 NOTAS GRÁTIS",
     "headline": "Da primeira emissão à nota fiscal em minutos.",
-    "afterSignup": "APÓS O CADASTRO",
+    "afterSignup": "Após o cadastro",
     "footerNote": "Sem cartão de crédito. Sem contrato. As 5 primeiras notas são grátis.",
     "magicLink": {
       "sendCode": "Enviar código",
@@ -1495,11 +1495,11 @@
     "add": "Nova empresa",
     "createHint": "O formulário completo de cadastro virá em breve. Por enquanto, a integração com o backend não está disponível.",
     "table": {
-      "name": "NOME",
+      "name": "Nome",
       "taxId": "CNPJ",
-      "city": "MUNICÍPIO",
-      "status": "STATUS",
-      "created": "CRIADA"
+      "city": "Município",
+      "status": "Status",
+      "created": "Criada"
     },
     "listTitle": "Empresas",
     "empty": "Nenhuma empresa cadastrada.",

@@ -98,7 +98,7 @@ export function AccountantPackageCard({ companyId, canManage, environment }: { c
 
   return <Card className="flex flex-col gap-4 p-5">
     <div>
-      <h2 className="text-base font-medium">{t("title")}</h2>
+      <h2 className="text-[14.5px] font-bold">{t("title")}</h2>
       <p className="mt-1 text-sm text-text-3">{t("hint")}</p>
       {environment === "test" && <p className="mt-2 text-sm text-text-3">{t("testNote")}</p>}
     </div>
@@ -115,7 +115,7 @@ export function AccountantPackageCard({ companyId, canManage, environment }: { c
     </div>}
     {message && <p role="status" className="text-sm text-text-3">{message}</p>}
     {sends.length > 0 && <div className="border-t border-border pt-4">
-      <h3 className="text-sm font-medium">{t("history.title")}</h3>
+      <h3 className="text-sm font-bold">{t("history.title")}</h3>
       <ul className="mt-2 flex flex-col gap-1 text-sm">
         {sends.map((item) => <li key={item.id} className={item.status === "sent" ? undefined : "text-text-3"}>{historyLine(item)}</li>)}
       </ul>

@@ -9,7 +9,7 @@ function Block({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section aria-label={title}>
       <Card className="p-5">
-        <h2 className="text-[15px] font-semibold text-text">{title}</h2>
+        <h2 className="text-[14.5px] font-bold">{title}</h2>
         <div className="mt-4 space-y-5">{children}</div>
       </Card>
     </section>
@@ -20,7 +20,7 @@ function Stat({ label, value, note }: { label: string; value: string; note?: str
   return (
     <div className="min-w-0">
       <p className="text-[12.5px] text-text-3">{label}</p>
-      <p className="mt-0.5 text-[22px] font-semibold tabular-nums text-text">{value}</p>
+      <p className="mt-0.5 text-[22px] font-bold tabular-nums text-text">{value}</p>
       {note && <p className="mt-0.5 text-[12px] text-text-3">{note}</p>}
     </div>
   );
@@ -64,7 +64,7 @@ export function BusinessNumbers() {
           </div>
           <div className="grid gap-5 sm:grid-cols-2">
             <div>
-              <h3 className="text-[13px] font-medium text-text-2">{t("byPlan")}</h3>
+              <h3 className="text-[13px] font-bold text-text-2">{t("byPlan")}</h3>
               {billing.activeSubscribers.byPlan.length === 0 ? (
                 <p className="mt-1 text-[13.5px] text-text-3">{t("noPlan")}</p>
               ) : (
@@ -79,7 +79,7 @@ export function BusinessNumbers() {
               )}
             </div>
             <div>
-              <h3 className="text-[13px] font-medium text-text-2">{t("byMethod")}</h3>
+              <h3 className="text-[13px] font-bold text-text-2">{t("byMethod")}</h3>
               <ul className="mt-1 text-[13.5px] text-text">
                 <li className="flex justify-between gap-4 py-0.5">
                   <span>{t("card")}</span>
@@ -99,7 +99,7 @@ export function BusinessNumbers() {
         <div className="grid gap-5 sm:grid-cols-3">
           {docRows.map(([key, counts]) => (
             <div key={key} className="space-y-3">
-              <h3 className="text-[13px] font-medium text-text-2">{t(key)}</h3>
+              <h3 className="text-[13px] font-bold text-text-2">{t(key)}</h3>
               <Stat label={t("authorized")} value={number(counts.authorized)} />
               <Stat label={t("rejected")} value={number(counts.rejected)} />
             </div>

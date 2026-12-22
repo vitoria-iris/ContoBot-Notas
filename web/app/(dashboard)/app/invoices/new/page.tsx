@@ -41,7 +41,7 @@ const FIX_ON_COMPANY = new Set(["simples_rate_required", "company_not_ready", "c
 function Section({ title, delay, children }: { title: string; delay: number; children: React.ReactNode }) {
   return (
     <section className={`surface dash-in dash-in-${delay} p-5 sm:p-6`}>
-      <h2 className="mb-4 border-b border-border-soft pb-3 text-[15px] font-medium leading-6 text-text">{title}</h2>
+      <h2 className="mb-4 border-b border-border-soft pb-3 text-[14.5px] font-bold leading-6">{title}</h2>
       <div className="flex flex-col gap-4">{children}</div>
     </section>
   );
@@ -52,7 +52,7 @@ function SummaryRow({ label, value, mono }: { label: string; value?: string; mon
   return (
     <div className="flex items-baseline justify-between gap-4 text-[13px]">
       <dt className="flex-none text-text-4">{label}</dt>
-      <dd className={`min-w-0 truncate text-right ${value ? "text-text-2" : "text-text-5"} ${mono ? "font-mono tabular-nums" : ""}`}>{value || "—"}</dd>
+      <dd className={`min-w-0 truncate text-right ${value ? "text-text-2" : "text-text-5"} ${mono ? "tabular-nums" : ""}`}>{value || "—"}</dd>
     </div>
   );
 }
@@ -462,9 +462,9 @@ export default function NewInvoicePage() {
           </div>
 
           <Section title={t("form.customer")} delay={2}>
-            <div role="radiogroup" aria-label={t("foreign.groupLabel")} className="inline-flex self-start rounded-[9px] border border-border-strong p-0.5">
+            <div role="radiogroup" aria-label={t("foreign.groupLabel")} className="seletor self-start">
               {([["", t("foreign.brazil")], ["yes", t("foreign.abroad")]] as const).map(([value, label]) => (
-                <label key={value} className={`cursor-pointer rounded-[7px] px-3.5 py-1.5 text-[13px] transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--accent)] ${form.abroad === value ? "bg-active text-text" : "text-text-3 hover:text-text-2"}`}>
+                <label key={value} data-ativo={form.abroad === value} className="seletor-item has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--accent)]">
                   <input type="radio" name="customer-origin" value={value} checked={form.abroad === value} onChange={() => { setForm((f) => ({ ...f, abroad: value })); setFieldErrors({}); }} className="sr-only" />
                   {label}
                 </label>
@@ -477,12 +477,12 @@ export default function NewInvoicePage() {
               <div className="grid gap-4 sm:grid-cols-2">
               <Field label={t("fields.taxId")} error={fieldErrors.customerTaxId || undefined} required={hasCustomer} optionalLabel={hasCustomer ? undefined : t("fields.optional")}>
                 {(c) => (
-                  <input {...c} type="text" inputMode="text" autoCapitalize="characters" className="field font-mono tabular-nums" placeholder={t("placeholders.taxId")} value={form.customerTaxId} onChange={set("customerTaxId", maskTaxId)} maxLength={18} autoComplete="off" required={hasCustomer} />
+                  <input {...c} type="text" inputMode="text" autoCapitalize="characters" className="field tabular-nums" placeholder={t("placeholders.taxId")} value={form.customerTaxId} onChange={set("customerTaxId", maskTaxId)} maxLength={18} autoComplete="off" required={hasCustomer} />
                 )}
               </Field>
               <Field label={t("fields.name")} error={fieldErrors.customerName || undefined} optionalLabel={t("fields.optional")} hint={savedCustomer && form.customerName === savedCustomer.name ? t("hints.savedCustomer") : !savedCustomer && registryName !== null && form.customerName === registryName && cleanTaxId(form.customerTaxId).length === 14 ? t("hints.registryCustomer") : undefined}>
                 {(c) => (
-                  <input {...c} type="text" placeholder={t("placeholders.name")} value={form.customerName} onChange={set("customerName")} autoComplete="organization" />
+                  <input {...c} className="field" type="text" placeholder={t("placeholders.name")} value={form.customerName} onChange={set("customerName")} autoComplete="organization" />
                 )}
               </Field>
               </div>
@@ -491,7 +491,7 @@ export default function NewInvoicePage() {
               <>
                 <div className="grid gap-4 sm:grid-cols-2">
                   <Field label={t("fields.name")} error={fieldErrors.customerName || undefined} required>
-                    {(c) => <input {...c} type="text" placeholder={t("placeholders.name")} value={form.customerName} onChange={set("customerName")} autoComplete="organization" required />}
+                    {(c) => <input {...c} className="field" type="text" placeholder={t("placeholders.name")} value={form.customerName} onChange={set("customerName")} autoComplete="organization" required />}
                   </Field>
                   <Field label={t("foreign.country")} error={fieldErrors.country || undefined} required>
                     {(c) => (
@@ -505,7 +505,7 @@ export default function NewInvoicePage() {
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div className="flex flex-col gap-2.5">
                   <Field label={t("foreign.taxId")} error={fieldErrors.foreignTaxId || undefined} required={!form.noTaxIdReason} hint={t("foreign.taxIdHint")}>
-                    {(c) => <input {...c} type="text" className="field font-mono" maxLength={40} value={form.foreignTaxId} onChange={set("foreignTaxId")} disabled={Boolean(form.noTaxIdReason)} autoComplete="off" required={!form.noTaxIdReason} />}
+                    {(c) => <input {...c} type="text" className="field tabular-nums" maxLength={40} value={form.foreignTaxId} onChange={set("foreignTaxId")} disabled={Boolean(form.noTaxIdReason)} autoComplete="off" required={!form.noTaxIdReason} />}
                   </Field>
                     <label className="choice items-center">
                       <input type="checkbox" checked={Boolean(form.noTaxIdReason)} onChange={(event) => setForm((f) => ({ ...f, noTaxIdReason: event.target.checked ? "exempt" : "", foreignTaxId: event.target.checked ? "" : f.foreignTaxId }))} className="h-4 w-4 flex-none accent-[var(--accent)]" />
@@ -525,29 +525,29 @@ export default function NewInvoicePage() {
                 </div>
                 <div className="grid gap-4 sm:grid-cols-[2fr_1fr_1fr]">
                   <Field label={t("foreign.street")} error={fieldErrors.street || undefined} required>
-                    {(c) => <input {...c} type="text" maxLength={255} value={form.street} onChange={set("street")} autoComplete="address-line1" required />}
+                    {(c) => <input {...c} className="field" type="text" maxLength={255} value={form.street} onChange={set("street")} autoComplete="address-line1" required />}
                   </Field>
                     <Field label={t("foreign.number")} error={fieldErrors.number || undefined} required>
-                      {(c) => <input {...c} type="text" maxLength={60} value={form.number} onChange={set("number")} autoComplete="off" required />}
+                      {(c) => <input {...c} className="field" type="text" maxLength={60} value={form.number} onChange={set("number")} autoComplete="off" required />}
                     </Field>
                     <Field label={t("foreign.complement")} error={fieldErrors.complement || undefined} optionalLabel={t("fields.optional")}>
-                      {(c) => <input {...c} type="text" maxLength={156} value={form.complement} onChange={set("complement")} autoComplete="address-line2" />}
+                      {(c) => <input {...c} className="field" type="text" maxLength={156} value={form.complement} onChange={set("complement")} autoComplete="address-line2" />}
                     </Field>
                 </div>
                 <div className="grid gap-4 sm:grid-cols-2">
                   <Field label={t("foreign.district")} error={fieldErrors.district || undefined} required>
-                    {(c) => <input {...c} type="text" maxLength={60} value={form.district} onChange={set("district")} autoComplete="off" required />}
+                    {(c) => <input {...c} className="field" type="text" maxLength={60} value={form.district} onChange={set("district")} autoComplete="off" required />}
                   </Field>
                   <Field label={t("foreign.city")} error={fieldErrors.foreignCity || undefined} required>
-                    {(c) => <input {...c} type="text" maxLength={60} value={form.foreignCity} onChange={set("foreignCity")} autoComplete="address-level2" required />}
+                    {(c) => <input {...c} className="field" type="text" maxLength={60} value={form.foreignCity} onChange={set("foreignCity")} autoComplete="address-level2" required />}
                   </Field>
                 </div>
                 <div className="grid gap-4 sm:grid-cols-2">
                   <Field label={t("foreign.region")} error={fieldErrors.region || undefined} required>
-                    {(c) => <input {...c} type="text" maxLength={60} value={form.region} onChange={set("region")} autoComplete="address-level1" required />}
+                    {(c) => <input {...c} className="field" type="text" maxLength={60} value={form.region} onChange={set("region")} autoComplete="address-level1" required />}
                   </Field>
                   <Field label={t("foreign.postalCode")} error={fieldErrors.postalCode || undefined} required>
-                    {(c) => <input {...c} type="text" className="field font-mono" maxLength={11} value={form.postalCode} onChange={set("postalCode")} autoComplete="postal-code" required />}
+                    {(c) => <input {...c} type="text" className="field tabular-nums" maxLength={11} value={form.postalCode} onChange={set("postalCode")} autoComplete="postal-code" required />}
                   </Field>
                 </div>
                 <ForeignTradeFields value={form.foreignTrade} onChange={updateForeignTrade} apiErrors={foreignTradeApiErrors} />
@@ -557,7 +557,7 @@ export default function NewInvoicePage() {
             <div className="flex flex-col gap-2.5">
             <Field label={t("fields.email")} error={fieldErrors.customerEmail || undefined} required={sendEmail} optionalLabel={sendEmail ? undefined : t("fields.optional")} hint={t("hints.email")}>
               {(c) => (
-                <input {...c} type="email" inputMode="email" placeholder={t("placeholders.email")} value={form.customerEmail} onChange={set("customerEmail")} autoComplete="email" spellCheck={false} />
+                <input {...c} className="field" type="email" inputMode="email" placeholder={t("placeholders.email")} value={form.customerEmail} onChange={set("customerEmail")} autoComplete="email" spellCheck={false} />
               )}
             </Field>
             <label className="choice items-start">
@@ -586,19 +586,19 @@ export default function NewInvoicePage() {
               <Field label={t("fields.amount")} error={fieldErrors.amount || undefined} required>
                 {(c) => (
                   <div className="relative">
-                    <span aria-hidden className="pointer-events-none absolute inset-y-0 left-3 flex items-center font-mono text-[13px] text-text-4">R$</span>
-                    <input {...c} type="text" inputMode="numeric" className="field pl-10 text-right font-mono tabular-nums" placeholder="0,00" value={form.amount} onChange={set("amount", maskCurrency)} autoComplete="off" required />
+                    <span aria-hidden className="pointer-events-none absolute inset-y-0 left-3 flex items-center tabular-nums text-[13px] text-text-4">R$</span>
+                    <input {...c} type="text" inputMode="numeric" className="field pl-10 text-right tabular-nums" placeholder="0,00" value={form.amount} onChange={set("amount", maskCurrency)} autoComplete="off" required />
                   </div>
                 )}
               </Field>
               <Field label={t("fields.competence")} error={fieldErrors.competenceDate || undefined} required>
-                {(c) => <input {...c} type="date" max={today} value={form.competenceDate} onChange={set("competenceDate")} required />}
+                {(c) => <input {...c} className="field" type="date" max={today} value={form.competenceDate} onChange={set("competenceDate")} required />}
               </Field>
             </div>
           </Section>
 
           <details open={moreOpen} onToggle={(event) => setMoreState(event.currentTarget.open ? "open" : "closed")} className="dash-in dash-in-3 surface group p-5 sm:p-6">
-            <summary className="flex cursor-pointer list-none items-baseline justify-between gap-4 text-[15px] font-medium text-text [&::-webkit-details-marker]:hidden">
+            <summary className="flex cursor-pointer list-none items-baseline justify-between gap-4 text-[14.5px] font-bold text-cb-tinta [&::-webkit-details-marker]:hidden">
               <span>{t("more.title")}</span>
               <span className="text-[12.5px] font-normal text-text-4">{moreFilled > 0 ? t("more.filled", { count: moreFilled }) : t("more.hint")}</span>
             </summary>
@@ -608,23 +608,23 @@ export default function NewInvoicePage() {
                 {(c) => <ServiceCodeCombobox id={c.id} aria-describedby={c["aria-describedby"]} aria-invalid={c["aria-invalid"]} value={form.serviceCode} onChange={(code) => { setForm((f) => ({ ...f, serviceCode: code, nbsCode: "" })); setNbsEdited(false); setFieldErrors((previous) => ({ ...previous, serviceCode: "" })); }} placeholder={company?.defaultServiceCode ?? DEFAULT_SERVICE_CODE} />}
               </Field>
               <Field label={t("fields.nbsCode")} error={fieldErrors.nbsCode || undefined} optionalLabel={t("fields.optional")} hint={t("hints.nbsCode")}>
-                {(c) => <input {...c} type="text" inputMode="numeric" className="field font-mono tabular-nums" placeholder="122051900" value={nbsCode} onChange={(e) => { setNbsEdited(true); set("nbsCode", maskDigits(9))(e); }} pattern="[0-9]{9}" maxLength={9} autoComplete="off" />}
+                {(c) => <input {...c} type="text" inputMode="numeric" className="field tabular-nums" placeholder="122051900" value={nbsCode} onChange={(e) => { setNbsEdited(true); set("nbsCode", maskDigits(9))(e); }} pattern="[0-9]{9}" maxLength={9} autoComplete="off" />}
               </Field>
               <Field label={t("fields.municipalityCode")} error={fieldErrors.municipalityCode || undefined} required={!company?.municipalityCode} optionalLabel={company?.municipalityCode ? t("fields.optional") : undefined} hint={company?.municipalityCode ? t("hints.municipalityDefault", { code: company.municipalityCode }) : t("hints.municipalityCode")}>
-                {(c) => <input {...c} type="text" inputMode="numeric" className="field font-mono tabular-nums" placeholder={company?.municipalityCode ?? t("placeholders.municipalityCode")} value={form.municipalityCode} onChange={set("municipalityCode", maskDigits(7))} pattern="[0-9]{7}" maxLength={7} autoComplete="off" required={!company?.municipalityCode} />}
+                {(c) => <input {...c} type="text" inputMode="numeric" className="field tabular-nums" placeholder={company?.municipalityCode ?? t("placeholders.municipalityCode")} value={form.municipalityCode} onChange={set("municipalityCode", maskDigits(7))} pattern="[0-9]{7}" maxLength={7} autoComplete="off" required={!company?.municipalityCode} />}
               </Field>
               </div>
                 <Field label={t("fields.deduction")} error={fieldErrors.deduction || (deductionInvalid ? t("fields.invalidDeduction") : undefined)} optionalLabel={t("fields.optional")} hint={t("hints.deduction")}>
                   {(c) => (
                     <div className="relative">
-                      <span aria-hidden className="pointer-events-none absolute inset-y-0 left-3 flex items-center font-mono text-[13px] text-text-4">R$</span>
-                      <input {...c} type="text" inputMode="numeric" className="field pl-10 text-right font-mono tabular-nums" placeholder="0,00" value={form.deduction} onChange={set("deduction", maskCurrency)} autoComplete="off" />
+                      <span aria-hidden className="pointer-events-none absolute inset-y-0 left-3 flex items-center tabular-nums text-[13px] text-text-4">R$</span>
+                      <input {...c} type="text" inputMode="numeric" className="field pl-10 text-right tabular-nums" placeholder="0,00" value={form.deduction} onChange={set("deduction", maskCurrency)} autoComplete="off" />
                     </div>
                   )}
                 </Field>
             <Field label={t("fields.purchaseOrder")} error={fieldErrors.purchaseOrder || undefined} optionalLabel={t("fields.optional")} hint={t("hints.purchaseOrder")}>
               {(c) => (
-                <input {...c} type="text" maxLength={60} placeholder={t("placeholders.purchaseOrder")} value={form.purchaseOrder} onChange={set("purchaseOrder")} autoComplete="off" />
+                <input {...c} className="field" type="text" maxLength={60} placeholder={t("placeholders.purchaseOrder")} value={form.purchaseOrder} onChange={set("purchaseOrder")} autoComplete="off" />
               )}
             </Field>
             <Field label={t("fields.notes")} error={fieldErrors.notes || undefined} optionalLabel={t("fields.optional")} hint={t("hints.notes")}>
@@ -634,19 +634,19 @@ export default function NewInvoicePage() {
             </Field>
               <Field label={t("fields.reference")} optionalLabel={t("fields.optional")} hint={t("hints.reference")}>
                 {(c) => (
-                  <input {...c} type="text" placeholder={t("placeholders.reference")} value={form.externalId} onChange={set("externalId")} autoComplete="off" spellCheck={false} />
+                  <input {...c} className="field" type="text" placeholder={t("placeholders.reference")} value={form.externalId} onChange={set("externalId")} autoComplete="off" spellCheck={false} />
                 )}
               </Field>
               {!abroad && (
                 <div className="grid grid-cols-[1fr_96px] gap-4">
               <Field label={t("fields.city")} error={fieldErrors.city || undefined} optionalLabel={t("fields.optional")}>
                 {(c) => (
-                  <input {...c} type="text" placeholder={t("placeholders.city")} value={form.city} onChange={set("city")} autoComplete="address-level2" />
+                  <input {...c} className="field" type="text" placeholder={t("placeholders.city")} value={form.city} onChange={set("city")} autoComplete="address-level2" />
                 )}
               </Field>
               <Field label={t("fields.state")} error={fieldErrors.state || undefined} optionalLabel={t("fields.optional")}>
                 {(c) => (
-                  <input {...c} type="text" className="field font-mono uppercase" maxLength={2} placeholder={t("placeholders.state")} value={form.state} onChange={set("state", maskState)} autoComplete="address-level1" />
+                  <input {...c} type="text" className="field tabular-nums uppercase" maxLength={2} placeholder={t("placeholders.state")} value={form.state} onChange={set("state", maskState)} autoComplete="address-level1" />
                 )}
               </Field>
                 </div>
@@ -668,7 +668,7 @@ export default function NewInvoicePage() {
                       )}
                     </Field>
                     <Field label={t("repeat.endsOn")} optionalLabel={t("fields.optional")} hint={t("repeat.next", { date: firstRepeatOn.split("-").reverse().join("/") })}>
-                      {(c) => <input {...c} type="date" min={firstRepeatOn} value={endsOn} onChange={(event) => setEndsOn(event.target.value)} />}
+                      {(c) => <input {...c} className="field" type="date" min={firstRepeatOn} value={endsOn} onChange={(event) => setEndsOn(event.target.value)} />}
                     </Field>
                 </div>
               )}
@@ -688,7 +688,7 @@ export default function NewInvoicePage() {
           <div className="flex items-center justify-between">
             <p className="eyebrow">{t("summary.title")}</p>
             <span
-              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[10.5px] uppercase tracking-[0.08em] ${
+              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${
                 isLive ? "border-accent-border bg-accent-surface text-accent" : "border-warn/40 bg-warn/10 text-warn"
               }`}
             >
@@ -699,7 +699,7 @@ export default function NewInvoicePage() {
 
           <div>
             <p className="text-[12.5px] text-text-4">{t("fields.amount")}</p>
-            <p aria-live="polite" className={`mt-1 font-mono text-[32px] font-medium leading-none tracking-[-0.03em] tabular-nums transition-colors ${hasAmount ? "text-text" : "text-text-5"}`}>
+            <p aria-live="polite" className={`mt-1 text-[26px] font-bold leading-none tracking-[-0.02em] tabular-nums transition-colors ${hasAmount ? "text-cb-tinta" : "text-text-5"}`}>
               {hasAmount ? money.format(amountNumber) : money.format(0)}
             </p>
           </div>
@@ -716,7 +716,7 @@ export default function NewInvoicePage() {
           </dl>
 
           {isLive && (
-            <p className="flex items-start gap-2 rounded-[9px] border border-warn/30 bg-warn/5 p-3 text-[12.5px] text-text-3">
+            <p className="flex items-start gap-2 rounded-[12px] border border-warn/30 bg-warn/5 p-3 text-[12.5px] text-text-3">
               <ShieldAlert size={14} aria-hidden className="mt-0.5 flex-none text-warn" />
               {t("summary.liveWarning")}
             </p>

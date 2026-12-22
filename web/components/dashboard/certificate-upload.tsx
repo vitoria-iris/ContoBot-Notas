@@ -79,7 +79,7 @@ export function CertificateUpload<T = Certificate>({ companyId, upload, note, su
         onDrop={(event) => { event.preventDefault(); setDragging(false); pick(event.dataTransfer.files?.[0] ?? null); }}
         className={`flex items-center gap-3.5 rounded-[12px] border border-dashed p-4 transition-colors ${dragging ? "border-accent bg-accent-surface" : file ? "border-accent-border bg-accent-surface" : "border-border-strong bg-bg"}`}
       >
-        <span aria-hidden className={`flex h-10 w-10 flex-none items-center justify-center rounded-[10px] border ${file ? "border-accent-border text-accent" : "border-border-strong text-text-3"}`}>
+        <span aria-hidden className={`flex h-10 w-10 flex-none items-center justify-center rounded-[12px] border ${file ? "border-accent-border text-accent" : "border-border-strong text-text-3"}`}>
           {file ? <ShieldCheck size={18} /> : <FileKey size={18} />}
         </span>
         <div className="min-w-0 flex-1">

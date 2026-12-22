@@ -110,7 +110,7 @@ export default function AcceptInvitePage() {
     <Shell>
       <div className="flex flex-col gap-4">
         <span aria-hidden className="flex h-10 w-10 items-center justify-center rounded-full bg-accent text-cb-primaria-tinta"><MailCheck size={18} /></span>
-        <h1 className="text-[18px] font-semibold">{t("title")}</h1>
+        <h1 className="text-[18px] font-bold">{t("title")}</h1>
         <p className="text-[14.5px] text-text-2">
           {preview.invitedBy ? t("subtitle", { invitedBy: preview.invitedBy, role }) : t("subtitleNoName", { role })}
         </p>

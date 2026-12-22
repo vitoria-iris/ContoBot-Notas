@@ -25,7 +25,7 @@ export function PaymentHistory({ payments, failed }: { payments: PaymentRecord[]
       <details data-testid="payment-history" className="group">
         <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 text-[14.5px] font-medium text-text marker:content-none [&::-webkit-details-marker]:hidden">
           <span>{t("title")}</span>
-          <span className="flex items-center gap-2 font-mono text-[12px] font-normal text-text-3">
+          <span className="flex items-center gap-2 tabular-nums text-[12px] font-normal text-text-3">
             {payments.length}
             <span aria-hidden className="transition-transform group-open:rotate-90">›</span>
           </span>

@@ -67,7 +67,7 @@ export function NfeMarketplacesCard({ companyId, canManage }: NfeMarketplacesCar
   return (
     <Card id="marketplaces" className="flex scroll-mt-24 flex-col gap-4 p-5" aria-labelledby="marketplaces-title">
       <div>
-        <h2 id="marketplaces-title" className="text-base font-medium">{t("title")}</h2>
+        <h2 id="marketplaces-title" className="text-[14.5px] font-bold">{t("title")}</h2>
         <p className="mt-0.5 text-[13px] text-text-3">{t("subtitle")}</p>
       </div>
       {items !== null && items.length === 0 && <p className="text-sm text-text-3">{t("empty")}</p>}

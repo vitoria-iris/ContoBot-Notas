@@ -38,7 +38,7 @@ export function OfficeCertificatesCard({ certificates, canManage, onChanged }: {
     <Card id="procuracao" data-testid="office-certificates" className="dash-in flex flex-col gap-4 p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="text-[15px] font-medium text-text">{t("title")}</h2>
+          <h2 className="text-[14.5px] font-bold">{t("title")}</h2>
           <p className="mt-1 text-[13px] text-text-3">{t("subtitle")}</p>
         </div>
         {canManage && certificates.length === 0 && <Button variant="accent" onClick={() => setDialog({ kind: "upload" })}>{t("upload")}</Button>}
@@ -53,7 +53,7 @@ export function OfficeCertificatesCard({ certificates, canManage, onChanged }: {
         return (
           <div key={certificate.id} className="flex flex-wrap items-center justify-between gap-4 border-t border-border pt-4">
             <div className="flex min-w-0 items-start gap-3">
-              <span aria-hidden className="mt-0.5 flex h-9 w-9 flex-none items-center justify-center rounded-[10px] border border-border-strong text-text-3"><KeyRound size={16} /></span>
+              <span aria-hidden className="mt-0.5 flex h-9 w-9 flex-none items-center justify-center rounded-[12px] border border-border-strong text-text-3"><KeyRound size={16} /></span>
               <div className="min-w-0">
                 <p className="truncate text-[14px] text-text">{certificate.holderName}</p>
                 <p className="text-[12.5px] text-text-3">{t("validUntil", { date: formatDate(certificate.validUntil, locale) })} · {t("companies", { count: certificate.companiesCount })}</p>

@@ -138,7 +138,7 @@ export default function BillingPage() {
 
       <section aria-labelledby="plans-heading" className="dash-in dash-in-3 flex flex-col gap-4">
         <div className="flex items-center justify-between gap-3">
-          <h2 id="plans-heading" className="text-[14.5px] font-medium text-text">{t("plans")}</h2>
+          <h2 id="plans-heading" className="text-[14.5px] font-bold">{t("plans")}</h2>
         </div>
         <PlanPicker
           currentSlug={billing.slug as PlanSlug}

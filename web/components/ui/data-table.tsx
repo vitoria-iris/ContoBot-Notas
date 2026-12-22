@@ -62,14 +62,14 @@ export function DataTable<T>({ columns, rows, rowKey, caption, className, rowCla
       <div className="hidden overflow-x-auto md:block">
         <table className="w-full min-w-[640px]">
           <caption className="sr-only">{caption}</caption>
-          <thead>
+          <thead className="bg-cb-trilho">
             <tr>
               {columns.map((c) => (
                 <th
                   key={c.id}
                   scope="col"
                   className={cn(
-                    "px-4 py-3 font-mono text-[11px] font-normal uppercase tracking-[0.07em] text-text-4 first:pl-5 last:pr-5",
+                    "px-4 py-2.5 text-[12px] font-medium text-text-3 first:pl-5 last:pr-5",
                     c.align === "right" ? "text-right" : "text-left"
                   )}
                 >
@@ -81,12 +81,13 @@ export function DataTable<T>({ columns, rows, rowKey, caption, className, rowCla
           <tbody>
             {rows.map((row) => (
               <Fragment key={rowKey(row)}>
-                <tr className={cn("row-hover border-t border-border text-[13.5px] text-text", rowClassName?.(row))}>
+                <tr className={cn("row-hover border-t border-border text-[13px] text-text", rowClassName?.(row))}>
                   {columns.map((c) => (
                     <td
                       key={c.id}
                       className={cn(
-                        "px-4 py-3.5 align-middle first:pl-5 last:pr-5",
+                        "px-4 py-3 align-middle first:pl-5 last:pr-5",
+                        c === primary && "font-semibold text-cb-tinta",
                         c.align === "right" && "text-right",
                         c.className
                       )}
@@ -108,12 +109,12 @@ export function DataTable<T>({ columns, rows, rowKey, caption, className, rowCla
       <ul className="divide-y divide-border md:hidden" aria-label={caption}>
         {rows.map((row) => (
           <li key={rowKey(row)} className={cn("flex flex-col gap-3 px-4 py-4", rowClassName?.(row))}>
-            <div className="min-w-0 text-[14px] font-medium text-text">{primary.cell(row)}</div>
+            <div className="min-w-0 text-[14px] font-semibold text-cb-tinta">{primary.cell(row)}</div>
             {details.length > 0 && (
               <dl className="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-2 text-[13px]">
                 {details.map((c) => (
                   <div key={c.id} className="contents">
-                    <dt className="font-mono text-[11px] uppercase tracking-[0.06em] text-text-4">{c.header}</dt>
+                    <dt className="text-[12px] text-text-3">{c.header}</dt>
                     <dd className="min-w-0 justify-self-end text-right text-text-2">{c.cell(row)}</dd>
                   </div>
                 ))}

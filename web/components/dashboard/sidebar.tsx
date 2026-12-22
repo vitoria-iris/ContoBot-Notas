@@ -110,11 +110,11 @@ export function Sidebar({ activePath, open, onClose, closeButtonRef }: SidebarPr
           onClick={onClose}
           aria-current={active ? "page" : undefined}
           className={cn(
-            "group relative flex min-h-10 items-center gap-3 rounded-cb-m px-3 text-[14.5px] transition-colors",
-            active ? "bg-active text-text" : "text-text-3 hover:bg-hover hover:text-text"
+            "group relative flex min-h-10 items-center gap-3 rounded-cb-m px-3 text-[14px] font-medium transition-colors",
+            active ? "bg-active text-cb-tinta" : "text-text hover:bg-cb-tinta/5 hover:text-cb-tinta"
           )}
         >
-          <Icon size={16} aria-hidden className={cn("flex-none transition-colors", active ? "text-accent" : "text-text-4 group-hover:text-text-2")} />
+          <Icon size={16} aria-hidden className={cn("flex-none transition-colors", active ? "text-accent" : "text-text-3 group-hover:text-cb-tinta")} />
           <NavLabel text={t(key)} />
         </Link>
       </li>
@@ -125,15 +125,15 @@ export function Sidebar({ activePath, open, onClose, closeButtonRef }: SidebarPr
     <aside
       id="app-sidebar"
       className={cn(
-        "fixed inset-y-0 left-0 z-50 flex w-[272px] max-w-[85vw] flex-col gap-6 bg-surface px-3.5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4",
+        "fixed inset-y-0 left-0 z-50 flex w-[272px] max-w-[85vw] flex-col gap-6 bg-cb-superficie px-3.5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4",
         "transition-[transform,visibility] duration-200 ease-out",
-        "lg:sticky lg:top-3 lg:z-30 lg:h-[calc(100dvh-1.5rem)] lg:w-[240px] lg:rounded-[20px] lg:shadow-[var(--cb-sombra)] lg:max-w-none lg:translate-x-0 lg:visible",
+        "lg:sticky lg:top-3 lg:z-30 lg:h-[calc(100dvh-1.5rem)] lg:w-[240px] lg:rounded-[24px] lg:border lg:border-border lg:shadow-cb-painel lg:max-w-none lg:translate-x-0 lg:visible",
         open ? "translate-x-0 visible" : "-translate-x-full invisible"
       )}
     >
       <div className="flex items-center justify-between px-2">
         <Link href="/app" onClick={onClose} className="flex items-center gap-2.5 rounded-md py-1">
-          <ContoBotWordmark size={16} />
+          <ContoBotWordmark size={17} className="text-cb-tinta" />
         </Link>
         <button
           ref={closeButtonRef}
@@ -149,7 +149,7 @@ export function Sidebar({ activePath, open, onClose, closeButtonRef }: SidebarPr
       <nav aria-label={t("Common.mainNavigation")} className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto">
         <ul className="flex flex-col gap-0.5">{navMain.map(renderItem)}</ul>
         <div className="flex flex-col gap-1">
-          <p className="eyebrow px-3 py-1 text-text-5">{t("Sidebar.account")}</p>
+          <p className="eyebrow px-3 py-1 font-semibold">{t("Sidebar.account")}</p>
           <ul className="flex flex-col gap-0.5">{navAccount.map(renderItem)}</ul>
         </div>
         <SidebarHelp onNavigate={onClose} />

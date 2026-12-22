@@ -50,7 +50,7 @@ export function NfeReasonDialog({ open, onClose, title, description, label, subm
         <Field label={label} hint={t("hint", { min, max })} error={touched && !valid ? t("length", { min, max }) : undefined} required>
           {(control) => <textarea {...control} className="field resize-y" rows={4} maxLength={max * 2} value={text} onChange={(event) => setText(event.target.value)} />}
         </Field>
-        <p className="text-right font-mono text-[11.5px] text-text-4" aria-live="off">{length}/{max}</p>
+        <p className="text-right tabular-nums text-[11.5px] text-text-4" aria-live="off">{length}/{max}</p>
         {error && <p role="alert" className="banner banner-danger">{error}</p>}
         <div className="flex justify-end gap-3">
           <Button variant="secondary" onClick={onClose} disabled={busy}>{t("back")}</Button>

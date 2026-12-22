@@ -57,13 +57,13 @@ export default function NfeListPage() {
       cell: (nfe) => (
         <div className="flex min-w-0 flex-col">
           <span className="truncate text-text"><Link href={`/app/nfe/${nfe.id}`} className="hover:text-accent">{nfe.recipient?.name || t("table.consumerAnonymous")}</Link></span>
-          {nfe.status === "rejected" && nfe.lastError ? <span className="truncate text-[12px] font-normal text-danger">{nfe.lastError.message}</span> : <span className="truncate font-mono text-[12px] font-normal text-text-4">{companyName(nfe.companyId)}</span>}
+          {nfe.status === "rejected" && nfe.lastError ? <span className="truncate text-[12px] font-normal text-danger">{nfe.lastError.message}</span> : <span className="truncate tabular-nums text-[12px] font-normal text-text-4">{companyName(nfe.companyId)}</span>}
         </div>
       ),
     },
     { id: "model", header: t("table.model"), cell: (nfe) => <span className="text-[13px] text-text-3">{nfe.type === "nfce" ? "NFC-e" : "NF-e"}</span> },
-    { id: "number", header: t("table.number"), align: "right", cell: (nfe) => <span className="font-mono text-[13px] text-text-3">{nfe.number ? `${nfe.number} / ${nfe.series}` : "—"}</span> },
-    { id: "amount", header: t("table.amount"), align: "right", cell: (nfe) => <span className="font-mono text-[13px] text-text-2">{money.format(Number(nfe.totals.vNF))}</span> },
+    { id: "number", header: t("table.number"), align: "right", cell: (nfe) => <span className="tabular-nums text-[13px] text-text-3">{nfe.number ? `${nfe.number} / ${nfe.series}` : "—"}</span> },
+    { id: "amount", header: t("table.amount"), align: "right", cell: (nfe) => <span className="tabular-nums text-[13px] text-text-2">{money.format(Number(nfe.totals.vNF))}</span> },
     { id: "status", header: t("table.status"), cell: (nfe) => <NfeStatusBadge status={nfe.status} /> },
     { id: "created", header: t("table.created"), align: "right", cell: (nfe) => <span className="text-[13px] text-text-3">{new Date(nfe.createdAt).toLocaleDateString(locale === "pt" ? "pt-BR" : "en-US")}</span> },
     ...(can("nfe.documents.issue")

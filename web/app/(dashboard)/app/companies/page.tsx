@@ -73,15 +73,15 @@ export default function CompaniesPage() {
       primary: true,
       cell: (c) => (
         <div className="flex min-w-0 flex-col">
-          <span className="truncate text-text"><Link href={`/app/companies/${c.id}`} className="hover:text-accent">{c.tradeName || c.legalName}</Link></span>
-          <span className="truncate text-[12px] font-normal text-text-4">{c.legalName}</span>
+          <span className="truncate"><Link href={`/app/companies/${c.id}`} className="hover:text-accent">{c.tradeName || c.legalName}</Link></span>
+          <span className="truncate text-[11.5px] font-normal text-text-3">{c.legalName}</span>
         </div>
       ),
     },
     {
       id: "taxId",
       header: t("table.taxId"),
-      cell: (c) => <span className="font-mono text-[12.5px] text-text-3">{formatCNPJ(c.taxId)}</span>,
+      cell: (c) => <span className="tabular-nums text-[12.5px] text-text-3">{formatCNPJ(c.taxId)}</span>,
     },
     {
       id: "city",
@@ -158,8 +158,8 @@ export default function CompaniesPage() {
 
       <Card className="dash-in dash-in-1 overflow-hidden" aria-live="polite">
         <div className="flex items-center gap-2 border-b border-border px-4 py-3.5 sm:px-5">
-          <h2 className="text-[14px] font-medium text-text">{t("listTitle")}</h2>
-          {companies && <span className="font-mono text-[12px] text-text-4">{companies.length}</span>}
+          <h2 className="text-[14.5px] font-bold">{t("listTitle")}</h2>
+          {companies && <span className="selo">{companies.length}</span>}
           {proxyMode && (
             <label className="ml-auto flex cursor-pointer items-center gap-2 text-[12.5px] text-text-3">
               <input type="checkbox" checked={problemOnly} onChange={(event) => setProblemOnly(event.target.checked)} />

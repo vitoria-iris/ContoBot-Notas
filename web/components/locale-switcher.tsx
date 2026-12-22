@@ -31,7 +31,7 @@ export function LocaleSwitcher() {
   return (
     <button
       onClick={switchLocale}
-      className="flex min-h-9 min-w-9 items-center justify-center font-mono text-[11px] text-text-2 border border-border-strong rounded-[6px] px-2.5 hover:text-text hover:border-text-4 transition-colors cursor-pointer"
+      className="flex min-h-9 min-w-9 items-center justify-center text-[12px] font-semibold text-text-2 border border-border-strong rounded-[12px] px-2.5 hover:text-text hover:border-text-4 transition-colors cursor-pointer"
       aria-label={locale === "en" ? "Switch to Portuguese" : "Mudar para inglês"}
     >
       {locale === "en" ? t("pt") : t("en")}

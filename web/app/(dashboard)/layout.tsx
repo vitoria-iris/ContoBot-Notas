@@ -10,6 +10,7 @@ import { SupportContactsProvider } from "@/lib/support-contacts-context";
 import { readSupportContacts } from "@/lib/support-contacts";
 import { rootMetadata, rootViewport } from "@/lib/root-metadata";
 import "../globals.css";
+import "./painel.css";
 
 export const metadata = rootMetadata;
 export const viewport = rootViewport;

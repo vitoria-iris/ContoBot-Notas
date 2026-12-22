@@ -56,7 +56,7 @@ export function ConnectionInfo({ connection, provider, companyName }: Connection
       <div className="flex flex-col gap-1.5">
         <span className="field-label">{t("detail.webhookUrl")}</span>
         <div className="flex items-center gap-2">
-          <code className="min-w-0 flex-1 break-all rounded-[10px] border border-border bg-black/20 px-3 py-2 font-mono text-[12.5px] text-text-2">{connection.webhookUrl}</code>
+          <code className="min-w-0 flex-1 break-all rounded-[12px] border border-border bg-cb-superficie px-3 py-2 font-mono text-[12.5px] text-text-2">{connection.webhookUrl}</code>
           <Button
             variant="secondary"
             size="sm"
@@ -77,13 +77,13 @@ export function ConnectionInfo({ connection, provider, companyName }: Connection
       </div>
 
       <section aria-labelledby="events-title" className="flex flex-col gap-2">
-        <h3 id="events-title" className="text-[14px] font-medium text-text">{t("detail.info.eventsTitle")}</h3>
+        <h3 id="events-title" className="text-[14px] font-bold">{t("detail.info.eventsTitle")}</h3>
         {events === null ? (
           <p className="text-[13px] text-text-4">{tc("loading")}</p>
         ) : events.length === 0 ? (
           <p className="text-[13.5px] text-text-3">{t("detail.info.eventsEmpty")} {t("detail.info.eventsHint")}</p>
         ) : (
-          <ul className="flex flex-col divide-y divide-border rounded-[12px] border border-border">
+          <ul className="flex flex-col divide-y divide-border rounded-[18px] border border-border bg-surface shadow-cb-cartao">
             {events.map((event) => {
               const sale = event.operationId ? sales[event.operationId] : undefined;
               const saleState = sale ? saleStatus(sale) : null;

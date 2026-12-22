@@ -32,8 +32,8 @@ const icons: Record<ToastType, ReactNode> = {
 const styles: Record<ToastType, string> = {
   success: "border-accent-border bg-accent-surface",
   error: "border-danger-border bg-danger-surface",
-  warning: "border-warn/30 bg-warn/10",
-  info: "border-info/30 bg-info/10",
+  warning: "border-warn/30 bg-[color-mix(in_srgb,var(--warn)_10%,var(--surface))]",
+  info: "border-info/30 bg-[color-mix(in_srgb,var(--info)_10%,var(--surface))]",
 };
 
 export function ToastProvider({ children }: { children: ReactNode }) {
@@ -73,7 +73,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           <div
             key={t.id}
             role={t.type === "error" ? "alert" : "status"}
-            className={`pointer-events-auto flex items-center gap-3 rounded-[10px] border px-4 py-3 shadow-lg ${styles[t.type]}`}
+            className={`pointer-events-auto flex items-center gap-3 rounded-[14px] border px-4 py-3 shadow-cb-grande ${styles[t.type]}`}
             style={{ animation: "slide-in 0.3s ease-out" }}
           >
             <span aria-hidden className="flex">{icons[t.type]}</span>

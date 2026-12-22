@@ -141,7 +141,7 @@ export function SaleResolveForm({ sale, onChanged }: SaleResolveFormProps) {
     <div className="flex flex-col gap-6">
       <form className="flex flex-col gap-5" onSubmit={(e) => { e.preventDefault(); if (canSubmit) void submit(); }}>
         <section className="flex flex-col gap-3" aria-labelledby="sale-customer">
-          <h2 id="sale-customer" className="text-[14.5px] font-medium text-text">{t("customerTitle")}</h2>
+          <h2 id="sale-customer" className="text-[14.5px] font-bold">{t("customerTitle")}</h2>
           <div className="flex flex-wrap items-end gap-2">
             <Field label={t("taxId")} required error={taxId && !taxIdOk ? t("taxIdInvalid") : undefined} className="min-w-[14rem] flex-1">
               {(control) => <Input {...control} inputMode="text" autoComplete="off" value={taxId} onChange={(e) => setTaxId(maskTaxId(e.target.value))} />}
@@ -155,7 +155,7 @@ export function SaleResolveForm({ sale, onChanged }: SaleResolveFormProps) {
         </section>
 
         <section className="flex flex-col gap-3" aria-labelledby="sale-address">
-          <h2 id="sale-address" className="text-[14.5px] font-medium text-text">{t("addressTitle")}</h2>
+          <h2 id="sale-address" className="text-[14.5px] font-bold">{t("addressTitle")}</h2>
           <div className="grid gap-3 sm:grid-cols-[10rem_1fr]">
             <Field label={t("zip")}>{(control) => <Input {...control} inputMode="numeric" value={zip} onChange={(e) => void lookupZip(e.target.value)} />}</Field>
             <Field label={t("street")}>{(control) => <Input {...control} value={street} onChange={(e) => setStreet(e.target.value)} />}</Field>
@@ -167,7 +167,7 @@ export function SaleResolveForm({ sale, onChanged }: SaleResolveFormProps) {
         </section>
 
         <section className="flex flex-col gap-3" aria-labelledby="sale-service">
-          <h2 id="sale-service" className="text-[14.5px] font-medium text-text">{t("serviceTitle")}</h2>
+          <h2 id="sale-service" className="text-[14.5px] font-bold">{t("serviceTitle")}</h2>
           <p className="text-[13px] text-text-3">{t("serviceHint")}</p>
           <div className="grid gap-3 sm:grid-cols-[10rem_1fr]">
             <Field label={t("serviceCode")}>{(control) => <Input {...control} inputMode="numeric" maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} />}</Field>
@@ -195,7 +195,7 @@ export function SaleResolveForm({ sale, onChanged }: SaleResolveFormProps) {
       )}
 
       <section className="flex flex-col gap-2 border-t border-border pt-5" aria-labelledby="sale-ignore">
-        <h2 id="sale-ignore" className="text-[14.5px] font-medium text-text">{t("ignoreTitle")}</h2>
+        <h2 id="sale-ignore" className="text-[14.5px] font-bold">{t("ignoreTitle")}</h2>
         <p className="text-[13px] text-text-3">{t("ignoreHint")}</p>
         {ignoring ? (
           <form className="flex flex-wrap items-end gap-2" onSubmit={(e) => { e.preventDefault(); if (ignoreReason.trim()) void ignore(); }}>

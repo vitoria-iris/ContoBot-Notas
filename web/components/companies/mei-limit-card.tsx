@@ -106,14 +106,14 @@ export function MeiLimitCard({
   return (
     <Card className="flex flex-col gap-4 p-5" data-testid="mei-limit-card">
       <div>
-        <h2 className="text-base font-medium">
+        <h2 className="text-[14.5px] font-bold">
           {t("title", { year: data.year })}
         </h2>
         <p className="mt-1 text-sm text-text-3">{t("hint")}</p>
       </div>
       <div className="flex flex-col gap-2">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <p className="font-mono text-sm tabular-nums">
+          <p className="text-sm tabular-nums">
             {t("used", {
               used: money(data.revenue.total),
               limit: money(data.limit),
@@ -148,7 +148,7 @@ export function MeiLimitCard({
         {rows.map(([key, value]) => (
           <div key={key} className="flex items-baseline justify-between gap-3">
             <dt className="text-text-3">{t(`breakdown.${key}`)}</dt>
-            <dd className="font-mono tabular-nums">{money(value)}</dd>
+            <dd className="tabular-nums">{money(value)}</dd>
           </div>
         ))}
       </dl>

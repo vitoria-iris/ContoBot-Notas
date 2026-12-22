@@ -22,7 +22,7 @@ export function ImportReading({ job, live }: { job: ImportJob | null; live?: Imp
   return (
     <div role="status" className="flex max-w-[640px] flex-col gap-6 rounded-[14px] border border-border p-6 sm:p-8">
       <div>
-        <h2 className="text-[20px] font-semibold tracking-tight text-text">{t("reading.title")}</h2>
+        <h2 className="text-[20px] font-bold tracking-tight">{t("reading.title")}</h2>
         {job && <p className="mt-1 truncate text-[13.5px] text-text-3">{t("reading.file", { name: job.fileName })}</p>}
       </div>
       {job && live && <ImportLiveStatus updatedAt={live.updatedAt} changedAt={live.changedAt} reconnecting={live.reconnecting} />}
@@ -41,7 +41,7 @@ export function ImportReading({ job, live }: { job: ImportJob | null; live?: Imp
           <div role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent} aria-label={t("reading.count", { done, total })} className="h-2 overflow-hidden rounded-full bg-track">
             <div className="h-full rounded-full bg-accent transition-[width] duration-300 motion-reduce:transition-none" style={{ width: `${percent}%` }} />
           </div>
-          <p className="mt-2 font-mono text-xs text-text-3">{t("reading.count", { done, total })}</p>
+          <p className="mt-2 tabular-nums text-xs text-text-3">{t("reading.count", { done, total })}</p>
         </div>
       )}
     </div>

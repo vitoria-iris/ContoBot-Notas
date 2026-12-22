@@ -28,6 +28,9 @@
 
   --shadow-cb: var(--cb-sombra);
   --shadow-cb-grande: var(--cb-sombra-grande);
+  /* Definidas em app/(dashboard)/painel.css; fora do painel valem a sombra comum. */
+  --shadow-cb-cartao: var(--cb-sombra-cartao, var(--cb-sombra));
+  --shadow-cb-painel: var(--cb-sombra-painel, var(--cb-sombra));
 
   --font-cb-titulo: var(--cb-fonte-titulo);
   --font-cb-texto: var(--cb-fonte-texto);

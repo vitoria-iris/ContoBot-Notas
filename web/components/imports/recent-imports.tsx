@@ -55,21 +55,21 @@ export function RecentImports({ recent }: { recent: RecentImportsState }) {
 
   return (
     <section aria-labelledby="recent-imports" className="flex max-w-[640px] flex-col gap-3">
-      <h2 id="recent-imports" className="text-[15px] font-medium text-text">{t("recent.title")} · {env}</h2>
+      <h2 id="recent-imports" className="text-[14.5px] font-bold">{t("recent.title")} · {env}</h2>
       {recent.status === "error" ? (
-        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-border p-4 text-[14px] text-text-3">
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-[18px] border border-border bg-surface shadow-cb-cartao p-4 text-[14px] text-text-3">
           {t("recent.loadError")}
           <Button variant="secondary" size="sm" onClick={recent.reload}>{t("recent.retry")}</Button>
         </div>
       ) : recent.status === "loading" ? (
         <div className="skeleton h-[72px] rounded-[12px]" aria-hidden />
       ) : recent.items.length === 0 ? (
-        <div className="rounded-[12px] border border-border p-4">
+        <div className="rounded-[18px] border border-border bg-surface shadow-cb-cartao p-4">
           <p className="text-[14px] text-text">{t("recent.empty", { env })}</p>
           <p className="mt-1 text-[13px] text-text-3">{t("recent.emptyHint")}</p>
         </div>
       ) : (
-        <ul className="flex flex-col divide-y divide-border rounded-[12px] border border-border">
+        <ul className="flex flex-col divide-y divide-border rounded-[18px] border border-border bg-surface shadow-cb-cartao">
           {recent.items.map((job) => {
             const waiting = job.counters.awaitingCredits;
             return (

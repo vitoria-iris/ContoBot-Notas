@@ -10,7 +10,7 @@ function CodeBlock({ code, language, className }: CodeBlockProps) {
   return (
     <div
       className={cn(
-        "relative font-mono text-[12.5px] leading-[1.8] bg-surface border border-border rounded-[11px] p-5 overflow-x-auto",
+        "relative font-mono text-[12.5px] leading-[1.8] bg-cb-superficie border border-border rounded-[12px] p-5 overflow-x-auto",
         className
       )}
     >

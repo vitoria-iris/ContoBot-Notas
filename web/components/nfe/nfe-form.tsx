@@ -177,7 +177,7 @@ export function NfeForm({ companies, initial, resubmitId }: NfeFormProps) {
       <MeiLimitNotice warnings={validateWarnings} />
 
       <Card className="grid items-start gap-4 p-5 sm:grid-cols-2">
-        <h2 className="font-medium sm:col-span-2">{t("issuer")}</h2>
+        <h2 className="font-bold sm:col-span-2">{t("issuer")}</h2>
         <Field label={t("company")} error={err("companyId")} required>
           {(c) => (
             <Select {...c} value={form.companyId} disabled={resubmitId !== undefined} onChange={(e) => changeCompany(e.target.value)}>
@@ -222,7 +222,7 @@ export function NfeForm({ companies, initial, resubmitId }: NfeFormProps) {
       </Card>
 
       <Card className="grid items-start gap-4 p-5 sm:grid-cols-6">
-        <h2 className="font-medium sm:col-span-6">{t("recipient")}</h2>
+        <h2 className="font-bold sm:col-span-6">{t("recipient")}</h2>
         <Field className="sm:col-span-6" label={t("pickCustomer")} optionalLabel={t("optional")}>{(c) => <CustomerPicker id={c.id} brazilianOnly companyId={form.companyId || undefined} onPick={(customer) => setRecipient({ taxId: maskTaxId(customer.taxId ?? ""), ...customerToRecipient(customer) })} />}</Field>
         <Field className="sm:col-span-3" label={t("taxId")} hint={t("taxIdHint")} error={err("recipient.taxId")} required>{(c) => <Input {...c} inputMode="text" autoComplete="off" placeholder={t("taxIdPlaceholder")} value={form.recipient.taxId} onChange={(e) => setRecipient({ taxId: maskTaxId(e.target.value) })} />}</Field>
         <Field className="sm:col-span-3" label={t("name")} error={err("recipient.name")} required>{(c) => <Input {...c} maxLength={60} placeholder={t("namePlaceholder")} value={form.recipient.name} onChange={(e) => setRecipient({ name: e.target.value })} />}</Field>
@@ -253,14 +253,14 @@ export function NfeForm({ companies, initial, resubmitId }: NfeFormProps) {
       </Card>
 
       <Card className="flex flex-col gap-4 p-5">
-        <h2 className="font-medium">{t("items.title")}</h2>
+        <h2 className="font-bold">{t("items.title")}</h2>
         <p className="text-sm text-text-3">{t("taxNotice")}</p>
         <NfeItemsEditor companyId={form.companyId} items={items} onChange={setItems} errors={errors} defaultCsosn={settings?.defaultCsosn} defaultPCredSN={settings?.pCredSN} suggestedCfop={cfop} allExtras />
-        <p className="text-right text-sm text-text-2">{t("totalPreview")}: <strong className="font-mono">{money(total)}</strong></p>
+        <p className="text-right text-sm text-text-2">{t("totalPreview")}: <strong className="tabular-nums">{money(total)}</strong></p>
       </Card>
 
       <Card className="flex flex-col gap-4 p-5">
-        <h2 className="font-medium">{t("payments.title")}</h2>
+        <h2 className="font-bold">{t("payments.title")}</h2>
         {form.payments.map((payment, index) => (
           <div key={index} className="grid items-start gap-3 sm:grid-cols-[1fr_1fr_auto]">
             <Field label={t("payments.means")} error={err(`payments[${index}].tPag`)}>

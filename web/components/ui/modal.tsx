@@ -81,7 +81,7 @@ export function Modal({ open, onClose, title, children, wide }: ModalProps) {
   return createPortal(
     <div
       ref={overlayRef}
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/65 backdrop-blur-sm sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-[rgba(14,17,20,0.45)] backdrop-blur-sm sm:items-center sm:p-4"
       onMouseDown={(e) => {
         if (e.target === overlayRef.current) onClose();
       }}
@@ -92,12 +92,12 @@ export function Modal({ open, onClose, title, children, wide }: ModalProps) {
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className={`modal-in flex max-h-[92dvh] w-full flex-col rounded-t-[16px] border border-border bg-surface outline-none sm:max-h-[85dvh] sm:rounded-[14px] ${
+        className={`modal-in flex max-h-[92dvh] w-full flex-col rounded-t-[24px] border border-border bg-surface shadow-cb-grande outline-none sm:max-h-[85dvh] sm:rounded-[24px] ${
           wide ? "sm:max-w-[640px]" : "sm:max-w-[480px]"
         }`}
       >
         <div className="flex flex-none items-center justify-between border-b border-border px-5 py-4">
-          <h2 id={titleId} className="text-[16px] font-semibold tracking-tight text-text">
+          <h2 id={titleId} className="font-cb-titulo text-[18px] font-bold tracking-tight">
             {title}
           </h2>
           <button

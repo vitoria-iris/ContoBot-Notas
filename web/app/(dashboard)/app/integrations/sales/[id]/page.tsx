@@ -65,7 +65,7 @@ export default function IntegrationSalePage() {
 
       {reason && (
         <Card className="flex flex-col gap-1.5 border-warn p-5" role="status">
-          <p className="text-[12.5px] uppercase tracking-wide text-text-4">{t("reasonLabel")}</p>
+          <p className="text-[12.5px] text-text-4">{t("reasonLabel")}</p>
           <p className="text-[15px] text-text">{reason}</p>
           {detail && <p className="text-[13.5px] text-warn">{detail}</p>}
           {action && <p className="text-[13.5px] text-text-3"><strong className="font-medium text-text-2">{t("whatToDo")}:</strong> {action}</p>}

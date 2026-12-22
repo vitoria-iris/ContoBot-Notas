@@ -131,7 +131,7 @@ export function BillingSummary({
           data-kind={notice.kind}
           role={notice.role}
           className={cn(
-            "rounded-[8px] border px-3.5 py-2.5 text-[13px]",
+            "rounded-[12px] border px-3.5 py-2.5 text-[13px]",
             notice.tone,
           )}
         >
@@ -164,7 +164,7 @@ export function BillingSummary({
           {hasPlan ? (
             <>
               <p className="flex items-baseline gap-1.5 sm:justify-end">
-                <span className="text-[24px] font-semibold leading-none tabular-nums">
+                <span className="text-[24px] font-bold leading-none tabular-nums">
                   {money(billing.monthlyPriceCents)}
                 </span>
                 <span className="text-[13px] text-text-3">{t("perMonth")}</span>
@@ -206,7 +206,7 @@ export function BillingSummary({
         <div
           data-testid="pix-state"
           data-status={pix.status}
-          className="flex flex-col gap-3 rounded-[10px] border border-text/10 bg-text/[0.03] p-4 sm:flex-row sm:items-center sm:justify-between"
+          className="flex flex-col gap-3 rounded-[12px] border border-text/10 bg-text/[0.03] p-4 sm:flex-row sm:items-center sm:justify-between"
         >
           <div className="min-w-0">
             <p className="flex items-center gap-2 text-[14px] font-medium text-text">

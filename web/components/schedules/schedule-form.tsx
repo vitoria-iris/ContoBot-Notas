@@ -171,26 +171,26 @@ export function ScheduleForm({ open, onClose, companies, schedule, onSaved }: Pr
         )}
         <div className="grid gap-5 sm:grid-cols-2">
           <Field label={t("form.firstDate")} hint={t("form.firstDateHint")} error={errors.firstDate} required>
-            {(c) => <input {...c} type="date" min={tomorrowInSaoPaulo()} value={firstDate} onChange={(e) => setFirstDate(e.target.value)} />}
+            {(c) => <input {...c} className="field" type="date" min={tomorrowInSaoPaulo()} value={firstDate} onChange={(e) => setFirstDate(e.target.value)} />}
           </Field>
           {recurring && (
             <Field label={t("form.endsOn")} hint={t("form.endsOnHint")} optionalLabel={t("form.optional")}>
-              {(c) => <input {...c} type="date" min={firstDate || tomorrowInSaoPaulo()} value={endsOn} onChange={(e) => setEndsOn(e.target.value)} />}
+              {(c) => <input {...c} className="field" type="date" min={firstDate || tomorrowInSaoPaulo()} value={endsOn} onChange={(e) => setEndsOn(e.target.value)} />}
             </Field>
           )}
         </div>
         {isNfe ? <p role="note" className="banner">{t("form.nfeHint")}</p> : (<>
         <div className="grid gap-5 sm:grid-cols-2">
           <Field label={t("form.amount")} error={errors.amount} required>
-            {(c) => <input {...c} type="text" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} />}
+            {(c) => <input {...c} className="field" type="text" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} />}
           </Field>
           <Field label={t("form.description")} optionalLabel={t("form.optional")}>
-            {(c) => <input {...c} type="text" value={description} onChange={(e) => setDescription(e.target.value)} />}
+            {(c) => <input {...c} className="field" type="text" value={description} onChange={(e) => setDescription(e.target.value)} />}
           </Field>
         </div>
         <div className="grid gap-5 sm:grid-cols-2">
           <Field label={t("form.purchaseOrder")} optionalLabel={t("form.optional")} hint={t("form.purchaseOrderHint")}>
-            {(c) => <input {...c} type="text" maxLength={60} value={purchaseOrder} onChange={(e) => setPurchaseOrder(e.target.value)} autoComplete="off" />}
+            {(c) => <input {...c} className="field" type="text" maxLength={60} value={purchaseOrder} onChange={(e) => setPurchaseOrder(e.target.value)} autoComplete="off" />}
           </Field>
           <Field label={t("form.notes")} optionalLabel={t("form.optional")} hint={t("form.notesHint")}>
             {(c) => <textarea {...c} className="field resize-y" rows={2} maxLength={2000} value={notes} onChange={(e) => setNotes(e.target.value)} />}
@@ -200,13 +200,13 @@ export function ScheduleForm({ open, onClose, companies, schedule, onSaved }: Pr
           <p className="text-[12.5px] text-text-3">{t("form.customerHint")}</p>
           <div className="grid gap-5 sm:grid-cols-3">
             <Field label={t("form.customerName")}>
-              {(c) => <input {...c} type="text" value={name} onChange={(e) => setName(e.target.value)} />}
+              {(c) => <input {...c} className="field" type="text" value={name} onChange={(e) => setName(e.target.value)} />}
             </Field>
             <Field label={t("form.customerTaxId")} error={errors.taxId}>
-              {(c) => <input {...c} type="text" inputMode="text" autoCapitalize="characters" value={taxId} onChange={(e) => setTaxId(maskTaxId(e.target.value))} />}
+              {(c) => <input {...c} className="field" type="text" inputMode="text" autoCapitalize="characters" value={taxId} onChange={(e) => setTaxId(maskTaxId(e.target.value))} />}
             </Field>
             <Field label={t("form.customerEmail")}>
-              {(c) => <input {...c} type="email" value={email} onChange={(e) => setEmail(e.target.value)} />}
+              {(c) => <input {...c} className="field" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />}
             </Field>
           </div>
         </div>

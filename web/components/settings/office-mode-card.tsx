@@ -37,9 +37,9 @@ export function OfficeModeCard({ settings, onChange }: { settings: TenantSetting
   }
 
   return (
-    <section aria-labelledby="office-title" data-testid="office-mode-card" className="dash-in flex flex-col gap-4 rounded-[12px] border border-border p-5">
+    <section aria-labelledby="office-title" data-testid="office-mode-card" className="dash-in flex flex-col gap-4 rounded-[18px] border border-border bg-surface p-5 shadow-cb-cartao">
       <div className="flex flex-col gap-1">
-        <h2 id="office-title" className="text-[14px] font-medium text-text">{t("title")}</h2>
+        <h2 id="office-title" className="text-[14.5px] font-bold">{t("title")}</h2>
         <p className="text-[13px] text-text-3">{t("subtitle")}</p>
       </div>
       <Toggle checked={settings.proxyMode} disabled={busy} onChange={(next) => void toggle(next)} label={t("switch")} description={t("switchHint")} />

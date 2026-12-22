@@ -78,7 +78,7 @@ export function DpsSequenceCard({ companyId, canManage, environment }: { company
   return (
     <Card id="numeracao" className={`flex scroll-mt-24 flex-col gap-4 p-5`}>
       <div>
-        <h2 className="text-base font-medium">{t("title")}</h2>
+        <h2 className="text-[14.5px] font-bold">{t("title")}</h2>
         <p className="mt-1 text-sm text-text-3">{t("hint")}</p>
         {environment === "test" && <p className="mt-2 text-sm text-text-3">{t("testNote")}</p>}
       </div>

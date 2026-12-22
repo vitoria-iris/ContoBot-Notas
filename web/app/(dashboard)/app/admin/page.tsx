@@ -15,7 +15,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section aria-label={title}>
       <Card className="p-5">
-        <h2 className="text-[15px] font-semibold text-text">{title}</h2>
+        <h2 className="text-[14.5px] font-bold">{title}</h2>
         <div className="mt-4">{children}</div>
       </Card>
     </section>
@@ -26,7 +26,7 @@ function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div className="min-w-0">
       <p className="text-[12.5px] text-text-3">{label}</p>
-      <p className="mt-0.5 text-[22px] font-semibold tabular-nums text-text">{value}</p>
+      <p className="mt-0.5 text-[22px] font-bold tabular-nums text-text">{value}</p>
     </div>
   );
 }
@@ -59,7 +59,7 @@ export default function AdminOverviewPage() {
     <div className="grid gap-5 sm:grid-cols-3">
       {rows.map(({ label, win }) => (
         <div key={label} className="space-y-3">
-          <h3 className="text-[13px] font-medium text-text-2">{label}</h3>
+          <h3 className="text-[13px] font-bold text-text-2">{label}</h3>
           <Stat label={t("authorized")} value={number(win.authorized)} />
           <Stat label={t("rejected")} value={number(win.rejected)} />
           <Stat label={t("rejectionRate")} value={rate(win.rejectionRate)} />
@@ -104,7 +104,7 @@ export default function AdminOverviewPage() {
                 <div className="grid gap-5 sm:grid-cols-2">
                   {([["last7d", data.revenue.d7], ["last30d", data.revenue.d30]] as const).map(([key, rev]) => (
                     <div key={key} className="space-y-3">
-                      <h3 className="text-[13px] font-medium text-text-2">{t(key)}</h3>
+                      <h3 className="text-[13px] font-bold text-text-2">{t(key)}</h3>
                       <Stat label={t("revenueSubscription")} value={formatBrl(rev.subscriptionCents, locale)} />
                       <Stat label={t("revenueAvulso")} value={formatBrl(rev.avulsoCents, locale)} />
                       <Stat label={t("revenueTotal")} value={formatBrl(rev.totalCents, locale)} />

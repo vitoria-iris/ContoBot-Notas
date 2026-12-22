@@ -87,7 +87,7 @@ export function ServiceCodeCombobox({ id, value, onChange, required, placeholder
           id={listId}
           role="listbox"
           aria-label={t("label")}
-          className="absolute left-0 right-0 z-30 mt-1.5 max-h-72 overflow-y-auto overscroll-contain rounded-[11px] border border-border-strong bg-surface p-1 shadow-[0_12px_32px_-8px_rgba(0,0,0,0.7)]"
+          className="absolute left-0 right-0 z-30 mt-1.5 max-h-72 overflow-y-auto overscroll-contain rounded-[12px] border border-border-strong bg-surface p-1 shadow-[0_12px_32px_-8px_rgba(0,0,0,0.7)]"
         >
           {query.trim() === "" && <li role="presentation" className="eyebrow px-2.5 pb-1 pt-1.5">{t("popular")}</li>}
           {options.length === 0 && <li role="presentation" className="px-3 py-4 text-center text-[13px] text-text-4">{t("empty")}</li>}
@@ -102,9 +102,9 @@ export function ServiceCodeCombobox({ id, value, onChange, required, placeholder
               onMouseEnter={() => setActive(index)}
               className={`flex cursor-pointer items-start gap-3 rounded-lg px-2.5 py-2 text-[13px] ${index === active ? "bg-active" : ""}`}
             >
-              <span className="mt-px flex-none font-mono tabular-nums text-text-2">{option.code}</span>
+              <span className="mt-px flex-none tabular-nums text-text-2">{option.code}</span>
               <span className="min-w-0 flex-1 text-text-3 [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:2] overflow-hidden">{option.description}</span>
-              {option.lc116 && <span className="flex-none font-mono text-[11px] text-text-5">{option.lc116}</span>}
+              {option.lc116 && <span className="flex-none tabular-nums text-[11px] text-text-5">{option.lc116}</span>}
               {option.code === value && <Check size={14} aria-hidden className="mt-0.5 flex-none text-accent" />}
             </li>
           ))}

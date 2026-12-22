@@ -56,7 +56,7 @@ export function SupportPills() {
 export function SupportLinks({ onNavigate, className }: { onNavigate?: () => void; className?: string }) {
   const t = useTranslations("Support");
   const c = useSupportContacts();
-  const item = "flex min-h-10 items-center gap-3 rounded-[8px] px-3 text-[14px] text-text-3 transition-colors hover:bg-hover hover:text-text";
+  const item = "flex min-h-10 items-center gap-3 rounded-[12px] px-3 text-[14px] text-text-3 transition-colors hover:bg-hover hover:text-text";
   return (
     <ul className={cn("flex flex-col gap-0.5", className)}>
       {c.whatsappUrl && (

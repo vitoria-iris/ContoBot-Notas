@@ -45,7 +45,7 @@ function WorkspaceBlock({ workspace, email, onGranted }: { workspace: PlatformWo
       <section aria-label={`${t("workspace")} ${workspace.tenantId}`} className="flex flex-col gap-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 className="font-medium">{t("workspace")} <span className="text-sm text-text-3">{workspace.tenantId}</span></h2>
+            <h2 className="font-bold">{t("workspace")} <span className="text-sm text-text-3">{workspace.tenantId}</span></h2>
             <p className="text-sm text-text-3">{t("role")}: <span>{workspace.role}</span>{workspace.isOwn && <> · {t("own")}</>}</p>
           </div>
           <div className="flex flex-wrap items-start gap-3">
@@ -179,7 +179,7 @@ export default function AdminUserDetailPage() {
         <div><p className="eyebrow">{t("lastLogin")}</p><p>{when(user.lastLoginAt)}</p></div>
         <div><p className="eyebrow">{t("signedUpAt")}</p><p>{when(user.createdAt)}</p></div>
       </Card>
-      <h2 className="text-lg font-medium">{t("workspaces")}</h2>
+      <h2 className="text-[14.5px] font-bold">{t("workspaces")}</h2>
       {workspaces.length === 0
         ? <p className="text-sm text-text-3">{t("noWorkspaces")}</p>
         : workspaces.map((workspace) => <WorkspaceBlock key={workspace.tenantId} workspace={workspace} email={user.email} onGranted={() => setRevision((value) => value + 1)} />)}

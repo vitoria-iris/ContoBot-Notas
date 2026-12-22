@@ -91,12 +91,12 @@ export function InvoiceHeatmap({
                 className="pointer-events-none absolute inset-x-0 z-10 border-t border-dashed border-accent/50"
                 style={{ bottom: `${Math.min(100, (average / max) * 100)}%` }}
               >
-                <span className="absolute -top-4 right-0 bg-surface pl-1.5 font-mono text-[10px] text-accent">
+                <span className="absolute -top-4 right-0 bg-surface pl-1.5 tabular-nums text-[10px] text-accent">
                   {t("heatmap.average")} {average.toFixed(average < 10 ? 1 : 0)}
                 </span>
               </div>
             )}
-            <span aria-hidden className="pointer-events-none absolute -top-0.5 left-0 -translate-y-full font-mono text-[10px] text-text-4">{max}</span>
+            <span aria-hidden className="pointer-events-none absolute -top-0.5 left-0 -translate-y-full tabular-nums text-[10px] text-text-4">{max}</span>
 
             {dailyActivity.map((day, index) => {
               const description = `${formatter.format(calendarDate(day.date))}: ${t("heatmap.note", { count: day.count })}`;
@@ -130,7 +130,7 @@ export function InvoiceHeatmap({
                     )}
                   />
                   {isPeak && !dense && (
-                    <span aria-hidden className="relative z-10 mb-1 self-center font-mono text-[10px] text-accent">{day.count}</span>
+                    <span aria-hidden className="relative z-10 mb-1 self-center tabular-nums text-[10px] text-accent">{day.count}</span>
                   )}
                   <span
                     aria-hidden
@@ -139,7 +139,7 @@ export function InvoiceHeatmap({
                       "bar-grow relative z-10 w-full rounded-t-[5px] transition-[background-color,box-shadow] duration-200 motion-reduce:transition-none",
                       day.count === 0 && "rounded-[2px]",
                       isActive
-                        ? "bg-accent shadow-[0_0_24px_-2px_color-mix(in_oklch,var(--accent)_55%,transparent)]"
+                        ? "bg-accent "
                         : day.count === 0
                           ? "bg-border-strong"
                           : "bg-[color-mix(in_oklch,var(--accent)_38%,var(--surface))] group-hover:bg-[color-mix(in_oklch,var(--accent)_70%,var(--surface))]"
@@ -157,11 +157,11 @@ export function InvoiceHeatmap({
               return (
                 <div key={day.date} className="flex min-w-0 flex-1 flex-col items-center leading-tight">
                   {!dense && (
-                    <span className={cn("font-mono text-[10px] uppercase", isActive ? "text-accent" : "text-text-4")}>
+                    <span className={cn("tabular-nums text-[10px]", isActive ? "text-accent" : "text-text-4")}>
                       {weekdayFormatter.format(calendarDate(day.date))}
                     </span>
                   )}
-                  <span className={cn("font-mono text-[11px] tabular-nums", showLabel ? (isActive ? "text-accent" : "text-text-3") : "invisible")}>
+                  <span className={cn("text-[11px] tabular-nums", showLabel ? (isActive ? "text-accent" : "text-text-3") : "invisible")}>
                     {dayFormatter.format(calendarDate(day.date))}
                   </span>
                 </div>
@@ -181,10 +181,10 @@ export function InvoiceHeatmap({
             <p className="mb-2 flex items-center gap-2 text-[12px] text-text-3">
               {selected ? formatter.format(calendarDate(selected.date)) : t("heatmap.periodTotal")}
               {selected && pinnedDate === selected.date && (
-                <span className="rounded-full border border-accent-border bg-accent-surface px-1.5 py-px font-mono text-[10px] text-accent">{t("heatmap.pinned")}</span>
+                <span className="rounded-full border border-accent-border bg-accent-surface px-1.5 py-px tabular-nums text-[10px] text-accent">{t("heatmap.pinned")}</span>
               )}
             </p>
-            <p key={selected?.date ?? "total"} className="bar-fade font-mono text-[40px] leading-none tracking-tight tabular-nums text-accent">
+            <p key={selected?.date ?? "total"} className="bar-fade text-[30px] font-bold leading-none tabular-nums text-cb-tinta">
               {selected ? selected.count : total}
             </p>
             <p className="mt-2 text-[12px] text-text-4">{t("heatmap.authorizedNotes")}</p>
@@ -195,24 +195,24 @@ export function InvoiceHeatmap({
               <>
                 <div>
                   <dt className="text-text-4">{t("heatmap.vsAverage")}</dt>
-                  <dd className={cn("mt-0.5 font-mono tabular-nums", delta === null ? "text-text-3" : delta >= 0 ? "text-accent" : "text-text-3")}>
+                  <dd className={cn("mt-0.5 tabular-nums", delta === null ? "text-text-3" : delta >= 0 ? "text-accent" : "text-text-3")}>
                     {delta === null ? "—" : `${delta > 0 ? "+" : ""}${delta}%`}
                   </dd>
                 </div>
                 <div>
                   <dt className="text-text-4">{t("heatmap.ofPeriod")}</dt>
-                  <dd className="mt-0.5 font-mono tabular-nums text-text-3">{share === null ? "—" : `${share}%`}</dd>
+                  <dd className="mt-0.5 font-bold tabular-nums text-cb-tinta">{share === null ? "—" : `${share}%`}</dd>
                 </div>
               </>
             ) : (
               <>
                 <div>
                   <dt className="text-text-4">{t("heatmap.dailyAverage")}</dt>
-                  <dd className="mt-0.5 font-mono tabular-nums text-text-3">{average.toFixed(average < 10 ? 1 : 0)}</dd>
+                  <dd className="mt-0.5 font-bold tabular-nums text-cb-tinta">{average.toFixed(average < 10 ? 1 : 0)}</dd>
                 </div>
                 <div>
                   <dt className="text-text-4">{t("heatmap.bestDay")}</dt>
-                  <dd className="mt-0.5 font-mono tabular-nums text-text-3">
+                  <dd className="mt-0.5 font-bold tabular-nums text-cb-tinta">
                     {peak && peak.count > 0 ? `${dayFormatter.format(calendarDate(peak.date))} · ${peak.count}` : "—"}
                   </dd>
                 </div>

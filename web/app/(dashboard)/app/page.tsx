@@ -81,10 +81,10 @@ export default function OverviewPage() {
   const kpis = [
     ...(invoiceView ? [
       { label: t("kpi.authorized"), value: error ? t("unavailable") : (counts?.authorized ?? 0), tone: "text-accent", loading },
-      { label: t("kpi.rejected"), value: error ? t("unavailable") : (counts?.rejected ?? 0), tone: (counts?.rejected ?? 0) > 0 ? "text-danger" : "text-text", loading },
-      { label: t("kpi.processing"), value: error ? t("unavailable") : (counts?.processing ?? 0), tone: "text-text", loading },
+      { label: t("kpi.rejected"), value: error ? t("unavailable") : (counts?.rejected ?? 0), tone: (counts?.rejected ?? 0) > 0 ? "text-danger" : "text-cb-tinta", loading },
+      { label: t("kpi.processing"), value: error ? t("unavailable") : (counts?.processing ?? 0), tone: "text-cb-tinta", loading },
     ] : []),
-    ...(billingView ? [{ label: t("kpi.credits"), value: billing?.error ? t("unavailable") : `${available}`, suffix: undefined as string | undefined, tone: available === 0 && billing?.data ? "text-warn" : "text-text", loading: billingLoading, hint: t("kpi.notesHint") }] : []),
+    ...(billingView ? [{ label: t("kpi.credits"), value: billing?.error ? t("unavailable") : `${available}`, suffix: undefined as string | undefined, tone: available === 0 && billing?.data ? "text-warn" : "text-cb-tinta", loading: billingLoading, hint: t("kpi.notesHint") }] : []),
   ];
 
   const recent = overview?.data?.recentInvoices ?? [];
@@ -100,17 +100,15 @@ export default function OverviewPage() {
         subtitle={periodLabel}
         actions={
           <>
-            {invoiceView && <div role="group" aria-label={t("period")} className="flex rounded-[9px] border border-border-strong p-0.5">
+            {invoiceView && <div role="group" aria-label={t("period")} className="seletor">
               {(["7d", "30d"] as const).map((p) => (
                 <button
                   key={p}
                   type="button"
                   aria-pressed={period === p}
                   onClick={() => setPeriod(p)}
-                  className={cn(
-                    "min-h-9 flex-1 cursor-pointer whitespace-nowrap rounded-[7px] px-3.5 text-[13px] transition-colors",
-                    period === p ? "bg-active text-text" : "text-text-3 hover:text-text"
-                  )}
+                  data-ativo={period === p}
+                  className="seletor-item flex-1"
                 >
                   {p === "7d" ? t("days7") : t("days30")}
                 </button>
@@ -138,30 +136,30 @@ export default function OverviewPage() {
         </div>
       )}
       {hasAttention && <section aria-label={t("attention.title")} className="dash-in">
-        <h2 className="mb-2 text-[13px] font-medium text-text-3">{t("attention.title")}</h2>
-        <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-[12px] border border-warn/30 bg-surface">
+        <h2 className="mb-2 text-[13px] font-bold text-text-3">{t("attention.title")}</h2>
+        <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-[18px] border border-border bg-surface shadow-cb-cartao">
           {rejectedRecent.map((invoice) => (
             <li key={invoice.id}>
               <Link href={`/app/invoices/${invoice.id}`} className="flex flex-col gap-1 px-4 py-3 transition-colors hover:bg-hover sm:flex-row sm:items-center sm:justify-between sm:gap-4">
                 <span className="flex min-w-0 flex-col gap-0.5">
-                  <span className="text-[14px] text-text">{t("attention.rejected")} · {invoice.customerName || invoice.serviceDescription}</span>
+                  <span className="text-[13.5px] font-semibold text-cb-tinta">{t("attention.rejected")} · {invoice.customerName || invoice.serviceDescription}</span>
                   {invoice.lastErrorMessage && <span className="truncate text-[13px] text-text-3">{invoiceError(invoice.lastErrorCode, invoice.lastErrorMessage)}</span>}
                 </span>
-                {invoice.lastErrorCode && <span className="flex-none font-mono text-[12px] text-danger">{invoice.lastErrorCode}</span>}
+                {invoice.lastErrorCode && <span className="flex-none tabular-nums text-[12px] text-danger">{invoice.lastErrorCode}</span>}
               </Link>
             </li>
           ))}
           {creditsLow && <li>
             <Link href="/app/billing" className="flex flex-col gap-1 px-4 py-3 transition-colors hover:bg-hover sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-              <span className="text-[14px] text-text">{t("attention.creditsLow")}</span>
-              <span className="font-mono text-[12px] text-warn">{t("attention.creditsLowDetail", { used, allowance })}</span>
+              <span className="text-[13.5px] font-semibold text-cb-tinta">{t("attention.creditsLow")}</span>
+              <span className="tabular-nums text-[12px] text-warn">{t("attention.creditsLowDetail", { used, allowance })}</span>
             </Link>
           </li>}
         </ul>
       </section>}
 
       {kpis.length > 0 && <section aria-label={t("title")} className="dash-in dash-in-1">
-        <dl className={cn("grid overflow-hidden rounded-[12px] border border-border bg-surface", kpis.length === 4 ? "grid-cols-2 lg:grid-cols-4" : kpis.length === 3 ? "grid-cols-1 sm:grid-cols-3" : "grid-cols-1")}>
+        <dl className={cn("grid overflow-hidden rounded-[18px] border border-border bg-surface shadow-cb-cartao", kpis.length === 4 ? "grid-cols-2 lg:grid-cols-4" : kpis.length === 3 ? "grid-cols-1 sm:grid-cols-3" : "grid-cols-1")}>
           {kpis.map((kpi, i) => (
             <div
               key={kpi.label}
@@ -175,7 +173,7 @@ export default function OverviewPage() {
               )}
             >
               <dt className="eyebrow">{kpi.label}</dt>
-              <dd className={cn("font-mono text-[32px] font-medium leading-none tracking-tight tabular-nums", kpi.tone)}>
+              <dd className={cn("text-[26px] font-bold leading-none tracking-tight tabular-nums", kpi.tone)}>
                 {kpi.loading ? (
                   <>
                     <Skeleton className="h-7 w-14" />
@@ -198,9 +196,9 @@ export default function OverviewPage() {
         <div className="mb-7 flex items-center justify-between gap-3">
           <div>
             <p className="eyebrow mb-1.5">{periodLabel}</p>
-            <h2 className="text-[17px] font-medium tracking-tight">{t("invoicesPerDay")}</h2>
+            <h2 className="text-[14.5px] font-bold tracking-tight">{t("invoicesPerDay")}</h2>
           </div>
-          <span className="rounded-full border border-accent-border bg-accent-surface px-2.5 py-1 font-mono text-[12px] text-accent">{period === "7d" ? t("days7") : t("days30")}</span>
+          <span className="selo">{period === "7d" ? t("days7") : t("days30")}</span>
         </div>
         {loading ? (
           <Skeleton className="h-[240px]" />
@@ -212,8 +210,8 @@ export default function OverviewPage() {
 
       {invoiceView && <Card className="dash-in dash-in-3 overflow-hidden">
         <div className="flex items-center justify-between gap-3 px-4 py-4 sm:px-5">
-          <h2 className="text-[15px] font-medium">{t("recentInvoices")}</h2>
-          <Link href="/app/invoices" className="rounded-md py-1 text-[13px] text-text-3 transition-colors hover:text-text">
+          <h2 className="text-[14.5px] font-bold">{t("recentInvoices")}</h2>
+          <Link href="/app/invoices" className="rounded-md py-1 text-[12.5px] font-semibold text-text-3 transition-colors hover:text-text">
             {t("viewAllInvoices")} →
           </Link>
         </div>

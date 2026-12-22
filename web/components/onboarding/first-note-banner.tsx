@@ -34,7 +34,7 @@ export function FirstNoteBanner({ invoiceId }: { invoiceId: string }) {
   if (!shown) return null;
   return (
     <Card className="flex flex-col gap-3 p-5">
-      <h2 className="text-base font-medium">{t("title")}</h2>
+      <h2 className="text-[14.5px] font-bold">{t("title")}</h2>
       <ul className="flex flex-col gap-2 text-sm text-text-3">
         <li>{t("status")}</li>
         <li>{t("files")}</li>

@@ -31,7 +31,7 @@ function SummaryRow({ label, value, mono }: NfeSummaryRow) {
   return (
     <div className="flex items-baseline justify-between gap-4 text-[13px]">
       <dt className="flex-none text-text-4">{label}</dt>
-      <dd className={`min-w-0 truncate text-right text-text-2 ${mono ? "font-mono tabular-nums" : ""}`}>{value}</dd>
+      <dd className={`min-w-0 truncate text-right text-text-2 ${mono ? "tabular-nums" : ""}`}>{value}</dd>
     </div>
   );
 }
@@ -45,7 +45,7 @@ export function NfeSummary({ formId, isLive, total, hasTotal, rows, missing, iss
     <aside aria-label={t("title")} className="surface dash-in dash-in-2 flex flex-col gap-5 p-5 sm:p-6 lg:sticky lg:top-20">
       <div className="flex items-center justify-between">
         <p className="eyebrow">{t("title")}</p>
-        <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[10.5px] uppercase tracking-[0.08em] ${isLive ? "border-accent-border bg-accent-surface text-accent" : "border-warn/40 bg-warn/10 text-warn"}`}>
+        <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${isLive ? "border-accent-border bg-accent-surface text-accent" : "border-warn/40 bg-warn/10 text-warn"}`}>
           {isLive ? <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-accent" /> : <FlaskConical size={11} aria-hidden />}
           {isLive ? t("live") : t("test")}
         </span>
@@ -53,13 +53,13 @@ export function NfeSummary({ formId, isLive, total, hasTotal, rows, missing, iss
 
       <div>
         <p className="text-[12.5px] text-text-4">{t("total")}</p>
-        <p aria-live="polite" className={`mt-1 font-mono text-[32px] font-medium leading-none tracking-[-0.03em] tabular-nums transition-colors ${hasTotal ? "text-text" : "text-text-5"}`}>{total}</p>
+        <p aria-live="polite" className={`mt-1 text-[26px] font-bold leading-none tracking-[-0.02em] tabular-nums transition-colors ${hasTotal ? "text-cb-tinta" : "text-text-5"}`}>{total}</p>
       </div>
 
       <dl className="flex flex-col gap-2.5 border-t border-border-soft pt-4">{rows.map((row) => <SummaryRow key={row.label} {...row} />)}</dl>
 
       {isLive && (
-        <p className="flex items-start gap-2 rounded-[9px] border border-warn/30 bg-warn/5 p-3 text-[12.5px] text-text-3">
+        <p className="flex items-start gap-2 rounded-[12px] border border-warn/30 bg-warn/5 p-3 text-[12.5px] text-text-3">
           <ShieldAlert size={14} aria-hidden className="mt-0.5 flex-none text-warn" />
           {t("liveWarning")}
         </p>

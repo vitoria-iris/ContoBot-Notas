@@ -98,7 +98,7 @@ export function NfeItemsEditor({ companyId, items, onChange, errors, defaultCsos
                 {(c) => <Input {...c} inputMode="decimal" placeholder="0,00" value={item[field] ?? ""} onChange={(e) => set(index, { [field]: maskCurrency(e.target.value) })} />}
               </Field>
             ))}
-            <p className="text-right text-sm text-text-2 sm:col-span-6">{t("lineTotal")}: <strong className="font-mono">{money(itemTotal(item))}</strong></p>
+            <p className="text-right text-sm text-text-2 sm:col-span-6">{t("lineTotal")}: <strong className="tabular-nums">{money(itemTotal(item))}</strong></p>
             <div className="flex flex-wrap items-center gap-3 sm:col-span-6">
               <Button variant="ghost" onClick={() => void saveAsProduct(index)} disabled={!companyId}>{t("saveAsProduct")}</Button>
               {note?.index === index && <p role={note.ok ? "status" : "alert"} className={`text-[12.5px] ${note.ok ? "text-text-3" : "text-danger"}`}>{note.text}</p>}

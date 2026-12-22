@@ -260,7 +260,7 @@ export default function WebhooksPage() {
     {
       id: "code",
       header: t("table.code"),
-      cell: (d) => <span className={cn("font-mono text-[12.5px]", deliveryColor[d.status] ?? "text-text-4")}>{d.statusCode || "\u2014"}</span>,
+      cell: (d) => <span className={cn("tabular-nums text-[12.5px]", deliveryColor[d.status] ?? "text-text-4")}>{d.statusCode || "\u2014"}</span>,
     },
     {
       id: "status",
@@ -271,7 +271,7 @@ export default function WebhooksPage() {
       id: "duration",
       header: t("table.duration"),
       hideOnMobile: true,
-      cell: (d) => <span className="font-mono text-[12.5px] text-text-3">{d.durationMs != null ? `${d.durationMs}ms` : "\u2014"}</span>,
+      cell: (d) => <span className="tabular-nums text-[12.5px] text-text-3">{d.durationMs != null ? `${d.durationMs}ms` : "\u2014"}</span>,
     },
     { id: "age", header: t("table.age"), cell: (d) => <span className="text-[12.5px] text-text-4">{timeAgo(d.createdAt, tc)}</span> },
     {
@@ -308,7 +308,7 @@ export default function WebhooksPage() {
             <span className="break-all text-[12px] text-text-3">{t("secretBanner.for", { url: createdWebhookUrl })}</span>
           </div>
           <div className="flex w-full flex-col gap-2 sm:flex-row sm:items-center">
-            <code className="min-w-0 flex-1 overflow-x-auto rounded-[8px] border border-accent-border bg-bg px-3 py-2 font-mono text-[13px] text-text">
+            <code className="min-w-0 flex-1 overflow-x-auto rounded-[12px] border border-accent-border bg-bg px-3 py-2 font-mono text-[13px] text-text">
               {createdSecret}
             </code>
             <Button
@@ -405,8 +405,8 @@ export default function WebhooksPage() {
       {/* Deliveries */}
       <Card className="dash-in dash-in-2 overflow-hidden">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-4 sm:px-5">
-          <h2 className="text-[14.5px] font-medium text-text">{t("recentDeliveries")}</h2>
-          <span className="font-mono text-[11.5px] text-text-4">{t(`periods.${period}`)}</span>
+          <h2 className="text-[14.5px] font-bold">{t("recentDeliveries")}</h2>
+          <span className="tabular-nums text-[11.5px] text-text-4">{t(`periods.${period}`)}</span>
         </div>
         <div className="flex flex-wrap items-end gap-3 border-t border-border px-4 py-3 sm:px-5">
           <label className="flex flex-col gap-1 text-[12px] text-text-3">
@@ -438,7 +438,7 @@ export default function WebhooksPage() {
               aria-invalid={invoiceInvalid}
               autoComplete="off"
               spellCheck={false}
-              className="min-h-10 rounded-md border border-border bg-transparent px-3 font-mono text-[13px] text-text"
+              className="field font-mono text-[13px] text-text"
             />
           </label>
           {filtered || invoiceFilter !== "" ? (
@@ -504,7 +504,7 @@ export default function WebhooksPage() {
             ))}
           </div>
 
-          <p className="rounded-[9px] border border-border bg-bg px-3.5 py-3 font-mono text-[12px] text-text-4">
+          <p className="rounded-[12px] border border-border bg-bg px-3.5 py-3 font-mono text-[12px] text-text-4">
             {t("modal.signingSecretInfo")}
           </p>
 

@@ -95,23 +95,21 @@ function InvoicesList() {
               type="button"
               aria-pressed={active}
               onClick={() => setFilter(f)}
-              className={cn(
-                "inline-flex min-h-10 flex-none cursor-pointer items-center gap-2 rounded-full border px-4 text-[13px] transition-colors",
-                active ? "border-border-strong bg-active text-text" : "border-transparent text-text-3 hover:text-text"
-              )}
+              data-ativo={active}
+              className="pilula flex-none"
             >
               {t(`filters.${f}`)}
               {f === "sales" ? (
-                !pendingSales.loading && <span className="font-mono text-[11px] text-text-4">{pendingSales.sales.length}</span>
+                !pendingSales.loading && <span className="tabular-nums text-[11px] opacity-70">{pendingSales.sales.length}</span>
               ) : (
-                f !== "all" && !loading && <span className="font-mono text-[11px] text-text-4">{countOf(f)}</span>
+                f !== "all" && !loading && <span className="tabular-nums text-[11px] opacity-70">{countOf(f)}</span>
               )}
             </button>
           );
         })}
       </div>
 
-      <label className="flex items-center gap-2 text-sm text-text-3">
+      <label className="flex items-center gap-2 text-[13px] text-text-3">
         <span>{tOrigin("filterLabel")}</span>
         <Select value={origin} onChange={(e) => setOrigin(e.target.value as InvoiceOriginKind | "")} className="w-auto">
           <option value="">{tOrigin("all")}</option>
@@ -134,7 +132,7 @@ function InvoicesList() {
       )}
       {filter === "scheduled" && <SchedulePanel />}
       {reviewing && !loading && can("nfse.invoices.issue") && <ManualReviewActions invoiceIds={filtered.map((i) => i.id)} onDone={reload} />}
-      {!showingSales && (filter !== "scheduled" || scheduled.length > 0) && <p className="text-sm text-text-3">{t("loadedRecords", { count: all.length })}</p>}
+      {!showingSales && (filter !== "scheduled" || scheduled.length > 0) && <p className="text-[12.5px] text-text-3">{t("loadedRecords", { count: all.length })}</p>}
       {!showingSales && (filter !== "scheduled" || scheduled.length > 0) && <Card className="dash-in dash-in-2 overflow-hidden" aria-live="polite">
         {failed ? (
           <EmptyState tone="danger" icon={AlertTriangle} title={t("loadFailed")} />

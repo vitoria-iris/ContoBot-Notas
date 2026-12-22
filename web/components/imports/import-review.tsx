@@ -76,7 +76,7 @@ export function ImportReview({ job, duplicateOf, onChanged, onEmitted, onDiscard
   };
 
   const columns: Column<ImportRow>[] = [
-    { id: "line", header: t("review.colLine"), cell: (r) => <span className="font-mono text-text-3">{r.line}</span> },
+    { id: "line", header: t("review.colLine"), cell: (r) => <span className="tabular-nums text-text-3">{r.line}</span> },
     { id: "customer", header: t("review.colCustomer"), primary: true, cell: (r) => rowFields(r).customerName || <span className="text-text-4">{t("review.noCustomer")}</span> },
     { id: "description", header: t("review.colDescription"), cell: (r) => rowFields(r).description || "—" },
     { id: "amount", header: t("review.colAmount"), align: "right", cell: (r) => { const n = Number(r.data.amount); return Number.isFinite(n) ? <span className="tabular-nums">{money.format(n)}</span> : <span className="text-text-3">{String(r.data.amount ?? "—")}</span>; } },
@@ -92,7 +92,7 @@ export function ImportReview({ job, duplicateOf, onChanged, onEmitted, onDiscard
   const stat = (testId: string, label: string, value: string, tone?: "danger") => (
     <div data-testid={testId} className="flex flex-col gap-0.5">
       <dt className="text-[12.5px] text-text-3">{label}</dt>
-      <dd className={cn("text-[22px] font-semibold leading-none tracking-tight tabular-nums", tone === "danger" ? "text-danger" : "text-text")}>{value}</dd>
+      <dd className={cn("text-[22px] font-bold leading-none tracking-tight tabular-nums", tone === "danger" ? "text-danger" : "text-text")}>{value}</dd>
     </div>
   );
   const emptyText = filter === "invalid" ? t("review.noErrors") : t("review.noRows");
@@ -109,17 +109,17 @@ export function ImportReview({ job, duplicateOf, onChanged, onEmitted, onDiscard
           {stat("stat-errors", t("review.statErrors"), String(counters.invalid), counters.invalid > 0 ? "danger" : undefined)}
         </dl>
         <p className="text-[13px] text-text-3">{t("upload.rows", { count: counters.total })}</p>
-        {job.unknownColumns.length > 0 && <p data-testid="ignored-columns" role="note" className="flex max-w-[640px] items-start gap-2 rounded-[10px] border border-border p-3 text-[13.5px] text-text-3"><Info size={15} aria-hidden className="mt-0.5 flex-none" />{t("review.ignoredColumns", { names: job.unknownColumns.join(", ") })}</p>}
-        {duplicateOf && <p role="note" className="flex max-w-[640px] items-start gap-2 rounded-[10px] border border-border p-3 text-[13.5px] text-text-3"><Info size={15} aria-hidden className="mt-0.5 flex-none" />{t("review.duplicate")}</p>}
+        {job.unknownColumns.length > 0 && <p data-testid="ignored-columns" role="note" className="flex max-w-[640px] items-start gap-2 rounded-[12px] border border-border p-3 text-[13.5px] text-text-3"><Info size={15} aria-hidden className="mt-0.5 flex-none" />{t("review.ignoredColumns", { names: job.unknownColumns.join(", ") })}</p>}
+        {duplicateOf && <p role="note" className="flex max-w-[640px] items-start gap-2 rounded-[12px] border border-border p-3 text-[13.5px] text-text-3"><Info size={15} aria-hidden className="mt-0.5 flex-none" />{t("review.duplicate")}</p>}
       </section>
 
       <section aria-labelledby="rows-title" className="flex flex-col gap-3">
         <h2 id="rows-title" className="sr-only">{t("review.listTitle")}</h2>
         <div data-testid="list-tools" className="flex flex-wrap items-center justify-between gap-3">
-          <div role="group" aria-label={t("review.table")} className="inline-flex rounded-[10px] border border-border p-0.5">
+          <div role="group" aria-label={t("review.table")} className="seletor">
             {(["all", "invalid"] as const).map((value) => (
               <button key={value} type="button" aria-pressed={filter === value} onClick={() => setFilter(value)}
-                className={cn("flex items-center gap-2 rounded-[8px] px-3.5 py-1.5 text-[13.5px] transition-colors duration-150 motion-reduce:transition-none", filter === value ? "bg-active font-medium text-text" : "text-text-3 hover:text-text")}>
+                data-ativo={filter === value} className="seletor-item gap-2">
                 {value === "all" ? t("review.filterAll") : t("review.filterInvalid")}
                 <span className={cn("tabular-nums text-[12px]", value === "invalid" && counters.invalid > 0 ? "text-danger" : "text-text-4")}>{value === "all" ? counters.total : counters.invalid}</span>
               </button>
@@ -128,8 +128,8 @@ export function ImportReview({ job, duplicateOf, onChanged, onEmitted, onDiscard
           {counters.invalid > 0 && <Button variant="ghost" size="sm" onClick={downloadErrors}><Download size={15} aria-hidden />{t("review.downloadErrors")}</Button>}
         </div>
 
-        {list.items && list.items.length === 0 ? <p className="rounded-[12px] border border-border py-10 text-center text-[14px] text-text-3">{emptyText}</p> : list.items && (
-          <div className="overflow-hidden rounded-[12px] border border-border">
+        {list.items && list.items.length === 0 ? <p className="rounded-[18px] border border-border bg-surface shadow-cb-cartao py-10 text-center text-[14px] text-text-3">{emptyText}</p> : list.items && (
+          <div className="overflow-hidden rounded-[18px] border border-border bg-surface shadow-cb-cartao">
             <DataTable
               columns={columns} rows={list.items} rowKey={(r) => String(r.line)} caption={t("review.table")}
               rowClassName={(r) => (r.line === flash ? "row-flash" : r.status === "invalid" || r.status === "rejected" ? "row-invalid" : undefined)}
@@ -198,7 +198,7 @@ function RowEditor({ row, problem, importId, onSaved, onCancel }: { row: ImportR
 
   return (
     <form onSubmit={save} className="flex flex-col gap-4">
-      <h2 className="text-[16px] font-semibold text-text">{t("edit.title", { line: row.line })}</h2>
+      <h2 className="text-[14.5px] font-bold">{t("edit.title", { line: row.line })}</h2>
       {message && <p role="alert" className="text-[13px] text-danger">{message}</p>}
       <div className="grid gap-4 sm:grid-cols-2">
         {text("customerName", t("edit.customerName"), true)}

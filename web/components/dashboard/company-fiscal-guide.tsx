@@ -71,7 +71,7 @@ function Guide({ company, canView, canManage }: { company: Company; canView: boo
     catch (cause) { setError(apiError(cause, t("saveFailure"))); }
     finally { busy.current = false; setSaving(false); }
   };
-  const header = <div><h2 className="text-base font-medium">{t("title")}</h2><p className="mt-0.5 text-[13px] text-text-3">{t("subtitle")}</p></div>;
+  const header = <div><h2 className="text-[14.5px] font-bold">{t("title")}</h2><p className="mt-0.5 text-[13px] text-text-3">{t("subtitle")}</p></div>;
   if (!active) return <Card className="flex flex-col gap-3 p-5">{header}<p className="banner banner-warn">{t("noProfile")}</p></Card>;
 
   const simples = isSimpleNational(active.taxRegime);
@@ -103,7 +103,7 @@ function Guide({ company, canView, canManage }: { company: Company; canView: boo
         : todo(t("serviceTitle"), t(serviceState === "missing" ? "serviceHint" : "serviceReviewHint"), serviceState === "missing" || serviceState === "unreviewed"
           ? <div className="grid gap-4 sm:grid-cols-2">
             <Field label={t("serviceLabel")} required>{props => <ServiceCodeCombobox {...props} value={code} onChange={setCode} />}</Field>
-            <Field label={t("issRateLabel")} required hint={t("issRateHint")}>{props => <input {...props} inputMode="decimal" placeholder="5" value={issRate} disabled={saving} onChange={event => setIssRate(event.target.value)} />}</Field>
+            <Field label={t("issRateLabel")} required hint={t("issRateHint")}>{props => <input {...props} className="field" inputMode="decimal" placeholder="5" value={issRate} disabled={saving} onChange={event => setIssRate(event.target.value)} />}</Field>
             <Field label={t("retentionLabel")} className="sm:col-span-2">{props => <Select {...props} value={retention} disabled={saving} onChange={event => setRetention(event.target.value as typeof retention)}><option value="NONE_CONFIRMED">{t("retentionNone")}</option><option value="UNKNOWN">{t("retentionSome")}</option></Select>}</Field>
             <div className="sm:col-span-2"><Button variant="accent" loading={saving} onClick={saveService}>{t("saveService")}</Button></div>
           </div>

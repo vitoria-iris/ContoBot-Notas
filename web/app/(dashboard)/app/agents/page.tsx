@@ -79,20 +79,20 @@ function SetupCard({ locale }: { locale: string }) {
 
   return (
     <Card className="dash-in dash-in-2 overflow-hidden">
-      <h2 className="border-b border-border px-5 py-4 text-[14.5px] font-medium">{t("title")}</h2>
+      <h2 className="border-b border-border px-5 py-4 text-[14.5px] font-bold">{t("title")}</h2>
       <div className="flex flex-col gap-5 px-5 py-4">
         <p className="text-sm text-text-3">{t("intro")}</p>
 
         <div className="flex flex-col gap-2">
           <p className="text-[13px] font-medium">{t("serverUrl")}</p>
           <div className="flex flex-wrap items-center gap-2">
-            <code className="min-w-0 flex-1 truncate rounded-[10px] border border-border bg-surface px-3 py-2 font-mono text-[13px]">{MCP_SERVER_URL}</code>
+            <code className="min-w-0 flex-1 truncate rounded-[12px] border border-border bg-cb-superficie px-3 py-2 font-mono text-[13px]">{MCP_SERVER_URL}</code>
             <CopyButton value={MCP_SERVER_URL} />
           </div>
         </div>
 
         <div className="flex flex-col gap-3">
-          <p className="text-[13px] font-medium">{t("clientsTitle")}</p>
+          <p className="text-[13px] font-semibold text-cb-tinta">{t("clientsTitle")}</p>
           <div role="tablist" aria-label={t("clientsTitle")} className="flex flex-wrap gap-1.5">
             {CLIENTS.map((id, index) => (
               <button
@@ -105,7 +105,8 @@ function SetupCard({ locale }: { locale: string }) {
                 tabIndex={client === id ? 0 : -1}
                 onClick={() => setClient(id)}
                 onKeyDown={(event) => onKeyDown(event, index)}
-                className={cn("rounded-full border px-3.5 py-1.5 text-[13px] transition-colors", client === id ? "border-accent-border bg-accent-surface text-text" : "border-border text-text-3 hover:text-text")}
+                data-ativo={client === id}
+                className="pilula"
               >
                 {t(`clients.${id}.name`)}
               </button>
@@ -118,7 +119,7 @@ function SetupCard({ locale }: { locale: string }) {
             </ol>
             {sample && (
               <div className="flex min-w-0 flex-col gap-1.5">
-                <p className="font-mono text-[12px] text-text-3">{sample.label}</p>
+                <p className="tabular-nums text-[12px] text-text-3">{sample.label}</p>
                 <CodeBlock language={sample.language} code={sample.code} />
               </div>
             )}
@@ -139,7 +140,7 @@ function SetupCard({ locale }: { locale: string }) {
           </ul>
         </div>
 
-        <p role="note" className="rounded-[10px] border border-warn/20 bg-warn/10 px-3 py-2 text-[13px] text-warn">{t("testNote")}</p>
+        <p role="note" className="rounded-[12px] border border-warn/20 bg-warn/10 px-3 py-2 text-[13px] text-warn">{t("testNote")}</p>
         <Link href={`/${locale}/docs/mcp`} className="text-sm underline">{t("docs")}</Link>
       </div>
     </Card>
@@ -197,7 +198,7 @@ export default function AgentsPage() {
 
       <Card className="dash-in dash-in-3 overflow-hidden">
         <div className="flex flex-col gap-1 border-b border-border px-5 py-4">
-          <h2 className="text-[14.5px] font-medium">{t("connections.title")}</h2>
+          <h2 className="text-[14.5px] font-bold">{t("connections.title")}</h2>
           {isAdmin && <p className="text-[12.5px] text-text-3">{t("connections.adminHint")}</p>}
         </div>
         {loading ? (

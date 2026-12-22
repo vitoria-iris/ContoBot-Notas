@@ -45,9 +45,9 @@ export function ConnectionCredentials({ connection, provider, canManage, onUpdat
 
   return (
     <section aria-labelledby="credentials-title" className="flex flex-col gap-2">
-      <h3 id="credentials-title" className="text-[14px] font-medium text-text">{t("detail.credentials.title")}</h3>
+      <h3 id="credentials-title" className="text-[14px] font-bold">{t("detail.credentials.title")}</h3>
       <p className="field-hint">{t("detail.credentials.hint")}</p>
-      <ul className="flex flex-col divide-y divide-border rounded-[12px] border border-border">
+      <ul className="flex flex-col divide-y divide-border rounded-[18px] border border-border bg-surface shadow-cb-cartao">
         {fields.map((field) => (
           <li key={field.key} className="flex flex-col gap-2 px-3.5 py-3">
             <div className="flex flex-wrap items-center justify-between gap-2">

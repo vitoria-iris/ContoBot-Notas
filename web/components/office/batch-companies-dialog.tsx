@@ -60,7 +60,7 @@ export function BatchCompaniesDialog({ open, onClose, certificates, defaultSerie
           <ul className="flex max-h-[320px] flex-col overflow-auto rounded-lg border border-border">
             {result.results.map((row, index) => (
               <li key={`${row.cnpj}-${index}`} className="flex flex-wrap items-center justify-between gap-2 border-t border-border-soft px-3.5 py-2.5 first:border-t-0">
-                <span className="font-mono text-[12.5px] text-text-2">{maskCnpj(row.cnpj)}</span>
+                <span className="tabular-nums text-[12.5px] text-text-2">{maskCnpj(row.cnpj)}</span>
                 <span className="flex items-center gap-2 text-[12.5px] text-text-3">
                   {row.status === "error" && <span>{rowText(row)}</span>}
                   <Badge variant={STATUS_VARIANT[row.status] ?? "gray"}>{t(`status.${row.status}`)}</Badge>
@@ -92,7 +92,7 @@ export function BatchCompaniesDialog({ open, onClose, certificates, defaultSerie
               <ul className="flex max-h-[180px] flex-col overflow-auto rounded-lg border border-border">
                 {lines.map((line) => (
                   <li key={line.line} className="flex items-center justify-between gap-2 border-t border-border-soft px-3.5 py-2 first:border-t-0">
-                    <span className="font-mono text-[12.5px] text-text-2">{line.problem === "invalid" || line.problem === "rate" ? line.raw : maskCnpj(line.cnpj)}</span>
+                    <span className="tabular-nums text-[12.5px] text-text-2">{line.problem === "invalid" || line.problem === "rate" ? line.raw : maskCnpj(line.cnpj)}</span>
                     {line.problem ? <Badge variant="danger">{t(`problem.${line.problem}`)}</Badge> : <Badge variant="accent">{t("ready")}</Badge>}
                   </li>
                 ))}

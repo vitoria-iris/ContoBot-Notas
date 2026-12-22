@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { Package } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { DataTable, DataTableSkeleton, type Column } from "@/components/ui/data-table";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Field } from "@/components/ui/input";
@@ -73,8 +74,8 @@ export default function ProductsPage() {
 
   const columns: Column<ProductFavorite>[] = [
     { id: "description", header: t("columns.description"), primary: true, cell: (p) => <span className="font-medium text-text">{p.description}</span> },
-    { id: "code", header: t("columns.code"), hideOnMobile: true, cell: (p) => <span className="font-mono text-[13px] text-text-3">{p.code || "—"}</span> },
-    { id: "ncm", header: t("columns.ncm"), hideOnMobile: true, cell: (p) => <span className="font-mono text-[13px] tabular-nums text-text-2">{maskNcm(p.ncm)}</span> },
+    { id: "code", header: t("columns.code"), hideOnMobile: true, cell: (p) => <span className="tabular-nums text-[13px] text-text-3">{p.code || "—"}</span> },
+    { id: "ncm", header: t("columns.ncm"), hideOnMobile: true, cell: (p) => <span className="text-[13px] tabular-nums text-text-2">{maskNcm(p.ncm)}</span> },
     { id: "unitPrice", header: t("columns.unitPrice"), cell: (p) => <span className="text-[13px] tabular-nums text-text-2">{money(p.unitPrice)} / {p.unit}</span> },
     ...(canEdit ? [{
       id: "actions", header: t("columns.actions"), action: true, align: "right" as const,
@@ -113,7 +114,7 @@ export default function ProductsPage() {
           action={search ? undefined : <Link href="/app/nfe/new" className="btn">{t("empty.action")}</Link>}
         />
       ) : (
-        <DataTable columns={columns} rows={shown} rowKey={(p) => p.id} caption={t("title")} />
+        <Card className="overflow-hidden"><DataTable columns={columns} rows={shown} rowKey={(p) => p.id} caption={t("title")} /></Card>
       )}
 
       <Modal open={removing !== null} onClose={() => setRemoving(null)} title={t("remove.title")}>

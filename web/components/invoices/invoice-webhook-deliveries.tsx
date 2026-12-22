@@ -71,7 +71,7 @@ export function InvoiceWebhookDeliveries({ invoiceId }: { invoiceId: string }) {
     <Card className="flex flex-col gap-4 p-5" aria-busy={rows === null && !error}>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <div>
-          <h2 className="font-medium">{t("title")}</h2>
+          <h2 className="font-bold">{t("title")}</h2>
           <p className="text-sm text-text-3">{t("hint")}</p>
         </div>
         <Link href="/app/webhooks" className="text-[13px] text-accent">{t("seeAll")}</Link>
@@ -92,8 +92,8 @@ export function InvoiceWebhookDeliveries({ invoiceId }: { invoiceId: string }) {
               </div>
               <dl className="flex flex-wrap items-center gap-x-5 gap-y-1 text-[12.5px]">
                 <div className="flex gap-1.5"><dt className="sr-only">{t("status")}</dt><dd className={TONE[d.status] ?? "text-text-4"}>{labels.status(d.status)}</dd></div>
-                <div className="flex gap-1.5"><dt className="text-text-4">{t("code")}</dt><dd className="font-mono text-text-3">{d.statusCode || "—"}</dd></div>
-                <div className="flex gap-1.5"><dt className="text-text-4">{t("attempts")}</dt><dd className="font-mono text-text-3">{d.retryCount}</dd></div>
+                <div className="flex gap-1.5"><dt className="text-text-4">{t("code")}</dt><dd className="tabular-nums text-text-3">{d.statusCode || "—"}</dd></div>
+                <div className="flex gap-1.5"><dt className="text-text-4">{t("attempts")}</dt><dd className="tabular-nums text-text-3">{d.retryCount}</dd></div>
               </dl>
               {can("webhooks.manage") && (d.status === "failed" || d.status === "delayed") && (
                 <Button variant="secondary" size="sm" onClick={() => void retry(d.id)} loading={retrying === d.id}>{t("retry")}</Button>

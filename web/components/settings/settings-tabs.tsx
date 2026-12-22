@@ -4,7 +4,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useAuth } from "@/lib/auth";
-import { cn } from "@/lib/utils";
 
 /** Section links of Configurações. The Auditoria tab is for admins only; with one tab left there is nothing to switch. */
 export function SettingsTabs() {
@@ -19,16 +18,13 @@ export function SettingsTabs() {
   ];
 
   return (
-    <nav aria-label={t("label")} className="flex gap-1 border-b border-border">
+    <nav aria-label={t("label")} className="flex gap-5 border-b border-border">
       {tabs.map((tab) => (
         <Link
           key={tab.href}
           href={tab.href}
           aria-current={tab.active ? "page" : undefined}
-          className={cn(
-            "-mb-px border-b-2 px-3 py-2 text-[13.5px] transition-colors",
-            tab.active ? "border-accent text-text" : "border-transparent text-text-3 hover:text-text-2",
-          )}
+          className="aba"
         >
           {tab.label}
         </Link>

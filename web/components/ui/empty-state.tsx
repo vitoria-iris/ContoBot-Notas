@@ -22,13 +22,13 @@ export function EmptyState({ icon: Icon, title, description, action, tone = "neu
           aria-hidden
           className={cn(
             "flex h-10 w-10 items-center justify-center rounded-full border",
-            tone === "danger" ? "border-danger-border bg-danger-surface text-danger" : "border-border-strong bg-text/[0.03] text-text-3"
+            tone === "danger" ? "border-danger-border bg-danger-surface text-danger" : "border-border bg-cb-superficie text-text-3"
           )}
         >
           <Icon size={18} />
         </span>
       )}
-      <p className={cn("text-[14.5px] font-medium", tone === "danger" ? "text-danger" : "text-text")}>{title}</p>
+      <p className={cn("font-cb-titulo text-[16px] font-bold", tone === "danger" ? "text-danger" : "text-cb-tinta")}>{title}</p>
       {description && <p className="max-w-[360px] text-[13px] text-text-3">{description}</p>}
       {action}
     </div>

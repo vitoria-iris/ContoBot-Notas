@@ -60,7 +60,7 @@ export function CompanyCertificateCard({ company, office, officeFailed = false, 
   return (
     <Card id="certificado-escritorio" data-testid="company-office-card" className="flex flex-col gap-5 p-5">
       <div>
-        <h2 className="text-base font-medium">{t("title")}</h2>
+        <h2 className="text-[14.5px] font-bold">{t("title")}</h2>
         <p className="mt-1 text-[13px] text-text-3">{t("subtitle")}</p>
       </div>
 
@@ -97,7 +97,7 @@ export function CompanyCertificateCard({ company, office, officeFailed = false, 
       {onProxy && (
         <div data-testid="proxy-status" className="flex flex-col gap-1.5 border-t border-border pt-4">
           <div className="flex items-center gap-2">
-            <h3 className="text-[14px] font-medium text-text">{t("status.title")}</h3>
+            <h3 className="text-[14px] font-bold">{t("status.title")}</h3>
             <Badge variant={company.proxyStatus === "ok" ? "accent" : company.proxyStatus === "problem" ? "danger" : "gray"}>{t(`status.${company.proxyStatus ?? "unknown"}`)}</Badge>
           </div>
           {company.proxyStatus === "ok" && company.proxyCheckedAt && <p className="text-[12.5px] text-text-3">{t("status.checked", { date: formatDate(company.proxyCheckedAt, locale) })}</p>}

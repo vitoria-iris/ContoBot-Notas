@@ -26,10 +26,10 @@ export function NotesBalance({ plan, onNavigate }: { plan: BillingPlan; onNaviga
   const nearLimit = pct >= 80;
 
   return (
-    <div className="flex flex-col gap-3 rounded-[11px] border border-border bg-surface p-3.5">
+    <div className="flex flex-col gap-3 rounded-[14px] border border-border bg-surface p-3.5 shadow-cb-cartao">
       <div className="flex items-baseline justify-between gap-2">
         <span className="eyebrow">{t("notesAvailable")}</span>
-        <span data-testid="notes-available" className={cn("font-mono text-[15px]", available === 0 ? "text-warn" : "text-text")}>{available}</span>
+        <span data-testid="notes-available" className={cn("tabular-nums text-[16px] font-bold", available === 0 ? "text-warn" : "text-cb-tinta")}>{available}</span>
       </div>
 
       {total > 0 && (
@@ -49,7 +49,7 @@ export function NotesBalance({ plan, onNavigate }: { plan: BillingPlan; onNaviga
       )}
       {usage.avulsoBalance > 0 && <p className="text-[12px] text-text-3">{t("avulsoLine", { count: usage.avulsoBalance })}</p>}
 
-      <Link href="/app/billing" onClick={onNavigate} className="text-[13px] text-accent transition-opacity hover:opacity-80">
+      <Link href="/app/billing" onClick={onNavigate} className="text-[12.5px] font-semibold text-accent transition-opacity hover:opacity-80">
         {available === 0 ? t("buyNotes") : t("manageBilling")}
       </Link>
     </div>

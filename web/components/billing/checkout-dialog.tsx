@@ -126,7 +126,7 @@ function MethodCard({ value, selected, onSelect, title, description, icon }: { v
       )}
     >
       <span className="flex w-full items-center justify-between">
-        <span className={cn("grid h-9 w-9 place-items-center rounded-[10px] border", selected ? "border-accent/50 text-accent" : "border-text/12 text-text-3")}>{icon}</span>
+        <span className={cn("grid h-9 w-9 place-items-center rounded-[12px] border", selected ? "border-accent/50 text-accent" : "border-text/12 text-text-3")}>{icon}</span>
         <span className={cn("grid h-5 w-5 place-items-center rounded-full border", selected ? "border-accent bg-accent text-cb-primaria-tinta" : "border-text/25")}>
           {selected && <Check size={12} strokeWidth={3} aria-hidden />}
         </span>
@@ -154,7 +154,7 @@ function buildPayer(p: Record<"name" | "taxID" | "email" | "phone", string>) {
 function Field({ label, value, onChange, className, inputMode, autoComplete, type = "text", placeholder, maxLength }: { label: string; value: string; onChange: (e: React.ChangeEvent<HTMLInputElement>) => void; className?: string; inputMode?: "numeric" | "tel" | "email" | "text"; autoComplete?: string; type?: "text" | "email" | "tel"; placeholder?: string; maxLength?: number }) {
   return (
     <label className={cn("text-[12.5px] text-text-2", className)}>{label}
-      <input type={type} value={value} onChange={onChange} inputMode={inputMode} autoComplete={autoComplete} placeholder={placeholder} maxLength={maxLength} spellCheck={false} className="mt-1 block w-full rounded-[8px] border border-text/15 bg-transparent px-3 py-2.5 text-[14px] text-text tabular-nums placeholder:text-text-4 focus:border-accent focus:outline-none" />
+      <input type={type} value={value} onChange={onChange} inputMode={inputMode} autoComplete={autoComplete} placeholder={placeholder} maxLength={maxLength} spellCheck={false} className="mt-1 block w-full rounded-[12px] border border-text/15 bg-transparent px-3 py-2.5 text-[14px] text-text tabular-nums placeholder:text-text-4 focus:border-accent focus:outline-none" />
     </label>
   );
 }
@@ -269,7 +269,7 @@ function CheckoutDialogInner({
         <div className="flex items-end justify-between gap-4 rounded-[12px] border border-text/10 px-4 py-3.5">
           <p className="text-[14px] text-text-2">{summary}</p>
           <p className="text-right">
-            <span className="block text-[22px] font-semibold leading-none tabular-nums text-text">{formatBRL(total)}</span>
+            <span className="block text-[22px] font-bold leading-none tabular-nums text-text">{formatBRL(total)}</span>
             {target.kind === "plan" && target.cycle === "annual" && <span className="mt-1 block text-[11.5px] text-text-3">{t("checkout.totalAnnualNote")}</span>}
           </p>
         </div>
@@ -296,7 +296,7 @@ function CheckoutDialogInner({
                 <p className="col-span-6 text-[12px] text-text-3">{t("checkout.payerHint")}</p>
               </div>
             )}
-            {error && <p role="alert" className="rounded-[8px] border border-warn/40 bg-warn/10 px-3 py-2 text-[13px] text-warn">{error}</p>}
+            {error && <p role="alert" className="rounded-[12px] border border-warn/40 bg-warn/10 px-3 py-2 text-[13px] text-warn">{error}</p>}
             <Button variant="accent" size="lg" loading={busy} disabled={!payerOk} onClick={() => void submit()}>{t("checkout.pay")}</Button>
           </>
         )}
@@ -311,11 +311,11 @@ function CheckoutDialogInner({
                     // eslint-disable-next-line @next/next/no-img-element -- QR drawn locally from the brCode as a data URL
                     <img src={qr} alt="Pix QR Code" width={224} height={224} className={cn("h-56 w-56", expired && "opacity-20")} />
                   ) : (
-                    <div className="h-56 w-56 animate-pulse rounded-[8px] bg-black/5" aria-hidden />
+                    <div className="h-56 w-56 animate-pulse rounded-[12px] bg-black/5" aria-hidden />
                   )}
                 </div>
                 <p className="text-[12.5px] text-text-3">{t("checkout.pixOrCopy")}</p>
-                <div className="flex w-full items-center gap-2 rounded-[10px] border border-text/12 bg-text/[0.03] p-1.5 pl-3">
+                <div className="flex w-full items-center gap-2 rounded-[12px] border border-text/12 bg-text/[0.03] p-1.5 pl-3">
                   <input readOnly aria-label={t("checkout.pixCode")} value={pix.brCode} onFocus={(e) => e.currentTarget.select()} className="min-w-0 flex-1 truncate bg-transparent font-mono text-[12px] text-text-2 focus:outline-none" />
                   <Button variant="secondary" size="sm" onClick={() => void copy()}>
                     {copied ? <Check size={14} aria-hidden /> : <Copy size={14} aria-hidden />}
@@ -327,7 +327,7 @@ function CheckoutDialogInner({
               <>
                 <p className="text-[15px] font-medium text-text">{t("checkout.authorizeTitle")}</p>
                 <p className="max-w-[360px] text-[13px] leading-relaxed text-text-3">{t("checkout.authorizeBody")}</p>
-                <a href={pix.paymentLinkUrl} target="_blank" rel="noopener noreferrer" className="inline-flex w-full items-center justify-center rounded-[10px] bg-accent px-5 py-3 text-[15px] font-semibold text-cb-primaria-tinta">{t("checkout.authorizeOpen")}</a>
+                <a href={pix.paymentLinkUrl} target="_blank" rel="noopener noreferrer" className="inline-flex w-full items-center justify-center rounded-[12px] bg-accent px-5 py-3 text-[15px] font-semibold text-cb-primaria-tinta">{t("checkout.authorizeOpen")}</a>
               </>
             )}
 
@@ -348,7 +348,7 @@ function CheckoutDialogInner({
                   {t("checkout.waiting")}
                 </p>
               )}
-              {remaining !== null && !ended && <p className="font-mono text-[12px] tabular-nums text-text-3">{t("checkout.expiresIn", { time: formatRemaining(remaining) })}</p>}
+              {remaining !== null && !ended && <p className="text-[12px] tabular-nums text-text-3">{t("checkout.expiresIn", { time: formatRemaining(remaining) })}</p>}
               {pix.brCode && <a href={pix.paymentLinkUrl} target="_blank" rel="noopener noreferrer" className="text-[12.5px] text-text-3 underline underline-offset-4 hover:text-text">{t("checkout.pixOpenLink")}</a>}
             </div>
           </div>

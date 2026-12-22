@@ -47,7 +47,7 @@ function Stepper({ current, reached, labels }: { current: number; reached: numbe
         return (
           <li key={label} aria-current={active ? "step" : undefined} className={`flex items-center ${index < labels.length - 1 ? "flex-1" : ""}`}>
             <span className="flex items-center gap-2">
-              <span className={`flex h-6 w-6 flex-none items-center justify-center rounded-full border font-mono text-[11px] transition-colors ${done ? "border-accent bg-accent text-cb-primaria-tinta" : active ? "border-accent text-accent" : index <= reached ? "border-border-strong text-text-3" : "border-border text-text-5"}`}>
+              <span className={`flex h-6 w-6 flex-none items-center justify-center rounded-full border tabular-nums text-[11px] transition-colors ${done ? "border-accent bg-accent text-cb-primaria-tinta" : active ? "border-accent text-accent" : index <= reached ? "border-border-strong text-text-3" : "border-border text-text-5"}`}>
                 {done ? <Check size={12} strokeWidth={3} aria-hidden /> : index + 1}
               </span>
               <span className={`text-[13px] max-sm:sr-only ${active ? "font-medium text-text" : done ? "text-text-3" : "text-text-4"}`}>{label}</span>
@@ -208,7 +208,7 @@ export function CompanyForm({ company, onSave, onCancel, onFinish }: CompanyForm
   type FieldOptions = { required?: boolean; maxLength?: number; mask?: (value: string) => string; inputMode?: "numeric" | "text"; autoComplete?: string; mono?: boolean; span?: boolean; hint?: string; readOnly?: boolean; autoFocus?: boolean };
   const field = (name: string, { required = false, maxLength = 200, mask, inputMode, autoComplete, mono, span, hint, readOnly, autoFocus }: FieldOptions = {}) => (
     <Field key={name} label={t(name)} error={fieldErrors[name] || undefined} required={required} optionalLabel={required ? undefined : t("optional")} hint={hint} className={span ? "sm:col-span-2" : undefined}>
-      {(props) => <input {...props} className={mono ? "field font-mono tabular-nums" : "field"} value={values[name]} required={required} readOnly={readOnly} aria-readonly={readOnly} autoFocus={autoFocus} maxLength={maxLength} inputMode={inputMode} autoComplete={autoComplete ?? "off"} spellCheck={false} placeholder={t.has(`placeholders.${name}`) ? t(`placeholders.${name}`) : undefined} onChange={(event) => (name === "taxId" ? onTaxIdChange(event.target.value) : set(name, mask ? mask(event.target.value) : event.target.value))} />}
+      {(props) => <input {...props} className={mono ? "field tabular-nums" : "field"} value={values[name]} required={required} readOnly={readOnly} aria-readonly={readOnly} autoFocus={autoFocus} maxLength={maxLength} inputMode={inputMode} autoComplete={autoComplete ?? "off"} spellCheck={false} placeholder={t.has(`placeholders.${name}`) ? t(`placeholders.${name}`) : undefined} onChange={(event) => (name === "taxId" ? onTaxIdChange(event.target.value) : set(name, mask ? mask(event.target.value) : event.target.value))} />}
     </Field>
   );
 
@@ -321,7 +321,7 @@ export function CompanyForm({ company, onSave, onCancel, onFinish }: CompanyForm
         ) : (
           <>
             <div>
-              <h3 className="text-[15px] font-medium text-text">{t("certificateTitle")}</h3>
+              <h3 className="text-[14.5px] font-bold">{t("certificateTitle")}</h3>
               <p className="mt-1 text-[13px] text-text-3">{t("certificateIntro")}</p>
             </div>
             <CertificateUpload companyId={created.id} onUploaded={() => setUploaded(true)} />
@@ -387,7 +387,7 @@ export function CompanyForm({ company, onSave, onCancel, onFinish }: CompanyForm
       <div className="grid gap-4 sm:col-span-6 sm:grid-cols-6">
         <div className="sm:col-span-2">
           <Field label={t("zip")} error={fieldErrors.zip || undefined} optionalLabel={t("optional")} hint={cepState === "idle" ? t("cep.hint") : undefined}>
-            {(props) => <div className="relative"><input {...props} className="field pr-9 font-mono tabular-nums" value={values.zip} maxLength={9} inputMode="numeric" autoComplete="postal-code" placeholder={t("placeholders.zip")} onChange={(event) => onZipChange(event.target.value)} />
+            {(props) => <div className="relative"><input {...props} className="field pr-9 tabular-nums" value={values.zip} maxLength={9} inputMode="numeric" autoComplete="postal-code" placeholder={t("placeholders.zip")} onChange={(event) => onZipChange(event.target.value)} />
               <span aria-hidden className="pointer-events-none absolute inset-y-0 right-3 flex items-center">{cepState === "loading" ? <Loader2 size={15} className="animate-spin text-text-4" /> : cepState === "found" ? <Check size={15} className="text-ok" /> : null}</span></div>}
           </Field>
           <p role="status" className={`mt-1.5 text-[12px] ${cepState === "found" ? "text-ok" : cepState === "idle" || cepState === "loading" ? "sr-only" : "text-danger"}`}>{cepState === "found" ? t("cep.found") : cepState === "notFound" ? t("cep.notFound") : cepState === "error" ? t("cep.error") : cepState === "loading" ? t("cep.loading") : ""}</p>
@@ -426,7 +426,7 @@ export function CompanyForm({ company, onSave, onCancel, onFinish }: CompanyForm
         {(props) => <ServiceCodeCombobox {...props} value={values.defaultServiceCode} onChange={(code) => set("defaultServiceCode", code)} />}
       </Field>
       {wizard && suggestedService && values.defaultServiceCode !== suggestedService.code && (
-        <div className="flex items-center justify-between gap-3 rounded-[10px] border border-accent-border bg-accent-surface px-3.5 py-2.5 sm:col-span-2">
+        <div className="flex items-center justify-between gap-3 rounded-[12px] border border-accent-border bg-accent-surface px-3.5 py-2.5 sm:col-span-2">
           <p className="min-w-0 text-[13px] text-text-2">{t("serviceSuggestion.text", { code: suggestedService.code, description: suggestedService.description })}</p>
           <Button variant="ghost" onClick={() => set("defaultServiceCode", suggestedService.code)}>{t("serviceSuggestion.use")}</Button>
         </div>

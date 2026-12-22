@@ -135,7 +135,7 @@ export default function IntegrationsPage() {
           )}
           <Card className="dash-in dash-in-2 overflow-hidden">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3.5 sm:px-5">
-              <h2 className="text-[14.5px] font-medium text-text">{t("sales.title")}</h2>
+              <h2 className="text-[14.5px] font-bold">{t("sales.title")}</h2>
               <div role="group" className="flex gap-1.5">
                 {([false, true] as const).map((attention) => (
                   <button

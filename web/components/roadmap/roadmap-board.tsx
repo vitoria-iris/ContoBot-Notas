@@ -52,10 +52,10 @@ export function RoadmapBoard({ items, interactive, onToggleLike, busyIds }: Road
         const cards = items.filter((item) => item.status === column);
         const headingId = `roadmap-col-${column}`;
         return (
-          <section key={column} aria-labelledby={headingId} className="flex min-w-0 flex-col gap-3 rounded-[12px] border border-border bg-surface/40 p-3">
+          <section key={column} aria-labelledby={headingId} className="flex min-w-0 flex-col gap-3 rounded-[18px] border border-border bg-cb-superficie p-3">
             <header className="flex items-center justify-between gap-2 px-1">
-              <h2 id={headingId} className="text-[14px] font-semibold text-text">{t(`columns.${column}`)}</h2>
-              <span aria-label={t("columnCount", { count: cards.length })} className="rounded-full border border-border-strong px-2 py-0.5 font-mono text-[11.5px] text-text-3">{cards.length}</span>
+              <h2 id={headingId} className="text-[14px] font-bold">{t(`columns.${column}`)}</h2>
+              <span aria-label={t("columnCount", { count: cards.length })} className="selo">{cards.length}</span>
             </header>
             {cards.length === 0 ? (
               <p className="px-1 py-3 text-[13px] text-text-4">{t("emptyColumn")}</p>
@@ -68,11 +68,11 @@ export function RoadmapBoard({ items, interactive, onToggleLike, busyIds }: Road
                   const liked = item.likedByMe === true;
                   // The heart answers a click only in the dashboard and only while the item is open.
                   const clickable = interactive && !launched && onToggleLike;
-                  const count = <span className="font-mono text-[12.5px] tabular-nums">{item.likes}</span>;
+                  const count = <span className="text-[12.5px] tabular-nums">{item.likes}</span>;
                   return (
                     <li key={item.id}>
-                      <article className="flex h-full flex-col gap-2 rounded-[10px] border border-border-strong bg-bg p-3.5">
-                        <h3 className="text-[14.5px] font-medium leading-snug text-text">{title}</h3>
+                      <article className="flex h-full flex-col gap-2 rounded-[12px] border border-border bg-surface p-3.5 shadow-cb-cartao">
+                        <h3 className="text-[14.5px] font-bold leading-snug">{title}</h3>
                         <p className="whitespace-pre-line break-words text-[13px] leading-relaxed text-text-3">{description}</p>
                         <footer className="mt-1 flex items-center justify-between gap-2">
                           {clickable ? (

@@ -54,7 +54,7 @@ export default function NfeNumberGapsPage() {
           <ul className="flex flex-col divide-y divide-border">
             {(gaps ?? []).map((gap) => (
               <li key={`${gap.companyId}-${gap.series}-${gap.start}`} className="flex flex-wrap items-center justify-between gap-3 p-4">
-                <div className="min-w-0"><p>{name(gap.companyId)}</p><p className="font-mono text-[13px] text-text-3">{t("seriesNumbers", { series: gap.series, range: range(gap) })}</p></div>
+                <div className="min-w-0"><p>{name(gap.companyId)}</p><p className="tabular-nums text-[13px] text-text-3">{t("seriesNumbers", { series: gap.series, range: range(gap) })}</p></div>
                 {canManage && <Button variant="secondary" onClick={() => open(gap)}>{t("inutilize")}</Button>}
               </li>
             ))}
@@ -64,11 +64,11 @@ export default function NfeNumberGapsPage() {
 
       {requests.length > 0 && (
         <Card className="flex flex-col gap-3 p-5">
-          <h2 className="font-medium">{t("requests")}</h2>
+          <h2 className="font-bold">{t("requests")}</h2>
           <ul className="flex flex-col divide-y divide-border">
             {requests.map((request) => (
               <li key={request.id} className="flex flex-wrap items-baseline justify-between gap-2 py-2">
-                <span className="font-mono text-[13px]">{name(request.companyId)} · {t("seriesNumbers", { series: request.series, range: range(request) })}</span>
+                <span className="tabular-nums text-[13px]">{name(request.companyId)} · {t("seriesNumbers", { series: request.series, range: range(request) })}</span>
                 <span className="text-sm text-text-3">{ts.has(request.status) ? ts(request.status) : request.status}</span>
               </li>
             ))}

@@ -49,8 +49,8 @@ export function ScheduleRuns({ scheduleId, type = "nfse" }: { scheduleId: string
 
   return (
     <div className="flex flex-col gap-2">
-      <h3 className="text-[13px] font-medium text-text-2">{t("title")}</h3>
-      <ul className="divide-y divide-border overflow-hidden rounded-[10px] border border-border">
+      <h3 className="text-[13px] font-bold text-text-2">{t("title")}</h3>
+      <ul className="divide-y divide-border overflow-hidden rounded-[18px] border border-border bg-surface shadow-cb-cartao">
         {runs.map((run) => (
           <li key={run.id} data-testid="schedule-run" className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 text-[13px]">
             <Badge variant={run.outcome === "issued" ? "accent" : "danger"}>{t(run.outcome)}</Badge>

@@ -186,7 +186,7 @@ export default function ApiKeysPage() {
     {
       id: "scope",
       header: t("table.scope"),
-      cell: (k) => <span className="font-mono text-[12px] text-text-2">{k.scope.replace("_", " ")}</span>,
+      cell: (k) => <span className="tabular-nums text-[12px] text-text-2">{k.scope.replace("_", " ")}</span>,
     },
     {
       id: "lastUsed",
@@ -260,7 +260,7 @@ export default function ApiKeysPage() {
             <Badge variant="accent">{tc("justNow")}</Badge>
           </div>
           <div className="flex w-full flex-col gap-2 sm:flex-row sm:items-center">
-            <code className="min-w-0 flex-1 overflow-x-auto rounded-[8px] border border-accent-border bg-bg px-3 py-2 font-mono text-[13.5px] text-accent">
+            <code className="min-w-0 flex-1 overflow-x-auto rounded-[12px] border border-accent-border bg-bg px-3 py-2 font-mono text-[13.5px] text-accent">
               {newKey.apiKey}
             </code>
             <Button variant="secondary" size="sm" onClick={handleCopy}>
@@ -293,8 +293,8 @@ export default function ApiKeysPage() {
       </Card>
 
       <Card className="dash-in dash-in-2 p-5">
-        <h2 className="mb-3 text-[14.5px] font-medium text-text">{t("authentication")}</h2>
-        <pre tabIndex={0} className="overflow-x-auto rounded-[9px] bg-bg p-4 font-mono text-[12.5px] leading-relaxed text-text-3">
+        <h2 className="mb-3 text-[14.5px] font-bold">{t("authentication")}</h2>
+        <pre tabIndex={0} className="overflow-x-auto rounded-[12px] border border-border bg-cb-superficie p-4 font-mono text-[12.5px] leading-relaxed text-text-3">
           <code>
             <span className="text-text-4">curl</span> <span className="text-text-2">-H</span>{" "}
             <span className="text-text">
@@ -393,7 +393,7 @@ export default function ApiKeysPage() {
             </div>
           )}
 
-          <p className="rounded-[9px] border border-danger-border bg-danger-surface px-3.5 py-3 text-[12.5px] text-danger">{t("modal.warning")}</p>
+          <p className="rounded-[12px] border border-danger-border bg-danger-surface px-3.5 py-3 text-[12.5px] text-danger">{t("modal.warning")}</p>
 
           <div className="flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end">
             <Button variant="secondary" onClick={closeModal}>

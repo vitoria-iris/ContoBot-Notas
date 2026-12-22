@@ -23,7 +23,7 @@ export function NfeScheduleOptions({ value, onChange, error }: Props) {
   const set = (patch: Partial<NfeWhen>) => onChange({ ...value, ...patch });
   return (
     <Card className="flex flex-col gap-4 p-5">
-      <h2 className="font-medium">{t("title")}</h2>
+      <h2 className="font-bold">{t("title")}</h2>
       <div role="radiogroup" aria-label={t("title")} className="flex flex-wrap gap-x-5 gap-y-2">
         {(["now", "once", "recurring"] as const).map((mode) => (
           <label key={mode} className="flex items-center gap-2 text-sm text-text">
@@ -46,11 +46,11 @@ export function NfeScheduleOptions({ value, onChange, error }: Props) {
               </Field>
             )}
             <Field label={t("firstDate")} hint={t("firstDateHint")} error={error} required>
-              {(c) => <input {...c} type="date" min={tomorrowInSaoPaulo()} value={value.firstDate} onChange={(e) => set({ firstDate: e.target.value })} />}
+              {(c) => <input {...c} className="field" type="date" min={tomorrowInSaoPaulo()} value={value.firstDate} onChange={(e) => set({ firstDate: e.target.value })} />}
             </Field>
             {value.mode === "recurring" && (
               <Field label={t("endsOn")} hint={t("endsOnHint")} optionalLabel={ts("form.optional")}>
-                {(c) => <input {...c} type="date" min={value.firstDate || tomorrowInSaoPaulo()} value={value.endsOn} onChange={(e) => set({ endsOn: e.target.value })} />}
+                {(c) => <input {...c} className="field" type="date" min={value.firstDate || tomorrowInSaoPaulo()} value={value.endsOn} onChange={(e) => set({ endsOn: e.target.value })} />}
               </Field>
             )}
           </div>

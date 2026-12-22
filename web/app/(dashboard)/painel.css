@@ -1,0 +1,248 @@
+/*
+ * Visual das telas do painel, igual ao do app ContoBot (referência: design/app-contobot/contobot-app.pen, no repositório
+ * do ContoBot). Carregado só pelo layout do painel, depois de globals.css: o site público não muda.
+ *
+ * As regras: palco cinza com painéis flutuantes; cartões brancos com uma linha e sombra curta; títulos de página em Plus
+ * Jakarta Sans, o resto em Inter; verde só na ação principal e no que está escolhido; fonte de código só em código.
+ */
+:root {
+  --surface: var(--cb-elevado);
+  --surface-alt: var(--cb-superficie);
+  --hover: var(--cb-superficie);
+  --info: color-mix(in srgb, var(--cb-m-azul) 82%, var(--cb-tinta));
+  --cb-sombra-cartao: 0 2px 8px rgba(11, 59, 60, 0.063);
+  --cb-sombra-painel: 0 8px 28px rgba(11, 59, 60, 0.078);
+}
+[data-theme="dark"] {
+  --cb-sombra-cartao: 0 2px 8px rgba(0, 0, 0, 0.3);
+  --cb-sombra-painel: 0 8px 28px rgba(0, 0, 0, 0.45);
+}
+
+body {
+  background: var(--cb-trilho);
+}
+
+/* Títulos: o da página em Plus Jakarta Sans; os de cartão e seção em Inter. */
+h2,
+h3,
+h4 {
+  font-family: var(--cb-fonte-texto);
+}
+
+/* globals.css pinta todos os contornos com a mesma cor, fora de camada, e isso vence a cor escolhida em cada peça
+   (contorno forte de campos e botões, verde do escolhido). Aqui ela volta a ser só o padrão. */
+*,
+*::before,
+*::after {
+  border-color: revert-layer;
+}
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    border-color: var(--cb-linha);
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    color: var(--cb-tinta);
+    font-weight: 700;
+  }
+}
+
+@layer components {
+  /* Botões. Sem variante, `btn-primary` e `btn-secondary` são o contorno; o verde fica para `btn-accent`. */
+  .btn {
+    min-height: 36px;
+    border: 1px solid var(--cb-linha-forte);
+    border-radius: 12px;
+    padding-inline: 16px;
+    background: var(--cb-elevado);
+    color: var(--cb-texto);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .btn:hover {
+    background: var(--cb-superficie);
+  }
+  .btn-sm {
+    min-height: 30px;
+    padding-inline: 12px;
+    font-size: 12.5px;
+  }
+  .btn-accent {
+    border-color: transparent;
+    background: var(--cb-primaria);
+    color: var(--cb-primaria-tinta);
+  }
+  .btn-accent:hover {
+    background: var(--cb-primaria-forte);
+  }
+  .btn-ghost {
+    border-color: transparent;
+    background: transparent;
+    color: var(--cb-primaria);
+  }
+  .btn-ghost:hover {
+    background: var(--cb-primaria-suave);
+    color: var(--cb-primaria);
+  }
+  .btn-danger {
+    color: var(--cb-erro);
+  }
+  .btn-danger:hover {
+    background: color-mix(in srgb, var(--cb-erro) 8%, var(--cb-elevado));
+  }
+
+  .field {
+    border-radius: 12px;
+    background-color: var(--cb-elevado);
+  }
+  .field[type="search"] {
+    border-radius: 999px;
+    padding-inline: 16px;
+  }
+  .field-label {
+    color: var(--cb-tinta);
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+
+  /* Rótulo curto sobre um valor ou grupo. */
+  .eyebrow {
+    color: var(--cb-texto-suave);
+    font-family: var(--cb-fonte-texto);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  .surface {
+    border-color: var(--cb-linha);
+    border-radius: 18px;
+    background: var(--cb-elevado);
+    box-shadow: var(--cb-sombra-cartao);
+  }
+  .premium-card {
+    box-shadow: var(--cb-sombra-cartao);
+  }
+  .banner {
+    border-radius: 14px;
+  }
+  .choice {
+    border-radius: 12px;
+  }
+  .row-hover:hover {
+    background: var(--cb-superficie);
+  }
+
+  /* Seletor em pílula: 7 dias / 30 dias, Brasil / Exterior. */
+  .seletor {
+    display: inline-flex;
+    border: 1px solid var(--cb-linha-forte);
+    border-radius: 999px;
+    padding: 2px;
+    background: var(--cb-elevado);
+  }
+  .seletor-item {
+    display: inline-flex;
+    min-height: 30px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    padding-inline: 14px;
+    color: var(--cb-texto);
+    cursor: pointer;
+    font-size: 12.5px;
+    font-weight: 500;
+    white-space: nowrap;
+    transition: background-color 0.15s, color 0.15s;
+  }
+  .seletor-item:hover {
+    color: var(--cb-tinta);
+  }
+  .seletor-item[data-ativo="true"] {
+    background: var(--cb-trilho);
+    color: var(--cb-tinta);
+    font-weight: 700;
+  }
+
+  /* Filtro em pílula: o escolhido em verde cheio. */
+  .pilula {
+    display: inline-flex;
+    min-height: 32px;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid var(--cb-linha-forte);
+    border-radius: 999px;
+    padding-inline: 13px;
+    background: var(--cb-elevado);
+    color: var(--cb-texto);
+    cursor: pointer;
+    font-size: 12.5px;
+    font-weight: 500;
+    white-space: nowrap;
+    transition: background-color 0.15s, color 0.15s;
+  }
+  .pilula:hover {
+    background: var(--cb-superficie);
+  }
+  .pilula[data-ativo="true"] {
+    border-color: transparent;
+    background: var(--cb-primaria);
+    color: var(--cb-primaria-tinta);
+    font-weight: 600;
+  }
+
+  /* Contador ao lado de um título. */
+  .selo {
+    display: inline-flex;
+    min-width: 22px;
+    height: 22px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    padding-inline: 7px;
+    background: var(--cb-linha);
+    color: var(--cb-texto);
+    font-size: 11px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Abas com sublinhado. */
+  .aba {
+    margin-bottom: -1px;
+    border-bottom: 2px solid transparent;
+    padding: 8px 4px;
+    color: var(--cb-texto);
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .aba:hover {
+    color: var(--cb-tinta);
+  }
+  .aba[aria-current="page"] {
+    border-color: var(--cb-primaria);
+    color: var(--cb-tinta);
+    font-weight: 700;
+  }
+}
+
+/* Alvos de toque maiores no celular (a regra de globals.css, depois das alturas daqui). */
+@media (pointer: coarse) {
+  .btn {
+    min-height: 44px;
+  }
+  .btn-sm {
+    min-height: 40px;
+  }
+  .seletor-item,
+  .pilula {
+    min-height: 40px;
+  }
+}

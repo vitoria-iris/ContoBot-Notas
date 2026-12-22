@@ -39,7 +39,7 @@ export function Topbar({ page, menuOpen, onMenuToggle }: TopbarProps) {
   };
 
   return (
-    <header className="sticky top-0 z-20 flex h-16 flex-none items-center justify-between bg-bg/80 lg:rounded-t-[20px] px-4 backdrop-blur-md supports-[backdrop-filter]:bg-bg/70 lg:px-8">
+    <header className="sticky top-0 z-20 flex h-16 flex-none items-center justify-between bg-bg/80 lg:rounded-t-[24px] px-4 backdrop-blur-md supports-[backdrop-filter]:bg-bg/70 lg:px-8">
       <div className="flex min-w-0 items-center gap-2">
         <button
           type="button"
@@ -51,13 +51,13 @@ export function Topbar({ page, menuOpen, onMenuToggle }: TopbarProps) {
         >
           <Menu size={19} aria-hidden />
         </button>
-        <nav aria-label={locale === "pt" ? "Caminho de navegação" : "Breadcrumb"} className="min-w-0 text-[14.5px]">
+        <nav aria-label={locale === "pt" ? "Caminho de navegação" : "Breadcrumb"} className="min-w-0 text-[13.5px]">
           <ol className="flex min-w-0 items-center">
             <li className="hidden text-text-3 sm:block">
               {t("Common.brand")}
               <span aria-hidden className="mx-2 text-text-5">/</span>
             </li>
-            <li aria-current="page" className="truncate font-medium text-text">
+            <li aria-current="page" className="truncate font-semibold text-cb-tinta">
               {page}
             </li>
           </ol>
@@ -70,7 +70,7 @@ export function Topbar({ page, menuOpen, onMenuToggle }: TopbarProps) {
         <Link
           href={`/${locale}/docs`}
           aria-label={t("Topbar.docsLabel")}
-          className="hidden min-h-9 items-center rounded-md px-2 font-mono text-xs text-text-3 transition-colors hover:text-text sm:flex"
+          className="hidden min-h-9 items-center rounded-md px-2 text-[13px] font-medium text-text-3 transition-colors hover:text-text sm:flex"
         >
           {t("Topbar.docs")}
         </Link>

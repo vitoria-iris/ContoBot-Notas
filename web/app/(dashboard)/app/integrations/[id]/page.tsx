@@ -87,7 +87,7 @@ export default function IntegrationDetailPage() {
 
       {waitingSecret && secretField && (
         <Card className="flex flex-col gap-3 p-5">
-          <h2 className="font-medium">{t("wizard.awaitingSecret.title")}</h2>
+          <h2 className="font-bold">{t("wizard.awaitingSecret.title")}</h2>
           <p className="text-[13.5px] text-text-3">{t("wizard.awaitingSecret.detailBody")}</p>
           <WebhookSecretForm connectionId={connection.id} field={secretField} onActivated={setConnection} />
         </Card>
@@ -106,12 +106,12 @@ export default function IntegrationDetailPage() {
       )}
 
       <Card className="flex flex-col gap-4 p-5">
-        <h2 className="font-medium">{t("detail.settings.title")}</h2>
+        <h2 className="font-bold">{t("detail.settings.title")}</h2>
         <ConnectionSettings connectionId={connection.id} canManage={canManage} />
       </Card>
 
       <Card className="flex flex-col gap-4 p-5">
-        <h2 className="font-medium">{t("detail.tabs.connection")}</h2>
+        <h2 className="font-bold">{t("detail.tabs.connection")}</h2>
         <ConnectionInfo connection={connection} provider={provider} companyName={companyName} />
         <ConnectionCredentials connection={connection} provider={provider} canManage={canManage} onUpdated={setConnection} />
       </Card>

@@ -103,7 +103,7 @@ export default function AdminRoadmapPage() {
       {error && <p role="alert" className="banner banner-danger">{error}</p>}
 
       <section aria-labelledby="roadmap-queue" className="flex flex-col gap-3">
-        <h2 id="roadmap-queue" className="text-[16px] font-semibold text-text">{t("queueTitle")}</h2>
+        <h2 id="roadmap-queue" className="text-[14.5px] font-bold">{t("queueTitle")}</h2>
         {loading ? (
           <DataTableSkeleton label={t("queueTitle")} />
         ) : failed ? (
@@ -130,7 +130,7 @@ export default function AdminRoadmapPage() {
 
       <section aria-labelledby="roadmap-all" className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 id="roadmap-all" className="text-[16px] font-semibold text-text">{t("listTitle")}</h2>
+          <h2 id="roadmap-all" className="text-[14.5px] font-bold">{t("listTitle")}</h2>
           <Select aria-label={t("filterLabel")} value={filter} onChange={(e) => setFilter(e.target.value as PlatformRoadmapStatus | "all")} className="w-auto min-w-40">
             <option value="all">{t("filterAll")}</option>
             {ROADMAP_STATUSES.map((s) => <option key={s} value={s}>{t(`status.${s}`)}</option>)}

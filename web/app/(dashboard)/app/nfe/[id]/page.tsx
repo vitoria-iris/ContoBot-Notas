@@ -136,7 +136,7 @@ export default function NfeDetailPage() {
         <div><p className="eyebrow">{consumerNote ? t("consumer") : t("recipient")}</p><p>{nfe.recipient?.name || t("consumerAnonymous")}</p>{nfe.recipient?.taxId && <p className="text-sm text-text-3">{nfe.recipient.taxId}</p>}</div>
         <div><p className="eyebrow">{t("amount")}</p><p>{money(nfe.totals.vNF)}</p></div>
         {!consumerNote && <div><p className="eyebrow">{t("natOp")}</p><p>{nfe.natOp}</p></div>}
-        <div><p className="eyebrow">{t("numberSeries")}</p><p className="font-mono">{nfe.number ? `${nfe.number} / ${nfe.series}` : "—"}</p></div>
+        <div><p className="eyebrow">{t("numberSeries")}</p><p className="tabular-nums">{nfe.number ? `${nfe.number} / ${nfe.series}` : "—"}</p></div>
         <div className="sm:col-span-2"><p className="eyebrow">{t("accessKey")}</p><p className="select-all break-all font-mono text-[13px]">{nfe.accessKey ?? "—"}</p></div>
         <div><p className="eyebrow">{t("protocol")}</p><p className="font-mono text-[13px]">{nfe.protocol ?? "—"}</p></div>
         <div><p className="eyebrow">{t("authorizedAt")}</p><p>{date(nfe.authorizedAt)}</p></div>
@@ -146,19 +146,19 @@ export default function NfeDetailPage() {
       </Card>
 
       <Card className="flex flex-col gap-3 p-5">
-        <h2 className="font-medium">{t("items")}</h2>
+        <h2 className="font-bold">{t("items")}</h2>
         <ul className="flex flex-col divide-y divide-border">
           {nfe.items.map((item) => (
             <li key={item.nItem} className="flex flex-wrap items-baseline justify-between gap-2 py-2">
-              <div className="min-w-0"><p>{item.description}</p><p className="font-mono text-[12px] text-text-4">{item.code} · NCM {item.ncm} · CFOP {item.cfop}</p></div>
-              <p className="font-mono text-sm text-text-2">{Number(item.quantity)} {item.unit} × {money(item.unitPrice)} = {money(item.total)}</p>
+              <div className="min-w-0"><p>{item.description}</p><p className="tabular-nums text-[12px] text-text-4">{item.code} · NCM {item.ncm} · CFOP {item.cfop}</p></div>
+              <p className="tabular-nums text-sm text-text-2">{Number(item.quantity)} {item.unit} × {money(item.unitPrice)} = {money(item.total)}</p>
             </li>
           ))}
         </ul>
       </Card>
 
       <Card className="flex flex-col gap-4 p-5">
-        <h2 className="font-medium">{t("documents")}</h2>
+        <h2 className="font-bold">{t("documents")}</h2>
         <div className="flex flex-wrap gap-3">
           {consumerNote ? (
             <>
@@ -183,7 +183,7 @@ export default function NfeDetailPage() {
       </Card>
 
       <Card className="flex flex-col gap-5 p-5">
-        <h2 className="font-medium">{t("events")}</h2>
+        <h2 className="font-bold">{t("events")}</h2>
         <NfeTimeline entries={timeline} />
       </Card>
 

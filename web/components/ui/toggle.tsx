@@ -26,20 +26,20 @@ function Toggle({ checked, onChange, label, description, disabled }: ToggleProps
         disabled={disabled}
         onClick={() => onChange(!checked)}
         className={cn(
-          "relative inline-flex h-[24px] w-[42px] shrink-0 cursor-pointer items-center rounded-full transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-50",
+          "relative inline-flex h-[20px] w-[35px] shrink-0 cursor-pointer items-center rounded-full transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-50",
           checked ? "bg-accent" : "bg-border-strong"
         )}
       >
         <span
           aria-hidden
           className={cn(
-            "inline-block h-[18px] w-[18px] rounded-full shadow-sm transition-transform duration-200",
-            checked ? "translate-x-[21px] bg-bg" : "translate-x-[3px] bg-text-3"
+            "inline-block h-[15px] w-[15px] rounded-full bg-white shadow-sm transition-transform duration-200",
+            checked ? "translate-x-[17.5px]" : "translate-x-[2.5px]"
           )}
         />
       </button>
       <div className="flex flex-col gap-0.5">
-        <span id={`${id}-label`} className="text-[13.5px] leading-tight text-text">
+        <span id={`${id}-label`} className="text-[13px] font-semibold leading-tight text-cb-tinta">
           {label}
         </span>
         {description && (

@@ -26,7 +26,7 @@ type Step = "email" | "code";
 const PERK_KEYS = ["nfse", "multiCompany", "automation", "simpleApi"] as const;
 
 const socialBtn =
-  "group relative flex items-center justify-center gap-2.5 w-full rounded-[10px] border border-text/[0.09] bg-text/[0.03] px-4 py-3 text-[14px] font-medium text-text transition-[color,background-color,border-color,opacity,transform,box-shadow] hover:border-text/20 hover:bg-text/[0.06] active:scale-[0.99] cursor-pointer";
+  "group relative flex items-center justify-center gap-2.5 w-full rounded-[12px] border border-border-strong bg-surface px-4 py-2.5 text-[13.5px] font-semibold text-text transition-[color,background-color,border-color,opacity,transform,box-shadow] hover:bg-cb-superficie active:scale-[0.99] cursor-pointer";
 
 function ErrorBox({ message }: { message: string }) {
   return (
@@ -34,7 +34,7 @@ function ErrorBox({ message }: { message: string }) {
       role="alert"
       initial={{ opacity: 0, y: -4 }}
       animate={{ opacity: 1, y: 0 }}
-      className="mb-4 flex w-full items-start gap-2.5 rounded-[10px] border border-danger-border bg-danger-surface px-4 py-3"
+      className="mb-4 flex w-full items-start gap-2.5 rounded-[12px] border border-danger-border bg-danger-surface px-4 py-3"
     >
       <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-danger/20 text-[10px] font-bold text-danger">
         !
@@ -159,31 +159,18 @@ function LoginPageContent() {
         : t("loginSubtitle");
 
   return (
-    <div className="grid min-h-screen grid-cols-1 bg-bg font-sans text-text lg:grid-cols-[1fr_480px]">
+    <div className="grid min-h-screen grid-cols-1 bg-cb-trilho font-sans text-text lg:grid-cols-[1fr_480px]">
       {/* Left column -- form */}
       <div className="relative flex flex-col items-center justify-center overflow-hidden p-6 sm:p-12">
-        {/* atmosphere */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 opacity-60"
-          style={{
-            backgroundImage:
-              "linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px)",
-            backgroundSize: "44px 44px",
-            maskImage: "radial-gradient(ellipse 60% 55% at 50% 42%, black, transparent 75%)",
-            WebkitMaskImage: "radial-gradient(ellipse 60% 55% at 50% 42%, black, transparent 75%)",
-          }}
-        />
-
         <div className="relative flex w-full max-w-[400px] flex-col items-center">
           <Link href="/" aria-label={tCommon("brand")} className="mb-9 transition-opacity hover:opacity-80">
             <ContoBotWordmark size={17} />
           </Link>
 
-          <div className="w-full rounded-2xl border border-text/[0.07] bg-cb-elevado p-6 shadow-cb sm:p-8">
+          <div className="w-full rounded-[24px] border border-border bg-cb-elevado p-6 shadow-cb-painel sm:p-8">
             {/* Mode switch */}
             {step === "email" && (
-              <div className="relative mb-7 grid grid-cols-2 rounded-full border border-text/[0.07] bg-surface p-1">
+              <div className="relative mb-7 grid grid-cols-2 rounded-full border border-border-strong bg-surface p-[2px]">
                 {(["signup", "login"] as const).map((m) => (
                   <button
                     key={m}
@@ -191,15 +178,15 @@ function LoginPageContent() {
                     onClick={() => changeMode(m)}
                     disabled={loading}
                     className={cn(
-                      "relative rounded-full py-2 text-[13px] font-medium transition-colors cursor-pointer",
-                      mode === m ? "text-text" : "text-text-3 hover:text-text-2"
+                      "relative rounded-full py-1.5 text-[13px] font-semibold transition-colors cursor-pointer",
+                      mode === m ? "text-cb-tinta" : "text-text-3 hover:text-text-2"
                     )}
                   >
                     {mode === m && (
                       <motion.span
                         layoutId="auth-mode"
                         transition={{ type: "spring", stiffness: 420, damping: 34 }}
-                        className="absolute inset-0 rounded-full bg-cb-elevado shadow-[inset_0_1px_0_var(--border)]"
+                        className="absolute inset-0 rounded-full bg-cb-trilho"
                       />
                     )}
                     <span className="relative">
@@ -218,7 +205,7 @@ function LoginPageContent() {
                 exit={{ opacity: 0, y: -6 }}
                 transition={{ duration: 0.2, ease: "easeOut" }}
               >
-                <h1 className="mb-2 text-center text-[23px] font-semibold tracking-[-0.03em]">
+                <h1 className="mb-2 text-center text-[23px] font-bold tracking-[-0.02em]">
                   {title}
                 </h1>
                 <p className="mx-auto mb-7 max-w-[320px] text-center text-[14px] leading-relaxed text-text-3">
@@ -262,7 +249,7 @@ function LoginPageContent() {
                     {/* Divider */}
                     <div className="mb-6 flex w-full items-center gap-4">
                       <div className="h-px flex-1 bg-text/[0.07]" />
-                      <span className="font-mono text-[11px] tracking-wide text-text-5">
+                      <span className="text-[12px] text-text-3">
                         {tCommon("or")}
                       </span>
                       <div className="h-px flex-1 bg-text/[0.07]" />
@@ -281,7 +268,7 @@ function LoginPageContent() {
                           handleSendCode();
                         }
                       }}
-                      className="mb-4 w-full rounded-[10px] border border-text/[0.09] bg-surface px-4 py-3 text-[14.5px] text-text outline-none transition-[border-color,box-shadow,background-color] placeholder:text-text-5 focus:border-accent/60 focus:shadow-[0_0_0_4px_rgba(52,211,153,0.08)]"
+                      className="mb-4 w-full rounded-[12px] border border-border-strong bg-surface px-4 py-3 text-[14px] text-text outline-none transition-[border-color,box-shadow,background-color] placeholder:text-text-5 focus:border-accent/60 focus:shadow-[0_0_0_3px_color-mix(in_srgb,var(--accent)_18%,transparent)]"
                     />
 
                     {error && <ErrorBox message={error} />}
@@ -290,7 +277,7 @@ function LoginPageContent() {
                       type="button"
                       onClick={handleSendCode}
                       disabled={loading || !email.trim() || waitSeconds > 0}
-                      className="w-full cursor-pointer rounded-[10px] bg-accent p-3 text-center text-[14.5px] font-medium text-cb-primaria-tinta shadow-[inset_0_-1px_0_rgba(0,0,0,0.15)] transition-[color,background-color,border-color,opacity,transform,box-shadow] hover:opacity-90 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40"
+                      className="w-full cursor-pointer rounded-[12px] bg-accent p-3 text-center text-[14px] font-semibold text-cb-primaria-tinta transition-[color,background-color,border-color,opacity,transform,box-shadow] hover:bg-cb-primaria-forte active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       {loading ? t("magicLink.sending") : t("magicLink.sendCode")}
                     </button>
@@ -312,12 +299,12 @@ function LoginPageContent() {
                             <div
                               key={i}
                               className={cn(
-                                "flex h-14 items-center justify-center rounded-[10px] border bg-surface font-mono text-[22px] font-medium transition-[color,background-color,border-color,opacity,transform,box-shadow]",
+                                "flex h-14 items-center justify-center rounded-[12px] border bg-surface tabular-nums text-[22px] font-bold text-cb-tinta transition-[color,background-color,border-color,opacity,transform,box-shadow]",
                                 current
-                                  ? "border-accent/70 shadow-[0_0_0_4px_rgba(52,211,153,0.08)]"
+                                  ? "border-accent/70 shadow-[0_0_0_3px_color-mix(in_srgb,var(--accent)_18%,transparent)]"
                                   : filled
                                     ? "border-text/20"
-                                    : "border-text/[0.09]"
+                                    : "border-border-strong"
                               )}
                             >
                               {code[i] ?? (
@@ -351,7 +338,7 @@ function LoginPageContent() {
                       type="button"
                       onClick={() => void handleVerifyCode()}
                       disabled={loading || code.length !== 6 || expired || cookieIssued}
-                      className="mb-4 w-full cursor-pointer rounded-[10px] bg-accent p-3 text-center text-[14.5px] font-medium text-cb-primaria-tinta transition-[color,background-color,border-color,opacity,transform,box-shadow] hover:opacity-90 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40"
+                      className="mb-4 w-full cursor-pointer rounded-[12px] bg-accent p-3 text-center text-[14px] font-semibold text-cb-primaria-tinta transition-[color,background-color,border-color,opacity,transform,box-shadow] hover:bg-cb-primaria-forte active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       {loading ? t("magicLink.sending") : t("magicLink.verifyCode")}
                     </button>
@@ -397,24 +384,14 @@ function LoginPageContent() {
       </div>
 
       {/* Right column -- value panel */}
-      <div className="relative hidden flex-col justify-center gap-8 overflow-hidden border-l border-border bg-surface-alt p-12 lg:flex">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 opacity-50"
-          style={{
-            backgroundImage: "radial-gradient(var(--border) 1px, transparent 1px)",
-            backgroundSize: "20px 20px",
-            maskImage: "linear-gradient(to bottom, black, transparent 60%)",
-            WebkitMaskImage: "linear-gradient(to bottom, black, transparent 60%)",
-          }}
-        />
+      <div className="relative hidden flex-col justify-center gap-8 overflow-hidden border-l border-border bg-cb-superficie p-12 lg:flex">
 
         <div className="relative flex flex-col gap-8">
           <div className="flex flex-col gap-4">
-            <span className="w-fit rounded-full border border-accent/30 bg-accent/10 px-3 py-1 font-mono text-[10.5px] tracking-[0.12em] text-accent">
+            <span className="w-fit rounded-full bg-accent-surface px-3 py-1 text-[11.5px] font-semibold text-accent">
               {t("freeCreditsTag")}
             </span>
-            <h2 className="text-[30px] font-semibold leading-[1.15] tracking-[-0.035em]">
+            <h2 className="font-cb-titulo text-[27px] font-bold leading-[1.2] tracking-[-0.02em]">
               {t("headline")}
             </h2>
           </div>
@@ -428,13 +405,13 @@ function LoginPageContent() {
                 transition={{ delay: 0.1 + i * 0.07, duration: 0.4, ease: "easeOut" }}
                 className="flex gap-3.5"
               >
-                <span className="mt-0.5 flex h-5 w-5 flex-none items-center justify-center rounded-full border border-accent/30 bg-accent/10">
+                <span className="mt-0.5 flex h-5 w-5 flex-none items-center justify-center rounded-full bg-accent-surface">
                   <svg viewBox="0 0 16 16" className="h-3 w-3 text-accent" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                     <path d="M3 8.5l3.2 3L13 4.5" />
                   </svg>
                 </span>
                 <div>
-                  <p className="mb-0.5 text-[14px] font-medium text-text">
+                  <p className="mb-0.5 text-[13.5px] font-bold text-cb-tinta">
                     {t(`perks.${key}.title`)}
                   </p>
                   <p className="text-[13px] leading-relaxed text-text-3">
@@ -446,10 +423,10 @@ function LoginPageContent() {
           </div>
 
           {/* Code snippet */}
-          <div className="overflow-hidden rounded-xl border border-text/[0.07] bg-surface">
+          <div className="overflow-hidden rounded-[18px] border border-border bg-surface shadow-cb-cartao">
             <div className="flex items-center gap-2 border-b border-text/[0.06] px-4 py-2.5">
               <span className="h-2 w-2 rounded-full bg-accent" />
-              <span className="font-mono text-[10px] tracking-[0.12em] text-text-4">
+              <span className="text-[12px] font-medium text-text-3">
                 {t("afterSignup")}
               </span>
             </div>

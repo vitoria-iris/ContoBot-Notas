@@ -34,21 +34,12 @@ export function EnvSwitch({ value, onChange, highlight }: EnvSwitchProps) {
       onKeyDown={onKeyDown}
       data-env-state={value}
       data-highlight={highlight ? "true" : undefined}
-      className={`relative grid h-9 grid-cols-2 items-center rounded-full border border-border bg-surface-alt p-[3px] shadow-[inset_0_1px_2px_rgba(0,0,0,0.5)] ${highlight ? "animate-pulse ring-2 ring-accent" : ""}`}
+      className={`relative grid h-9 grid-cols-2 items-center rounded-full border border-border-strong bg-surface p-[2px] ${highlight ? "animate-pulse ring-2 ring-accent" : ""}`}
     >
-      {/* Ambient glow that follows the active environment */}
-      <span
-        aria-hidden
-        className={`pointer-events-none absolute inset-0 rounded-full transition-opacity duration-500 ${
-          isLive ? "opacity-100" : "opacity-0"
-        }`}
-        style={{ boxShadow: "0 0 18px -4px color-mix(in oklch, var(--accent) 45%, transparent)" }}
-      />
-
       {/* Sliding thumb */}
       <span
         aria-hidden
-        className="pointer-events-none absolute inset-y-[3px] left-[3px] w-[calc(50%-3px)] rounded-full border transition-[transform,background-color,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.34,1.4,0.5,1)] motion-reduce:transition-none"
+        className="pointer-events-none absolute inset-y-[2px] left-[2px] w-[calc(50%-2px)] rounded-full border transition-[transform,background-color,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.34,1.4,0.5,1)] motion-reduce:transition-none"
         style={{
           transform: isLive ? "translateX(100%)" : "translateX(0)",
           backgroundColor: isLive
@@ -57,7 +48,6 @@ export function EnvSwitch({ value, onChange, highlight }: EnvSwitchProps) {
           borderColor: isLive
             ? "color-mix(in oklch, var(--accent) 50%, transparent)"
             : "color-mix(in oklch, var(--warn) 40%, transparent)",
-          boxShadow: "inset 0 1px 0 var(--border), 0 2px 6px rgba(0,0,0,0.4)",
         }}
       />
 
@@ -75,7 +65,7 @@ export function EnvSwitch({ value, onChange, highlight }: EnvSwitchProps) {
             aria-checked={active}
             tabIndex={active ? 0 : -1}
             onClick={() => onChange(env)}
-            className={`relative z-10 flex h-full cursor-pointer items-center justify-center gap-1.5 rounded-full px-3 text-[11px] font-medium uppercase tracking-[0.08em] transition-colors duration-200 sm:min-w-[5.5rem] ${
+            className={`relative z-10 flex h-full cursor-pointer items-center justify-center gap-1.5 rounded-full px-3 text-[12.5px] font-semibold transition-colors duration-200 sm:min-w-[5.5rem] ${
               active ? tone : "text-text-3 hover:text-text-2"
             }`}
           >

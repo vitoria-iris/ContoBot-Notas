@@ -131,7 +131,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
       <Sidebar activePath={pathname} open={sidebarOpen} onClose={closeSidebar} closeButtonRef={closeButtonRef} />
 
-      <div className="flex min-w-0 flex-1 flex-col bg-bg lg:rounded-[20px] lg:shadow-[var(--cb-sombra)]">
+      <div className="flex min-w-0 flex-1 flex-col bg-bg lg:rounded-[24px] lg:border lg:border-border lg:shadow-cb-painel">
         <Topbar page={page} menuOpen={sidebarOpen} onMenuToggle={() => setOpenAt(pathname)} />
         <main
           id="main"

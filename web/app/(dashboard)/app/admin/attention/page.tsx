@@ -17,7 +17,7 @@ function Section({ title, items, emptyText }: { title: string; items: Item[]; em
   const tc = useTranslations("Admin.common");
   return (
     <Card className="overflow-hidden">
-      <h2 className="border-b border-border px-5 py-3.5 text-[15px] font-semibold text-text">{title}</h2>
+      <h2 className="border-b border-border px-5 py-3.5 text-[14.5px] font-bold">{title}</h2>
       {items.length === 0 ? (
         <p className="px-5 py-6 text-[13.5px] text-text-3">{emptyText}</p>
       ) : (

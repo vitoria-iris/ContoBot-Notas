@@ -74,7 +74,7 @@ export function InvoiceTable({ invoices, emptyText, loading, maxRows, timeAgoT }
           {(inv.status === "rejected" || inv.status === "failed") && (inv.lastErrorMessage || inv.lastErrorCode) ? (
             <span className="truncate text-[12px] font-normal text-danger">{invoiceError(inv.lastErrorCode, inv.lastErrorMessage)}</span>
           ) : (
-            <span className="truncate font-mono text-[12px] font-normal text-text-4">
+            <span className="truncate tabular-nums text-[11.5px] font-normal text-text-3">
               {rowReference(inv, tOrigin)}
             </span>
           )}
@@ -86,13 +86,13 @@ export function InvoiceTable({ invoices, emptyText, loading, maxRows, timeAgoT }
       id: "number",
       header: t("table.number"),
       align: "right",
-      cell: (inv) => <span className="font-mono text-[13px] text-text-3">{inv.nfseNumber ?? "—"}</span>,
+      cell: (inv) => <span className="tabular-nums text-[13px] text-text-3">{inv.nfseNumber ?? "—"}</span>,
     },
     {
       id: "amount",
       header: t("table.amount"),
       align: "right",
-      cell: (inv) => <span className="font-mono text-[13px] text-text-2">{currency.format(inv.amount)}</span>,
+      cell: (inv) => <span className="tabular-nums text-[13px] text-text-2">{currency.format(inv.amount)}</span>,
     },
     {
       id: "status",

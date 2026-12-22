@@ -33,7 +33,7 @@ export function ProfileNamePrompt() {
       <div className="flex flex-1 items-center justify-center overflow-y-auto px-5 py-10">
         <div className="flex w-full max-w-[460px] flex-col gap-6">
           <div className="flex flex-col gap-2">
-            <h1 id="name-prompt-title" className="text-balance text-[28px] font-semibold leading-[1.1] tracking-tight">{t("promptTitle")}</h1>
+            <h1 id="name-prompt-title" className="text-balance text-[28px] font-bold leading-[1.1] tracking-tight">{t("promptTitle")}</h1>
             <p className="text-pretty text-[15px] leading-relaxed text-text-3">{t("promptBody")}</p>
           </div>
           <NameForm submitLabel={t("continue")} />

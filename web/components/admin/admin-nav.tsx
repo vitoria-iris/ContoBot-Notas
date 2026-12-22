@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { cn } from "@/lib/utils";
 import { useDeploymentConfig } from "@/lib/deployment-config-context";
 
 const TABS = [
@@ -27,7 +26,7 @@ export function AdminNav() {
 
   return (
     <nav aria-label={t("navLabel")} className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-      <ul className="flex w-max min-w-full gap-1.5 border-b border-border pb-3">
+      <ul className="flex w-max min-w-full gap-5 border-b border-border">
         {tabs.map(({ key, href }) => {
           const active = isActive(href);
           return (
@@ -35,10 +34,7 @@ export function AdminNav() {
               <Link
                 href={href}
                 aria-current={active ? "page" : undefined}
-                className={cn(
-                  "block whitespace-nowrap rounded-full border px-3.5 py-1.5 text-[13px] transition-colors",
-                  active ? "border-accent-border bg-accent-surface text-text" : "border-transparent text-text-3 hover:text-text",
-                )}
+                className="aba block"
               >
                 {t(`nav.${key}`)}
               </Link>

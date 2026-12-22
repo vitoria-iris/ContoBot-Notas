@@ -48,7 +48,7 @@ export function ConnectionRow({ row, isAdmin, locale, onRevoke }: { row: McpConn
   return (
     <li className={cn("grid grid-cols-[minmax(0,1fr)_auto] gap-x-6 gap-y-3 px-5 py-4 @4xl:items-center", CONNECTION_GRID, row.revoked && "opacity-60")}>
       <div className="order-1 flex min-w-0 items-center gap-3 @4xl:order-none">
-        <span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] border border-border bg-surface text-text-3"><Bot size={17} /></span>
+        <span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center rounded-[12px] border border-border bg-surface text-text-3"><Bot size={17} /></span>
         <div className="min-w-0">
           <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px] font-medium">
             <span className="truncate">{row.client_name}</span>

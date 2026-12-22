@@ -159,14 +159,14 @@ export function NfceForm({ companies, initial, resubmitId }: NfceFormProps) {
       </Card>
 
       <Card className="flex flex-col gap-4 p-5">
-        <h2 className="font-medium">{t("items")}</h2>
+        <h2 className="font-bold">{t("items")}</h2>
         <p className="text-sm text-text-3">{tf("taxNotice")}</p>
         <NfeItemsEditor companyId={form.companyId} items={form.items} onChange={setItems} errors={errors} defaultCsosn={settings?.defaultCsosn} defaultPCredSN={settings?.pCredSN} />
-        <p className="text-right text-sm text-text-2">{tf("totalPreview")}: <strong className="font-mono">{money(total)}</strong></p>
+        <p className="text-right text-sm text-text-2">{tf("totalPreview")}: <strong className="tabular-nums">{money(total)}</strong></p>
       </Card>
 
       <Card className="flex flex-col gap-4 p-5">
-        <h2 className="font-medium">{tf("payments.title")}</h2>
+        <h2 className="font-bold">{tf("payments.title")}</h2>
         {form.payments.map((payment, index) => (
           <div key={index} className="flex flex-col gap-3">
             <div className="grid items-start gap-3 sm:grid-cols-[1fr_1fr_auto]">
@@ -204,7 +204,7 @@ export function NfceForm({ companies, initial, resubmitId }: NfceFormProps) {
       </Card>
 
       <Card className="grid items-start gap-4 p-5 sm:grid-cols-6">
-        <h2 className="font-medium sm:col-span-6">{delivery ? t("consumerRequired") : t("consumerOptional")}</h2>
+        <h2 className="font-bold sm:col-span-6">{delivery ? t("consumerRequired") : t("consumerOptional")}</h2>
         <Field className="sm:col-span-3" label={tf("taxId")} hint={t("taxIdHint")} error={err("recipient.taxId")} optionalLabel={delivery ? undefined : tf("optional")} required={delivery}>{(c) => <Input {...c} inputMode="text" autoComplete="off" placeholder={tf("taxIdPlaceholder")} value={form.consumer.taxId} onChange={(e) => setConsumer({ taxId: maskTaxId(e.target.value) })} />}</Field>
         <Field className="sm:col-span-3" label={tf("name")} error={err("recipient.name")} optionalLabel={delivery ? undefined : tf("optional")} required={delivery}>{(c) => <Input {...c} maxLength={60} placeholder={tf("namePlaceholder")} value={form.consumer.name} onChange={(e) => setConsumer({ name: e.target.value })} />}</Field>
         {autofilled && <p role="status" className="text-[12.5px] text-text-3 sm:col-span-6">{tf(`autofilled.${autofilled}`)}</p>}

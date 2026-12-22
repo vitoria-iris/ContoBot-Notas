@@ -8,7 +8,7 @@ interface CardProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 const variantStyles: Record<CardVariant, string> = {
-  default: "border border-transparent bg-surface",
+  default: "border border-border bg-surface shadow-cb-cartao",
   accent: "border border-accent-border bg-accent-surface",
 };
 

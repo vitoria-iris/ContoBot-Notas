@@ -39,7 +39,7 @@ function UnsubscribeContent() {
       <Card className="flex w-full max-w-[460px] flex-col gap-4 p-6" aria-live="polite">
         <div className="flex items-center gap-2 text-text-2">
           <MailX className="h-4 w-4" aria-hidden />
-          <h1 className="text-[15px] font-medium text-text">{t("title")}</h1>
+          <h1 className="text-[15px] font-bold">{t("title")}</h1>
         </div>
         {state === "ask" && <p className="text-[13.5px] text-text-3">{t("ask")}</p>}
         {state === "working" && <p className="text-[13.5px] text-text-3">{t("working")}</p>}

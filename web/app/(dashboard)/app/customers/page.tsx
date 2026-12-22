@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { Contact } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { DataTable, DataTableSkeleton, type Column } from "@/components/ui/data-table";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Field, Input } from "@/components/ui/input";
@@ -170,10 +171,10 @@ export default function CustomersPage() {
 
   const columns: Column<SavedCustomer>[] = [
     { id: "name", header: t("columns.name"), primary: true, cell: (c) => <span className="font-medium text-text">{c.name}</span> },
-    { id: "taxId", header: t("columns.taxId"), cell: (c) => <span className="font-mono text-[13px] tabular-nums text-text-2">{customerDocument(c, t("noNif"))}</span> },
+    { id: "taxId", header: t("columns.taxId"), cell: (c) => <span className="whitespace-nowrap text-[13px] tabular-nums text-text-2">{customerDocument(c, t("noNif"))}</span> },
     { id: "companies", header: t("columns.companies"), hideOnMobile: true, cell: (c) => <span className="text-[13px] text-text-3">{(c.companyIds ?? []).length > 0 ? (c.companyIds ?? []).map(companyName).join(", ") : "—"}</span> },
     { id: "email", header: t("columns.email"), hideOnMobile: true, cell: (c) => <span className="text-[13px] text-text-3">{c.email ?? "—"}</span> },
-    { id: "lastUsed", header: t("columns.lastUsed"), cell: (c) => <span className="text-[13px] text-text-4">{formatDate(c.lastUsedAt, locale)}</span> },
+    { id: "lastUsed", header: t("columns.lastUsed"), cell: (c) => <span className="whitespace-nowrap text-[13px] text-text-3">{formatDate(c.lastUsedAt, locale)}</span> },
     ...(canEdit ? [{
       id: "actions", header: t("columns.actions"), action: true, align: "right" as const,
       cell: (c: SavedCustomer) => (
@@ -221,14 +222,14 @@ export default function CustomersPage() {
         />
       ) : (
         <>
-          <DataTable columns={columns} rows={rows} rowKey={(c) => c.id} caption={t("title")} />
+          <Card className="overflow-hidden"><DataTable columns={columns} rows={rows} rowKey={(c) => c.id} caption={t("title")} /></Card>
           {nextCursor && <Button variant="ghost" onClick={() => void loadMore()} loading={loadingMore}>{t("loadMore")}</Button>}
         </>
       )}
 
       <Modal open={editing !== null} onClose={() => setEditing(null)} title={t("edit.title")}>
         <form onSubmit={(event) => void save(event)} className="flex flex-col gap-4">
-          <p className="font-mono text-[13px] tabular-nums text-text-3">{editing ? customerDocument(editing, t("noNif")) : ""}</p>
+          <p className="text-[13px] tabular-nums text-text-3">{editing ? customerDocument(editing, t("noNif")) : ""}</p>
           <Field label={t("columns.name")} required error={formError ?? undefined}>
             {(c) => <input {...c} type="text" className="field" maxLength={300} value={form.name} onChange={(event) => setForm((f) => ({ ...f, name: event.target.value }))} autoComplete="off" required />}
           </Field>
@@ -277,7 +278,7 @@ export default function CustomersPage() {
                   <label key={company.id} className="flex cursor-pointer items-center gap-3 rounded-lg px-2 py-2 text-[13px] hover:bg-active">
                     <input type="checkbox" checked={checked} disabled={linkBusy !== null} onChange={() => void toggleLink(company.id)} />
                     <span className="min-w-0 flex-1 truncate text-text-2">{company.tradeName || company.legalName}</span>
-                    <span className="font-mono text-[12px] tabular-nums text-text-4">{company.taxId}</span>
+                    <span className="text-[12px] tabular-nums text-text-4">{company.taxId}</span>
                   </label>
                 );
               })}

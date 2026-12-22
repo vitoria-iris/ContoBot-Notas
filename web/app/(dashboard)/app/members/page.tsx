@@ -136,12 +136,12 @@ export default function MembersPage() {
       primary: true,
       cell: (m) => (
         <div className="flex min-w-0 items-center gap-3">
-          <span aria-hidden className="flex h-8 w-8 flex-none items-center justify-center rounded-full border border-border-strong bg-active font-mono text-[12px] text-text-2">
+          <span aria-hidden className="flex h-8 w-8 flex-none items-center justify-center rounded-full border border-border-strong bg-active text-[12px] font-bold text-cb-tinta">
             {(m.name || m.email).slice(0, 1).toUpperCase()}
           </span>
           <div className="flex min-w-0 flex-col">
             {m.name && <span className="truncate text-text">{m.name}</span>}
-            <span className={`truncate font-mono text-[12px] ${m.name ? "font-normal text-text-4" : "text-text"}`}>{m.email}</span>
+            <span className={`truncate text-[12px] ${m.name ? "font-normal text-text-4" : "text-text"}`}>{m.email}</span>
           </div>
         </div>
       ),
@@ -183,7 +183,7 @@ export default function MembersPage() {
       cell: (i) => (
         <div className="flex min-w-0 flex-col">
           {i.name && <span className="truncate text-text">{i.name}</span>}
-          <span className={`truncate font-mono text-[12px] ${i.name ? "font-normal text-text-4" : "text-text"}`}>{i.email}</span>
+          <span className={`truncate text-[12px] ${i.name ? "font-normal text-text-4" : "text-text"}`}>{i.email}</span>
         </div>
       ),
     },

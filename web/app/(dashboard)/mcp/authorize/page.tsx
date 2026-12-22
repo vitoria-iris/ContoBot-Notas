@@ -123,7 +123,7 @@ function AuthorizeContent() {
           <span className={cn("flex h-11 w-11 items-center justify-center rounded-full", allowed ? "bg-accent-surface text-accent" : "bg-danger-surface text-danger")}>
             {allowed ? <Check size={22} aria-hidden /> : <X size={22} aria-hidden />}
           </span>
-          <h1 className="text-[18px] font-medium">{allowed ? t("allowedTitle") : t("deniedTitle")}</h1>
+          <h1 className="text-[18px] font-bold">{allowed ? t("allowedTitle") : t("deniedTitle")}</h1>
           <p className="text-sm text-text-3">{allowed ? t("allowedBody") : t("deniedBody")}</p>
           {allowed && <p className="text-[13px] text-text-3">{t("allowedHint")}</p>}
           <div className="mt-2 flex flex-wrap justify-center gap-2">
@@ -163,7 +163,7 @@ function AuthorizeContent() {
         <div className="flex items-start gap-3">
           <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent-surface text-accent"><ShieldCheck size={18} aria-hidden /></span>
           <div className="flex flex-col gap-1">
-            <h1 className="text-[17px] font-medium leading-snug">{t("wants", { name: context.client.name })}</h1>
+            <h1 className="text-[17px] font-bold leading-snug">{t("wants", { name: context.client.name })}</h1>
             <p className="text-[13px] text-text-3">{t("returnTo", { host: context.redirect_host })}</p>
           </div>
         </div>
@@ -201,7 +201,7 @@ function AuthorizeContent() {
               const grantable = selectedTenant?.allowed_optional_scopes?.includes(scope.name) ?? false;
               const tools = TOOL_GROUPS[scope.name as keyof typeof TOOL_GROUPS];
               return (
-                <label key={scope.name} className={cn("flex cursor-pointer items-start gap-3 rounded-[10px] border px-3 py-2.5 text-sm", grantedExtras.includes(scope.name) ? "border-accent-border bg-accent-surface" : "border-border", !grantable && "cursor-not-allowed opacity-50")}>
+                <label key={scope.name} className={cn("flex cursor-pointer items-start gap-3 rounded-[12px] border px-3 py-2.5 text-sm", grantedExtras.includes(scope.name) ? "border-accent-border bg-accent-surface" : "border-border", !grantable && "cursor-not-allowed opacity-50")}>
                   <input
                     type="checkbox"
                     className="mt-1"
@@ -227,7 +227,7 @@ function AuthorizeContent() {
             return (
               <label
                 key={tenant.id}
-                className={cn("flex cursor-pointer items-center gap-3 rounded-[10px] border px-3 py-2.5 text-sm", selected === tenant.id ? "border-accent-border bg-accent-surface" : "border-border", !allowed && "cursor-not-allowed opacity-50")}
+                className={cn("flex cursor-pointer items-center gap-3 rounded-[12px] border px-3 py-2.5 text-sm", selected === tenant.id ? "border-accent-border bg-accent-surface" : "border-border", !allowed && "cursor-not-allowed opacity-50")}
               >
                 <input type="radio" name="tenant" value={tenant.id} checked={selected === tenant.id} disabled={!allowed} onChange={() => setSelected(tenant.id)} />
                 <span className="flex flex-col">
@@ -242,7 +242,7 @@ function AuthorizeContent() {
         <fieldset className="flex flex-col gap-2">
           <legend className="mb-1 text-[13px] font-medium">{t("environment")}</legend>
           {(["test", "live"] as const).map((value) => (
-            <label key={value} className={cn("flex cursor-pointer items-start gap-3 rounded-[10px] border px-3 py-2.5 text-sm", environment === value ? "border-accent-border bg-accent-surface" : "border-border")}>
+            <label key={value} className={cn("flex cursor-pointer items-start gap-3 rounded-[12px] border px-3 py-2.5 text-sm", environment === value ? "border-accent-border bg-accent-surface" : "border-border")}>
               <input type="radio" name="environment" value={value} checked={environment === value} onChange={() => setEnvironment(value)} className="mt-1" />
               <span className="flex flex-col">
                 <span>{t(value === "test" ? "envTest" : "envLive")}</span>

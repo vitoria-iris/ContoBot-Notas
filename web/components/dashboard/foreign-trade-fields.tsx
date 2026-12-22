@@ -35,9 +35,9 @@ export function ForeignTradeFields({ value, onChange, apiErrors = {} }: Props) {
   );
 
   return (
-    <section aria-labelledby="foreign-trade-title" className="flex flex-col gap-4 rounded-[10px] border border-border-strong p-4">
+    <section aria-labelledby="foreign-trade-title" className="flex flex-col gap-4 rounded-[12px] border border-border-strong p-4">
       <div className="flex flex-col gap-1">
-        <h3 id="foreign-trade-title" className="text-[14px] font-semibold text-text-1">{t("title")}</h3>
+        <h3 id="foreign-trade-title" className="text-[14px] font-bold text-text-1">{t("title")}</h3>
         <p className="text-[13px] text-text-3">{t("intro")}</p>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
@@ -55,12 +55,12 @@ export function ForeignTradeFields({ value, onChange, apiErrors = {} }: Props) {
           )}
         </Field>
         <Field label={t("amountInCurrency")} error={error("amountInCurrency")} required hint={t("amountInCurrencyHint")}>
-          {(c) => <input {...c} type="text" inputMode="decimal" className="field font-mono" maxLength={20} value={value.amountInCurrency} onChange={text("amountInCurrency")} autoComplete="off" required />}
+          {(c) => <input {...c} type="text" inputMode="decimal" className="field tabular-nums" maxLength={20} value={value.amountInCurrency} onChange={text("amountInCurrency")} autoComplete="off" required />}
         </Field>
       </div>
       {value.currency === OTHER_CURRENCY && (
         <Field label={t("currencyCode")} error={error("currencyOther")} required hint={t("currencyCodeHint")}>
-          {(c) => <input {...c} type="text" inputMode="numeric" className="field font-mono" maxLength={3} value={value.currencyOther} onChange={digits("currencyOther", 3)} autoComplete="off" required />}
+          {(c) => <input {...c} type="text" inputMode="numeric" className="field tabular-nums" maxLength={3} value={value.currencyOther} onChange={digits("currencyOther", 3)} autoComplete="off" required />}
         </Field>
       )}
       {select("supportMechanismProvider", t("supportMechanismProvider"), SUPPORT_MECHANISMS_PROVIDER)}
@@ -68,20 +68,20 @@ export function ForeignTradeFields({ value, onChange, apiErrors = {} }: Props) {
       {select("temporaryGoodsMovement", t("temporaryGoodsMovement"), TEMPORARY_GOODS)}
       {value.temporaryGoodsMovement === "2" && (
         <Field label={t("importDeclarationNumber")} error={error("importDeclarationNumber")} required>
-          {(c) => <input {...c} type="text" className="field font-mono" maxLength={15} value={value.importDeclarationNumber} onChange={text("importDeclarationNumber")} autoComplete="off" required />}
+          {(c) => <input {...c} type="text" className="field tabular-nums" maxLength={15} value={value.importDeclarationNumber} onChange={text("importDeclarationNumber")} autoComplete="off" required />}
         </Field>
       )}
       {value.temporaryGoodsMovement === "3" && (
         <Field label={t("exportRegistrationNumber")} error={error("exportRegistrationNumber")} required>
-          {(c) => <input {...c} type="text" className="field font-mono" maxLength={14} value={value.exportRegistrationNumber} onChange={text("exportRegistrationNumber")} autoComplete="off" required />}
+          {(c) => <input {...c} type="text" className="field tabular-nums" maxLength={14} value={value.exportRegistrationNumber} onChange={text("exportRegistrationNumber")} autoComplete="off" required />}
         </Field>
       )}
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label={t("invoiceNumber")} error={error("invoiceNumber")} optionalLabel={t("optional")}>
-          {(c) => <input {...c} type="text" inputMode="numeric" className="field font-mono" maxLength={20} value={value.invoiceNumber} onChange={digits("invoiceNumber", 20)} autoComplete="off" />}
+          {(c) => <input {...c} type="text" inputMode="numeric" className="field tabular-nums" maxLength={20} value={value.invoiceNumber} onChange={digits("invoiceNumber", 20)} autoComplete="off" />}
         </Field>
         <Field label={t("exchangeContractNumber")} error={error("exchangeContractNumber")} optionalLabel={t("optional")}>
-          {(c) => <input {...c} type="text" inputMode="numeric" className="field font-mono" maxLength={20} value={value.exchangeContractNumber} onChange={digits("exchangeContractNumber", 20)} autoComplete="off" />}
+          {(c) => <input {...c} type="text" inputMode="numeric" className="field tabular-nums" maxLength={20} value={value.exchangeContractNumber} onChange={digits("exchangeContractNumber", 20)} autoComplete="off" />}
         </Field>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
@@ -94,7 +94,7 @@ export function ForeignTradeFields({ value, onChange, apiErrors = {} }: Props) {
           )}
         </Field>
         <Field label={t("resultCountry")} error={error("resultCountry")} optionalLabel={t("optional")} hint={t("resultCountryHint")}>
-          {(c) => <input {...c} type="text" className="field font-mono uppercase" maxLength={2} value={value.resultCountry} onChange={text("resultCountry")} autoComplete="off" />}
+          {(c) => <input {...c} type="text" className="field tabular-nums uppercase" maxLength={2} value={value.resultCountry} onChange={text("resultCountry")} autoComplete="off" />}
         </Field>
       </div>
     </section>

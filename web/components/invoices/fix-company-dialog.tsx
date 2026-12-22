@@ -40,7 +40,7 @@ export function FixCompanyDialog({ company, fixes, open, onClose, onFixed }: { c
         {fixes.includes("municipality_code") && (
           <form onSubmit={saveCode} className="flex flex-col gap-3" aria-busy={busy}>
             <Field label={t("municipalityCode")} hint={t("municipalityHint")} required>
-              {(props) => <input {...props} type="text" inputMode="numeric" className="field font-mono tabular-nums" maxLength={7} value={code} onChange={(event) => setCode(maskDigits(7)(event.target.value))} disabled={busy} />}
+              {(props) => <input {...props} type="text" inputMode="numeric" className="field tabular-nums" maxLength={7} value={code} onChange={(event) => setCode(maskDigits(7)(event.target.value))} disabled={busy} />}
             </Field>
             {error && <p role="alert" className="banner banner-danger">{error}</p>}
             <Button type="submit" variant="accent" loading={busy} className="sm:self-end">{t("save")}</Button>
@@ -48,7 +48,7 @@ export function FixCompanyDialog({ company, fixes, open, onClose, onFixed }: { c
         )}
         {fixes.includes("certificate") && (
           <section className="flex flex-col gap-3">
-            <h3 className="font-medium">{t("certificate")}</h3>
+            <h3 className="font-bold">{t("certificate")}</h3>
             <CertificateUpload companyId={company.id} onUploaded={() => void refresh().catch(() => onClose())} />
           </section>
         )}

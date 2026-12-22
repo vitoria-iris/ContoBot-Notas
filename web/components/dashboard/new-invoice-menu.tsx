@@ -21,10 +21,10 @@ export function NewInvoiceMenu() {
   return (
     <details className="relative">
       <summary className="btn btn-accent cursor-pointer list-none"><Plus size={15} aria-hidden />{t("newInvoice")}</summary>
-      <div role="menu" aria-label={t("newChoose")} className="absolute right-0 z-10 mt-2 flex min-w-60 flex-col gap-1 rounded-[12px] border border-border bg-surface p-2 shadow-lg">
-        {service && <Link role="menuitem" href="/app/invoices/new" className="rounded-md px-3 py-2 text-sm hover:bg-text/5">{t("newService")}</Link>}
-        {product && <Link role="menuitem" href="/app/nfe/new" className="rounded-md px-3 py-2 text-sm hover:bg-text/5">{t("newProduct")}</Link>}
-        {consumer && <Link role="menuitem" href="/app/nfe/new?type=nfce" className="rounded-md px-3 py-2 text-sm hover:bg-text/5">{t("newConsumer")}</Link>}
+      <div role="menu" aria-label={t("newChoose")} className="absolute right-0 z-10 mt-2 flex min-w-60 flex-col gap-1 rounded-[14px] border border-border bg-surface p-1.5 shadow-cb-grande">
+        {service && <Link role="menuitem" href="/app/invoices/new" className="rounded-[10px] px-3 py-2 text-[13px] font-medium hover:bg-text/5">{t("newService")}</Link>}
+        {product && <Link role="menuitem" href="/app/nfe/new" className="rounded-[10px] px-3 py-2 text-[13px] font-medium hover:bg-text/5">{t("newProduct")}</Link>}
+        {consumer && <Link role="menuitem" href="/app/nfe/new?type=nfce" className="rounded-[10px] px-3 py-2 text-[13px] font-medium hover:bg-text/5">{t("newConsumer")}</Link>}
       </div>
     </details>
   );

@@ -91,7 +91,7 @@ export function TaxResults({ calculation, items }: { calculation: TaxCalculation
       {error && <p role="alert" className="text-[12.5px] text-danger">{error}{pcredMissing && companyId && <> <Link href={`/app/companies/${companyId}`} className="underline">{t("pcredLink")}</Link></>}</p>}
       {result && (stale
         ? <p role="status" className="text-[12.5px] text-text-4">{ts("stale")}</p>
-        : <section aria-label={t("title")} className="flex flex-col gap-3 rounded-[10px] border border-border-soft p-3.5 text-[13px]">
+        : <section aria-label={t("title")} className="flex flex-col gap-3 rounded-[12px] border border-border-soft p-3.5 text-[13px]">
             <Result te={te} data={result} items={items} money={money} percent={percent} />
             <p className="text-[12px] text-text-4">{t("disclaimer")}</p>
           </section>)}
@@ -128,16 +128,16 @@ function Result({ te, data, items, money, percent }: { te: ReturnType<typeof use
         return (
           <section key={item.nItem} aria-label={t("item", { number: item.nItem, description: items[index]?.description ?? "" })} className="flex flex-col gap-1.5 border-b border-border-soft pb-3 text-[13px]">
             <p className="font-medium">{t("item", { number: item.nItem, description: items[index]?.description ?? "" })}</p>
-            <p className="text-text-2">{t("itemTotal")}: <span className="font-mono">{money(item.vProd)}</span></p>
+            <p className="text-text-2">{t("itemTotal")}: <span className="tabular-nums">{money(item.vProd)}</span></p>
             {approx ? (
               <div className="text-text-2">
-                <p>{t("approx")}: <strong className="font-mono">{money(approx.total)}</strong> ({t("percent", { percent: percent(approx.percent) })})</p>
+                <p>{t("approx")}: <strong className="tabular-nums">{money(approx.total)}</strong> ({t("percent", { percent: percent(approx.percent) })})</p>
                 <p className="text-[12.5px] text-text-3">{t("federal")} {money(approx.federal)} · {t("state")} {money(approx.state)} · {t("municipal")} {money(approx.municipal)}</p>
                 <p className="text-[12.5px] text-text-3">{t("source", { source: approx.source, version: approx.version })}</p>
               </div>
             ) : <p className="text-[12.5px] text-text-3">{item.warnings.some((w) => warningParts(w).code === "IBPT_TABLE_UNAVAILABLE") ? t("ibptUnavailable") : t("noApprox")}</p>}
             {credit !== null && credit > 0 && (
-              <p className="text-text-2">{t("credit", { csosn: item.icmsSn.csosn })}: <strong className="font-mono">{money(credit)}</strong>{num(item.icmsSn.pCredSN) !== null && <span className="text-text-3"> ({t("creditRate", { rate: num(item.icmsSn.pCredSN) ?? 0 })})</span>}</p>
+              <p className="text-text-2">{t("credit", { csosn: item.icmsSn.csosn })}: <strong className="tabular-nums">{money(credit)}</strong>{num(item.icmsSn.pCredSN) !== null && <span className="text-text-3"> ({t("creditRate", { rate: num(item.icmsSn.pCredSN) ?? 0 })})</span>}</p>
             )}
             {ibs.length > 0 && <p className="text-[12.5px] text-text-3">{t("ibsCbs")}: {ibs.map(([k, v]) => `${k} ${v}`).join(" · ")}</p>}
             {item.warnings.filter((warning) => !isMeiWarningCode(warningParts(warning).code)).filter((warning) => !(approx === null && warningParts(warning).code === "IBPT_TABLE_UNAVAILABLE")).map((warning, i) => <p key={`${warningParts(warning).code}-${i}`} role="note" className="text-[12.5px] text-warn">{warningText(warning)}</p>)}
@@ -146,9 +146,9 @@ function Result({ te, data, items, money, percent }: { te: ReturnType<typeof use
       })}
       <div className="flex flex-col gap-1 text-[13px] text-text-2">
         <p className="font-medium">{t("totals")}</p>
-        <p>{t("totalProducts")}: <span className="font-mono">{money(data.totals.vProd)}</span></p>
-        {totalApprox !== null && <p>{t("totalApprox")}: <span className="font-mono">{money(totalApprox)}</span>{totalPercent !== null && <span className="text-text-3"> ({t("percent", { percent: percent(totalPercent) })})</span>}</p>}
-        {totalCredit !== null && totalCredit > 0 && <p>{t("totalCredit")}: <span className="font-mono">{money(totalCredit)}</span></p>}
+        <p>{t("totalProducts")}: <span className="tabular-nums">{money(data.totals.vProd)}</span></p>
+        {totalApprox !== null && <p>{t("totalApprox")}: <span className="tabular-nums">{money(totalApprox)}</span>{totalPercent !== null && <span className="text-text-3"> ({t("percent", { percent: percent(totalPercent) })})</span>}</p>}
+        {totalCredit !== null && totalCredit > 0 && <p>{t("totalCredit")}: <span className="tabular-nums">{money(totalCredit)}</span></p>}
         {totalIbs.length > 0 && <p className="text-[12.5px] text-text-3">{t("ibsCbs")}: {totalIbs.map(([k, v]) => `${k} ${v}`).join(" · ")}</p>}
       </div>
       <MeiLimitNotice warnings={data.warnings} />

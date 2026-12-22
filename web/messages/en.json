@@ -149,7 +149,7 @@
       "admin": "Admin"
     },
     "selfHosted": "Self-hosted",
-    "account": "ACCOUNT",
+    "account": "Account",
     "balance": "BALANCE",
     "buyCredits": "Buy credits →",
     "signOut": "Sign out",
@@ -1006,7 +1006,7 @@
     },
     "freeCreditsTag": "5 INVOICES FREE",
     "headline": "From first integration to tax invoice in minutes.",
-    "afterSignup": "AFTER SIGNUP",
+    "afterSignup": "After signup",
     "footerNote": "No credit card required. No contract. Your first 5 invoices are free.",
     "magicLink": {
       "sendCode": "Send code",
@@ -1495,11 +1495,11 @@
     "add": "New company",
     "createHint": "Full company creation form coming soon. Backend integration is not yet available.",
     "table": {
-      "name": "NAME",
-      "taxId": "TAX ID",
-      "city": "CITY",
-      "status": "STATUS",
-      "created": "CREATED"
+      "name": "Name",
+      "taxId": "Tax ID",
+      "city": "City",
+      "status": "Status",
+      "created": "Created"
     },
     "listTitle": "Companies",
     "empty": "No companies registered.",

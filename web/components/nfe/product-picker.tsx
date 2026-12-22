@@ -58,7 +58,7 @@ export function ProductPicker({ products, onPick }: Props) {
         />
       </div>
       {open && (
-        <ul id={listId} role="listbox" aria-label={t("useSaved")} className="absolute left-0 right-0 z-30 mt-1.5 max-h-72 overflow-y-auto overscroll-contain rounded-[11px] border border-border-strong bg-surface p-1 shadow-[0_12px_32px_-8px_rgba(0,0,0,0.7)]">
+        <ul id={listId} role="listbox" aria-label={t("useSaved")} className="absolute left-0 right-0 z-30 mt-1.5 max-h-72 overflow-y-auto overscroll-contain rounded-[12px] border border-border-strong bg-surface p-1 shadow-[0_12px_32px_-8px_rgba(0,0,0,0.7)]">
           {items.length === 0 && <li role="presentation" className="px-3 py-4 text-center text-[13px] text-text-4">{t("noSavedMatch")}</li>}
           {items.map((product, index) => (
             <li
@@ -71,7 +71,7 @@ export function ProductPicker({ products, onPick }: Props) {
               className={`flex cursor-pointer items-baseline gap-3 rounded-lg px-2.5 py-2 text-[13px] ${index === active ? "bg-active" : ""}`}
             >
               <span className="min-w-0 flex-1 truncate text-text-2">{product.description}</span>
-              {product.code && <span className="flex-none font-mono text-[12px] text-text-4">{product.code}</span>}
+              {product.code && <span className="flex-none tabular-nums text-[12px] text-text-4">{product.code}</span>}
             </li>
           ))}
         </ul>

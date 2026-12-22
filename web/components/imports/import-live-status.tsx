@@ -25,7 +25,7 @@ export function ImportLiveStatus({ updatedAt, changedAt, reconnecting }: { updat
 
   return (
     <div role="status" aria-live="polite" className="flex flex-col gap-1">
-      <p className="inline-flex items-center gap-2 font-mono text-[12px] text-text-3">
+      <p className="inline-flex items-center gap-2 tabular-nums text-[12px] text-text-3">
         <span aria-hidden className="relative flex h-2 w-2">
           {!reconnecting && <span className="absolute inline-flex h-full w-full rounded-full bg-ok/60 motion-safe:animate-ping" />}
           <span className={cn("relative inline-flex h-2 w-2 rounded-full", reconnecting ? "bg-warn" : "bg-ok")} />

@@ -173,7 +173,7 @@ function Summary({ plan }: { plan: BillingPlan | null }) {
         : rows.map(([label, value], i) => (
             <motion.div key={label} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.08 * i, duration: 0.4 }}>
               <dt className="eyebrow mb-1.5">{label}</dt>
-              <dd className="font-mono text-[15px] text-text tabular-nums">{value}</dd>
+              <dd className="text-[15px] text-text tabular-nums">{value}</dd>
             </motion.div>
           ))}
     </dl>
@@ -236,7 +236,7 @@ function Confirmation() {
         <div className="relative flex flex-col items-center px-6 pb-9 pt-10 text-center sm:px-10">
           <Seal state={state} />
           <p className={cn("eyebrow mt-7", failed ? "text-warn" : "text-accent")}>{t("eyebrow")}</p>
-          <h1 className="mt-3 text-balance text-[28px] font-semibold leading-[1.1] tracking-[-0.035em] text-text sm:text-[32px]">{t(headline)}</h1>
+          <h1 className="mt-3 text-balance text-[28px] font-bold leading-[1.1] tracking-[-0.035em] sm:text-[32px]">{t(headline)}</h1>
           <p className="mt-3 max-w-[40ch] text-pretty text-[14.5px] leading-relaxed text-text-3">{t(body)}</p>
         </div>
 

@@ -18,7 +18,7 @@ function Avatar({ initial, size = "md", className }: AvatarProps) {
   return (
     <div
       className={cn(
-        "inline-flex items-center justify-center rounded-full bg-track font-mono font-medium text-text-3 select-none shrink-0",
+        "inline-flex items-center justify-center rounded-full bg-track font-bold text-cb-tinta select-none shrink-0",
         sizeStyles[size],
         className
       )}

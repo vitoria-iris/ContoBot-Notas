@@ -68,7 +68,7 @@ function CycleToggle({ cycle, onChange }: { cycle: BillingCycle; onChange: (c: B
           )}
         >
           {t(`cycle.${value}`)}
-          {value === "annual" && <span className="font-mono text-[10px] font-semibold">{t("cycle.annualBadge")}</span>}
+          {value === "annual" && <span className="text-[10.5px] font-semibold">{t("cycle.annualBadge")}</span>}
         </button>
       ))}
     </div>
@@ -134,13 +134,13 @@ function FeaturedOption({
   const planPct = option.totalCents > 0 ? (planCents / option.totalCents) * 100 : 0;
 
   return (
-    <div data-testid="featured-plan" className="relative rounded-[16px] border border-accent/40 bg-accent-surface p-6 @lg:p-9">
+    <div data-testid="featured-plan" className="relative rounded-[18px] border border-accent/40 bg-accent-surface p-6 @lg:p-9">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <span className="whitespace-nowrap font-mono text-[12px] tracking-[0.14em] text-text">{plan ? t(`plans.${plan.slug}.name`) : t("featured.avulsoName")}</span>
+        <span className="whitespace-nowrap text-[13.5px] font-bold text-cb-tinta">{plan ? t(`plans.${plan.slug}.name`) : t("featured.avulsoName")}</span>
         {plan && BADGED_PLANS.has(plan.slug) && (
-          <span className="whitespace-nowrap rounded-full border border-accent/60 px-2 py-0.5 font-mono text-[10px] font-semibold text-accent">{t(`plans.${plan.slug}.badge`)}</span>
+          <span className="whitespace-nowrap rounded-full border border-accent/60 px-2 py-0.5 text-[10.5px] font-semibold text-accent">{t(`plans.${plan.slug}.badge`)}</span>
         )}
-        {isCurrent && (<span className="shrink-0 whitespace-nowrap rounded-full bg-accent px-2.5 py-1 font-mono text-[10px] font-semibold tracking-[0.08em] text-cb-primaria-tinta">
+        {isCurrent && (<span className="shrink-0 whitespace-nowrap rounded-full bg-accent px-2.5 py-1 text-[10.5px] font-semibold text-cb-primaria-tinta">
           {t("currentPlan")}
         </span>)}
       </div>
@@ -204,12 +204,12 @@ function Ladder({ activeKey, cycle, currentSlug, onPick }: { activeKey: string; 
   const rowCls = (on: boolean) =>
     cn("flex w-full items-center justify-between gap-4 rounded-[12px] border px-5 py-4 text-left transition-colors", on ? "border-accent/30 bg-text/[0.04]" : "border-transparent hover:bg-text/[0.03]");
   return (
-    <div className="rounded-[16px] border border-text/10 p-4 @lg:p-6">
-      <p className="px-2 pb-3 font-mono text-[11px] tracking-[0.14em] text-text-3">{t("featured.allPlans")}</p>
+    <div className="rounded-[18px] border border-border bg-surface p-4 @lg:p-6">
+      <p className="px-2 pb-3 text-[12px] font-semibold text-text-3">{t("featured.allPlans")}</p>
       <div className="flex flex-col gap-1">
         <button type="button" data-plan="avulso" aria-current={activeKey === "avulso"} onClick={() => onPick(SLIDER_MIN)} className={rowCls(activeKey === "avulso")}>
           <span>
-            <span className="block font-mono text-[12px] tracking-[0.14em] text-text">{t("featured.avulsoName")}</span>
+            <span className="block text-[13.5px] font-bold text-cb-tinta">{t("featured.avulsoName")}</span>
             <span className="mt-1 block text-[13px] text-text-3">{t("featured.avulsoBestFor")}</span>
           </span>
           <span className="text-right text-[15px] font-semibold text-text tabular-nums">{formatBRL(AVULSO_UNIT_CENTS)}<span className="block text-[11px] font-normal text-text-3">{t("featured.perNote")}</span></span>
@@ -218,8 +218,8 @@ function Ladder({ activeKey, cycle, currentSlug, onPick }: { activeKey: string; 
           <button key={plan.slug} type="button" data-plan={plan.slug} aria-current={activeKey === plan.slug} onClick={() => onPick(plan.credits)} className={rowCls(activeKey === plan.slug)}>
             <span>
               <span className="flex flex-wrap items-center gap-2">
-                <span className="font-mono text-[12px] tracking-[0.14em] text-text">{t(`plans.${plan.slug}.name`)}</span>
-                {BADGED_PLANS.has(plan.slug) && <span className="rounded-full border border-accent/60 px-2 py-0.5 font-mono text-[10px] font-semibold text-accent">{t(`plans.${plan.slug}.badge`)}</span>}
+                <span className="text-[13.5px] font-bold text-cb-tinta">{t(`plans.${plan.slug}.name`)}</span>
+                {BADGED_PLANS.has(plan.slug) && <span className="rounded-full border border-accent/60 px-2 py-0.5 text-[10.5px] font-semibold text-accent">{t(`plans.${plan.slug}.badge`)}</span>}
                 {plan.slug === currentSlug && <span className="text-[11px] text-accent">{t("currentPlan")}</span>}
               </span>
               <span className="mt-1 block text-[13px] text-text-3">{t("notesPerMonth", { count: nf.format(plan.credits) })}</span>
@@ -276,7 +276,7 @@ export function PlanPicker({
       </div>
 
       <div className="mx-auto mt-10 max-w-[820px]">
-        <p className="text-center font-mono text-[11px] uppercase tracking-[0.16em] text-text-3">{t("calculator.title")}</p>
+        <p className="text-center tabular-nums text-[11px] text-text-3">{t("calculator.title")}</p>
         <div className="mt-4 flex items-baseline justify-center gap-3">
           <input
             type="text"
@@ -332,7 +332,7 @@ export function PlanPicker({
                   type="button"
                   onClick={() => setNotes(Math.round((z.from + (next?.from ?? SLIDER_MAX)) / 2))}
                   style={{ left: thumbOffset((z.startPos + z.endPos) / 2) }}
-                  className={cn("absolute top-0 -translate-x-1/2 whitespace-nowrap font-mono text-[10px] tracking-[0.12em] transition-colors", zoneKey(z.slug) === active ? "text-accent" : "text-text-4 hover:text-text-3")}
+                  className={cn("absolute top-0 -translate-x-1/2 whitespace-nowrap tabular-nums text-[10px] transition-colors", zoneKey(z.slug) === active ? "text-accent" : "text-text-4 hover:text-text-3")}
                 >
                   {zoneName(z.slug)}
                 </button>
@@ -343,7 +343,7 @@ export function PlanPicker({
                 key={m.pos}
                 aria-hidden
                 style={{ left: thumbOffset(m.pos) }}
-                className={cn("absolute top-[18px] flex flex-col gap-1 font-mono text-[10px] tabular-nums text-text-4", m.edge === "start" ? "items-start" : m.edge === "end" ? "-translate-x-full items-end" : "-translate-x-1/2 items-center")}
+                className={cn("absolute top-[18px] flex flex-col gap-1 text-[10px] tabular-nums text-text-4", m.edge === "start" ? "items-start" : m.edge === "end" ? "-translate-x-full items-end" : "-translate-x-1/2 items-center")}
               >
                 <i className="block h-1.5 w-px bg-text/20" />
                 {m.label}

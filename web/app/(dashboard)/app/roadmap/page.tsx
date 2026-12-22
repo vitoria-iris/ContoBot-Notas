@@ -67,7 +67,7 @@ export default function RoadmapPage() {
         <RoadmapBoard items={items} interactive onToggleLike={toggleLike} busyIds={busy} />
       )}
       <section aria-labelledby="roadmap-mine" className="flex flex-col gap-3">
-        <h2 id="roadmap-mine" className="text-[16px] font-semibold text-text">{t("mine.title")}</h2>
+        <h2 id="roadmap-mine" className="text-[14.5px] font-bold">{t("mine.title")}</h2>
         {mine.length === 0 ? (
           <p className="text-[13.5px] text-text-3">{t("mine.empty")}</p>
         ) : (

@@ -46,7 +46,7 @@ export function ManualReviewActions({ invoiceIds, onDone, dpsUsedByOther = false
   return (
     <section aria-labelledby="manual-review-title" className="banner banner-warn flex flex-col gap-3">
       <div className="flex flex-col gap-1">
-        <h2 id="manual-review-title" className="font-medium text-text">{t("title", { count })}</h2>
+        <h2 id="manual-review-title" className="font-bold">{t("title", { count })}</h2>
         <p className="text-sm text-text-2">{dpsUsedByOther ? t("dpsUsed.why") : t("why", { count })}</p>
       </div>
       <ul className="flex flex-col gap-1 text-[13px] text-text-2">

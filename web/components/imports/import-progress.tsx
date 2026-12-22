@@ -81,7 +81,7 @@ export function ImportProgress({ job, onRefresh, onAnother, live }: { job: Impor
     <div className="flex max-w-[680px] flex-col gap-8">
       <div className="flex flex-col gap-3">
         <div>
-          <h2 className="text-[22px] font-semibold tracking-tight text-text">{title}</h2>
+          <h2 className="text-[22px] font-bold tracking-tight">{title}</h2>
           <p className="mt-1.5 text-[14.5px] text-text-3">{body}</p>
         </div>
         {running && live && <ImportLiveStatus updatedAt={live.updatedAt} changedAt={live.changedAt} reconnecting={live.reconnecting} />}
@@ -100,7 +100,7 @@ export function ImportProgress({ job, onRefresh, onAnother, live }: { job: Impor
           {stats.map(([label, value]) => (
             <div key={label}>
               <dt className="text-[12.5px] text-text-3">{label}</dt>
-              <dd className="text-[20px] font-medium tabular-nums text-text">{value}</dd>
+              <dd className="text-[20px] font-bold tabular-nums text-text">{value}</dd>
             </div>
           ))}
         </dl>
@@ -110,7 +110,7 @@ export function ImportProgress({ job, onRefresh, onAnother, live }: { job: Impor
         {amounts.map((amount) => (
           <div key={amount.key} data-testid={`amount-${amount.key}`} className="flex flex-col gap-1.5 bg-surface px-5 py-4">
             <span className="text-[12.5px] text-text-3">{amount.label}</span>
-            <span className={`font-mono text-[22px] font-medium leading-none tabular-nums tracking-tight ${amount.tone}`}>{money.format(amount.cents / 100)}</span>
+            <span className={`text-[22px] font-bold leading-none tabular-nums tracking-tight ${amount.tone}`}>{money.format(amount.cents / 100)}</span>
           </div>
         ))}
       </section>

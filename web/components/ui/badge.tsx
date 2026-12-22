@@ -9,18 +9,18 @@ interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
 }
 
 const variantStyles: Record<BadgeVariant, string> = {
-  accent: "text-accent bg-accent-surface border-accent-border",
-  warn: "text-warn bg-warn/10 border-warn/20",
-  danger: "text-danger bg-danger/10 border-danger/25",
-  info: "text-info bg-info/10 border-info/20",
-  gray: "text-text-2 bg-text/[0.04] border-border-strong",
+  accent: "text-accent bg-accent-surface",
+  warn: "text-warn bg-warn/10",
+  danger: "text-danger bg-danger/10",
+  info: "text-info bg-info/10",
+  gray: "text-text bg-cb-trilho",
 };
 
 function Badge({ variant = "gray", dot = true, className, children, ...props }: BadgeProps) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 font-mono text-[11.5px] leading-none",
+        "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-[5px] text-[11.5px] font-semibold leading-none",
         variantStyles[variant],
         className
       )}

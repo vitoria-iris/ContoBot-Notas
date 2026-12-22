@@ -117,13 +117,13 @@ export default function ScheduleDetailPage() {
       {schedule.status === "active" && schedule.attempts > 0 && <p className="banner banner-warn">{t("failures", { count: schedule.attempts })}</p>}
 
       <Card className="p-5 sm:p-6">
-        <h2 className="mb-1 text-[15px] font-medium text-text">{d("note")}</h2>
+        <h2 className="mb-1 text-[14.5px] font-bold">{d("note")}</h2>
         <dl className="divide-y divide-border">
           <Row label={d("company")}>{companyName ?? t("unknownCompany")}</Row>
           {isNfe ? (
             <>
               <Row label={d("recipient")}>{scheduleRecipient(schedule) ?? d("noRecipient")}</Row>
-              {Boolean(recipient.taxId) && <Row label={d("taxId")}><span className="font-mono tabular-nums">{maskTaxId(String(recipient.taxId))}</span></Row>}
+              {Boolean(recipient.taxId) && <Row label={d("taxId")}><span className="tabular-nums">{maskTaxId(String(recipient.taxId))}</span></Row>}
               {Boolean(recipient.email) && <Row label={d("email")}>{String(recipient.email)}</Row>}
               <Row label={d("items")}>
                 <ul className="flex flex-col gap-0.5">{items.map((item, index) => <li key={index}>{String(item.quantity ?? "")} × {String(item.description ?? "")}</li>)}</ul>
@@ -132,7 +132,7 @@ export default function ScheduleDetailPage() {
           ) : (
             <>
               <Row label={d("customer")}>{String(customer.name ?? "") || t("noCustomer")}</Row>
-              {Boolean(customer.taxId) && <Row label={d("taxId")}><span className="font-mono tabular-nums">{maskTaxId(String(customer.taxId))}</span></Row>}
+              {Boolean(customer.taxId) && <Row label={d("taxId")}><span className="tabular-nums">{maskTaxId(String(customer.taxId))}</span></Row>}
               {Boolean(customer.email) && <Row label={d("email")}>{String(customer.email)}</Row>}
               <Row label={d("service")}>{String(service.description ?? "") || d("noService")}</Row>
             </>
@@ -146,7 +146,7 @@ export default function ScheduleDetailPage() {
       </Card>
 
       <Card className="p-5 sm:p-6">
-        <h2 className="mb-1 text-[15px] font-medium text-text">{d("repeat")}</h2>
+        <h2 className="mb-1 text-[14.5px] font-bold">{d("repeat")}</h2>
         <dl className="divide-y divide-border">
           <Row label={d("kind")}>{schedule.frequency ? t(`frequency.${schedule.frequency}`) : t("kind.once")}</Row>
           <Row label={d("firstRun")}>{day(schedule.anchorOn)}</Row>
@@ -158,7 +158,7 @@ export default function ScheduleDetailPage() {
       </Card>
 
       <section className="flex flex-col gap-3">
-        <h2 className="text-[15px] font-medium text-text">{d("history")}</h2>
+        <h2 className="text-[14.5px] font-bold">{d("history")}</h2>
         <ScheduleRuns scheduleId={schedule.id} type={schedule.type} />
       </section>
 

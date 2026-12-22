@@ -102,7 +102,7 @@ export function ImportUpload({ onStarted }: { onStarted: (start: ImportStart) =>
         dragging ? "border-accent bg-active" : file ? "border-border-strong" : "border-border-strong hover:bg-active",
       )}>
         {file ? (
-          <div className="flex w-full max-w-[440px] items-center gap-3 rounded-[10px] border border-border bg-bg p-3 text-left">
+          <div className="flex w-full max-w-[440px] items-center gap-3 rounded-[12px] border border-border bg-bg p-3 text-left">
             <FileSpreadsheet size={22} aria-hidden className="flex-none text-text-3" />
             <div className="min-w-0 flex-1">
               <p className="truncate text-[14.5px] font-medium text-text">{file.name}</p>
