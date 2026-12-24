@@ -1443,7 +1443,7 @@ export class NfseWorkflowService {
               : profile.taxRegime === 'SIMPLES_NACIONAL'
                 ? 3
                 : 1,
-          regApTribSN: 1,
+          regApTribSN: regApTribSNFor(profile) ?? 1,
           regEspTrib: Number(profile.specialTaxRegime ?? 0),
         },
       },
