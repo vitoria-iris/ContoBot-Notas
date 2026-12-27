@@ -71,6 +71,7 @@ Copy [.env.example](.env.example) to `.env.local` for development outside Docker
 | `API_BASE_URL` | Server-only upstream origin, without `/v1`. |
 | `APP_ORIGIN` | Exact browser origin, checked on mutations. Required over HTTPS in production. |
 | `SITE_ACCESS_MODE` | `open` enables login and dashboard; `coming-soon` keeps the site in prelaunch mode. |
+| `SITE_LANDING` | Optional, read at runtime. `off` turns the landing page off: `/` and the marketing pages redirect to `/app`. Docs and legal pages stay. |
 | `NEXT_PUBLIC_MCP_URL` | Optional. Address shown to users for the MCP server (defaults to `https://api.corvo.tech/mcp`). |
 | `SUPPORT_WHATSAPP_NUMBER` | Optional, read at runtime. Digits with country code (e.g. `5551999999999`). Shows the "Precisa de ajuda?" WhatsApp button in the dashboard. |
 | `SUPPORT_WHATSAPP_MESSAGE` | Optional. Prefilled WhatsApp text (default: "Olá! Preciso de ajuda com a Corvo."). |
