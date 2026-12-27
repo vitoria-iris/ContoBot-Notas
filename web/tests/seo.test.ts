@@ -17,11 +17,11 @@ describe("page metadata", () => {
   });
   it("gives every page its own canonical and both languages", () => {
     expect(localizedAlternates("pt", "/docs/invoices")).toEqual({
-      canonical: "https://www.corvo.tech/pt/docs/invoices",
+      canonical: "https://notas.contobot.com.br/pt/docs/invoices",
       languages: {
-        en: "https://www.corvo.tech/en/docs/invoices",
-        pt: "https://www.corvo.tech/pt/docs/invoices",
-        "x-default": "https://www.corvo.tech/pt/docs/invoices",
+        en: "https://notas.contobot.com.br/en/docs/invoices",
+        pt: "https://notas.contobot.com.br/pt/docs/invoices",
+        "x-default": "https://notas.contobot.com.br/pt/docs/invoices",
       },
     });
   });
@@ -92,7 +92,7 @@ describe("title and description fit", () => {
 
   it("gives a page its own canonical", () => {
     const meta = pageMetadata({ locale: "pt", path: "/status", title: "Status do serviço", description: "Estado da API." });
-    expect(meta.alternates?.canonical).toBe("https://www.corvo.tech/pt/status");
+    expect(meta.alternates?.canonical).toBe("https://notas.contobot.com.br/pt/status");
   });
 });
 
@@ -222,34 +222,34 @@ describe("robots and sitemap", () => {
             "userAgent": "Applebot-Extended",
           },
         ],
-        "sitemap": "https://www.corvo.tech/sitemap.xml",
+        "sitemap": "https://notas.contobot.com.br/sitemap.xml",
       }
     `);
   });
 
-  it("publishes only https://www.corvo.tech, with no query string", async () => {
+  it("publishes only https://notas.contobot.com.br, with no query string", async () => {
     for (const entry of (await sitemap())) {
-      expect(entry.url.startsWith("https://www.corvo.tech/")).toBe(true);
+      expect(entry.url.startsWith("https://notas.contobot.com.br/")).toBe(true);
       expect(entry.url.includes("://corvo.tech/")).toBe(false);
       expect(entry.url.includes("?")).toBe(false);
     }
-    expect(robots().sitemap).toBe("https://www.corvo.tech/sitemap.xml");
+    expect(robots().sitemap).toBe("https://notas.contobot.com.br/sitemap.xml");
   });
 
   it("lists every page in both languages with hreflang alternates", async () => {
     const entries = (await sitemap());
     const urls = entries.map((entry) => entry.url);
-    expect(urls).toContain("https://www.corvo.tech/en");
-    expect(urls).toContain("https://www.corvo.tech/pt");
+    expect(urls).toContain("https://notas.contobot.com.br/en");
+    expect(urls).toContain("https://notas.contobot.com.br/pt");
     for (const slug of DOC_SLUGS) {
-      expect(urls).toContain(`https://www.corvo.tech/en/docs/${slug}`);
-      expect(urls).toContain(`https://www.corvo.tech/pt/docs/${slug}`);
+      expect(urls).toContain(`https://notas.contobot.com.br/en/docs/${slug}`);
+      expect(urls).toContain(`https://notas.contobot.com.br/pt/docs/${slug}`);
     }
     expect(new Set(urls).size).toBe(urls.length);
-    expect(entries[0].alternates?.languages).toMatchObject({ en: "https://www.corvo.tech/en", pt: "https://www.corvo.tech/pt", "x-default": "https://www.corvo.tech/pt" });
+    expect(entries[0].alternates?.languages).toMatchObject({ en: "https://notas.contobot.com.br/en", pt: "https://notas.contobot.com.br/pt", "x-default": "https://notas.contobot.com.br/pt" });
     for (const entry of entries) {
       const xDefault = entry.alternates?.languages?.["x-default" as keyof typeof entry.alternates.languages];
-      expect(xDefault).toMatch(/^https:\/\/www\.corvo\.tech\/pt(\/|$)/);
+      expect(xDefault).toMatch(/^https:\/\/notas\.contobot\.com\.br\/pt(\/|$)/);
     }
   });
 });
@@ -267,8 +267,8 @@ describe("llms-full", () => {
 describe("start page", () => {
   it("is in the sitemap in both languages, and /login stays blocked", async () => {
     const urls = (await sitemap()).map((entry) => entry.url);
-    expect(urls).toContain("https://www.corvo.tech/pt/start");
-    expect(urls).toContain("https://www.corvo.tech/en/start");
+    expect(urls).toContain("https://notas.contobot.com.br/pt/start");
+    expect(urls).toContain("https://notas.contobot.com.br/en/start");
     for (const rule of [robots().rules].flat() as { disallow: string[] }[]) expect(rule.disallow).toContain("/login");
   });
 });
@@ -280,7 +280,7 @@ describe("sitemap coverage", () => {
     const dir = join(__dirname, "..", "app", "[locale]");
     const pages = readdirSync(dir).filter((name) => statSync(join(dir, name)).isDirectory() && existsSync(join(dir, name, "page.tsx")));
     const urls = (await sitemap()).map((entry) => entry.url);
-    for (const name of pages) expect(urls).toContain(`https://www.corvo.tech/pt/${name}`);
+    for (const name of pages) expect(urls).toContain(`https://notas.contobot.com.br/pt/${name}`);
     for (const entry of (await sitemap())) expect(entry.lastModified).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 });

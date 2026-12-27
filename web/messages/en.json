@@ -1440,7 +1440,7 @@
       },
       "s20": {
         "title": "20. Contact and company information",
-        "content": "For questions about these Terms, privacy requests, billing or account closure, email contato@corvo.tech. The Service is operated by Greenflow Desenvolvimento de Software LTDA, CNPJ 61.469.487/0001-40, at Rua Doutor Arlindo Luz, 540, Sala 01, Centro, Ourinhos, São Paulo, postal code 19900-011, Brazil."
+        "content": "For questions about these Terms, privacy requests, billing or account closure, email contato@contobot.com.br. The Service is operated by Greenflow Desenvolvimento de Software LTDA, CNPJ 61.469.487/0001-40, at Rua Doutor Arlindo Luz, 540, Sala 01, Centro, Ourinhos, São Paulo, postal code 19900-011, Brazil."
       }
     },
     "description": "Rules for using Corvo to issue NFS-e: plans, renewal, usage, billing, certificates and fiscal documents."
@@ -1481,7 +1481,7 @@
     "disclosures": {
       "reporting": {
         "title": "Vulnerability reporting",
-        "description": "Send reports to contato@corvo.tech with reproduction steps and observed impact. Do not include passwords, certificates or third-party personal data."
+        "description": "Send reports to contato@contobot.com.br with reproduction steps and observed impact. Do not include passwords, certificates or third-party personal data."
       },
       "credentials": {
         "title": "Suspected unauthorized access",
@@ -2876,7 +2876,7 @@
       },
       "s11": {
         "title": "11. Contact",
-        "content": "For personal data requests and questions, email contato@corvo.tech. Correspondence address: Greenflow Desenvolvimento de Software LTDA, Rua Doutor Arlindo Luz, 540, Sala 01, Centro, Ourinhos, São Paulo, postal code 19900-011, Brazil. Describe your relationship with the account or issuer company; do not send passwords or certificate files to this contact."
+        "content": "For personal data requests and questions, email contato@contobot.com.br. Correspondence address: Greenflow Desenvolvimento de Software LTDA, Rua Doutor Arlindo Luz, 540, Sala 01, Centro, Ourinhos, São Paulo, postal code 19900-011, Brazil. Describe your relationship with the account or issuer company; do not send passwords or certificate files to this contact."
       },
       "s12": {
         "title": "12. Notice updates",
@@ -2927,7 +2927,7 @@
       },
       "s10": {
         "title": "10. International transfers and contact",
-        "content": "Where processing involves an international transfer, the parties must follow the mechanisms and safeguards required by the LGPD and applicable regulations. This Addendum alone does not replace standard contractual clauses or another instrument required for a specific transfer. Send requests about instructions, providers, security measures or transfers to contato@corvo.tech."
+        "content": "Where processing involves an international transfer, the parties must follow the mechanisms and safeguards required by the LGPD and applicable regulations. This Addendum alone does not replace standard contractual clauses or another instrument required for a specific transfer. Send requests about instructions, providers, security measures or transfers to contato@contobot.com.br."
       }
     }
   },
@@ -3341,7 +3341,7 @@
     "description": "The same open source code (AGPL-3.0 license). Run it on your own server or use ours.",
     "cloud": {
       "name": "ContoBot Cloud",
-      "tagline": "Hosted at corvo.tech. We look after the server.",
+      "tagline": "Hosted at notas.contobot.com.br. We look after the server.",
       "cta": "Start on Cloud",
       "rows": {
         "price": "From R$ 59.90/month, by card or Pix.",
@@ -3382,7 +3382,7 @@
   "OpenSourcePage": {
     "meta": {
       "title": "ContoBot is open source: cloud or your own server?",
-      "description": "ContoBot is open source (AGPL-3.0): use the cloud at corvo.tech or host it on your own server with Docker Compose. Compare who runs it, costs and needs."
+      "description": "ContoBot is open source (AGPL-3.0): use our cloud or host it on your own server with Docker Compose. Compare who runs it, costs and needs."
     },
     "crumb": "Open source",
     "hero": {
@@ -3394,12 +3394,12 @@
     },
     "table": {
       "title": "ContoBot Cloud or self-hosted",
-      "caption": "Comparison between ContoBot Cloud (corvo.tech) and an installation on your own server",
+      "caption": "Comparison between ContoBot Cloud (notas.contobot.com.br) and an installation on your own server",
       "topic": "Item",
-      "cloud": "ContoBot Cloud (corvo.tech)",
+      "cloud": "ContoBot Cloud (notas.contobot.com.br)",
       "self": "Self-hosted",
       "rows": {
-        "where": { "label": "Where it runs", "cloud": "At corvo.tech, operated by ContoBot.", "self": "On your server, with Docker Compose (there is also a file for Dokploy)." },
+        "where": { "label": "Where it runs", "cloud": "At notas.contobot.com.br, operated by ContoBot.", "self": "On your server, with Docker Compose (there is also a file for Dokploy)." },
         "infra": { "label": "Infrastructure", "cloud": "ContoBot runs the server, the database and the document storage.", "self": "You run the server, PostgreSQL, Redis, S3 storage, domains and HTTPS." },
         "updates": { "label": "Updates", "cloud": "Automatic.", "self": "You apply each new version, including database migrations." },
         "backups": { "label": "Backups", "cloud": "You do not operate the database or the storage.", "self": "You back up PostgreSQL, the S3 documents and the encryption keys." },
@@ -3407,7 +3407,7 @@
         "billing": { "label": "Billing", "cloud": "The first 5 invoices are free. After that, plans from {from}/month or single invoices at {unit} (minimum {min}).", "self": "No billing, credits or plan limits, and no Stripe. You pay for your server and any external services you use." },
         "signup": { "label": "New accounts", "cloud": "Open sign-up.", "self": "Closed by default: platform administrators and the people they invite get in. You can allow a list or open sign-up." },
         "invoices": { "label": "NF-e and NFC-e in production", "cloud": "Available for MEI and Simples Nacional.", "self": "Off by default: turn it on with NFE_PRODUCTION_ENABLED=true." },
-        "api": { "label": "API and SDKs", "cloud": "api.corvo.tech, the default of the SDKs and the CLI.", "self": "Your own API domain: point the SDKs and the CLI at it with CORVO_BASE_URL." },
+        "api": { "label": "API and SDKs", "cloud": "api-notas.contobot.com.br: point the SDKs and the CLI at it with CORVO_BASE_URL.", "self": "Your own API domain: point the SDKs and the CLI at it with CORVO_BASE_URL." },
         "requirements": { "label": "Requirements", "cloud": "An account. To issue real invoices, the company's A1 certificate.", "self": "Docker with Compose v2 and Node.js 24. In production, an external S3 bucket, an email provider and the company's A1 certificate." },
         "support": { "label": "Support", "cloud": "By email.", "self": "Community, on GitHub." },
         "license": { "label": "License", "cloud": "Runs the same project, published under AGPL-3.0.", "self": "AGPL-3.0, with the full code." }
@@ -3846,7 +3846,7 @@
       },
       "opensource": {
         "q": "Is ContoBot open source? Can I run it myself?",
-        "a": "Yes. The API, the invoice processor and the dashboard are public on GitHub under AGPL-3.0. You can read the code, run it on your own servers with Docker Compose, and send issues and pull requests. The hosted service at corvo.tech (ContoBot Cloud) runs the same project and handles the server, A1 certificates, updates and billing for you. Running it yourself is free: you only pay for your server and take care of email, S3, HTTPS and updates.",
+        "a": "Yes. The API, the invoice processor and the dashboard are public on GitHub under AGPL-3.0. You can read the code, run it on your own servers with Docker Compose, and send issues and pull requests. The hosted service at notas.contobot.com.br (ContoBot Cloud) runs the same project and handles the server, A1 certificates, updates and billing for you. Running it yourself is free: you only pay for your server and take care of email, S3, HTTPS and updates.",
         "link": "See the code on GitHub"
       }
     }
@@ -5476,7 +5476,7 @@
     },
     "how": {
       "title": "How issuing works",
-      "hint": "On POST /v1/invoices, a request without the \"type\" field is an NFS-e. AI agents issue with the MCP tool nfse_issue, at https://api.corvo.tech/mcp.",
+      "hint": "On POST /v1/invoices, a request without the \"type\" field is an NFS-e. AI agents issue with the MCP tool nfse_issue, at https://api-notas.contobot.com.br/mcp.",
       "steps": {
         "send": {
           "title": "Send the sale",
@@ -5911,7 +5911,7 @@
       "items": {
         "connect": {
           "title": "Connect the server",
-          "body": "Add the ContoBot MCP server to your assistant, with the address https://api.corvo.tech/mcp. In Claude Desktop, it is under Settings, Connectors."
+          "body": "Add the ContoBot MCP server to your assistant, with the address https://api-notas.contobot.com.br/mcp. In Claude Desktop, it is under Settings, Connectors."
         },
         "approve": {
           "title": "Approve in the browser",
@@ -6208,7 +6208,7 @@
     "toc": "On this page",
     "anchor": "Direct link to this question",
     "more": "Did not find your question?",
-    "moreBody": "Read the documentation or write to contato@corvo.tech.",
+    "moreBody": "Read the documentation or write to contato@contobot.com.br.",
     "cta": {
       "title": "Start with 5 free invoices.",
       "body": "Create the account, register the company and issue with no card. The test environment is always free."

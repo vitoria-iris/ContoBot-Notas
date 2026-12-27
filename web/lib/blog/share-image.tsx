@@ -42,7 +42,7 @@ export async function renderShareImage(slug: string): Promise<Response> {
               <img src={markSrc} width={44} height={44} alt="" />
               <div style={{ display: "flex", fontSize: 34, color: TEXT }}>ContoBot</div>
             </div>
-            <div style={{ display: "flex", fontSize: 26, color: MUTED }}>corvo.tech/pt/blog</div>
+            <div style={{ display: "flex", fontSize: 26, color: MUTED }}>notas.contobot.com.br/pt/blog</div>
           </div>
         </div>
       </div>

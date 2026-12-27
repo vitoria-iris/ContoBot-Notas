@@ -436,7 +436,7 @@ function LoginPageContent() {
                 <span className="text-ok">&lt;sua-chave-de-integração&gt;</span>
               </div>
               <div className="mt-1.5 text-text-3">
-                <span className="text-text">curl</span> -X POST api.corvo.tech/v1/invoices \
+                <span className="text-text">curl</span> -X POST api-notas.contobot.com.br/v1/invoices \
               </div>
               <div className="pl-4 text-text-3">
                 -H <span className="text-ok">&quot;x-api-key: $CORVO_API_KEY&quot;</span>

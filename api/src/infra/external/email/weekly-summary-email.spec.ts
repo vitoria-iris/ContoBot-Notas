@@ -8,11 +8,11 @@ const full: WeeklySummaryEmailInput = {
   name: 'Maria Souza',
   weekLabel: '21/11 – 27/11',
   attention: [
-    { text: '2 notas rejeitadas', url: 'https://www.corvo.tech/app/invoices' },
+    { text: '2 notas rejeitadas', url: 'https://notas.contobot.com.br/app/invoices' },
     { text: 'Certificado A1 de Acme vence em 12 dias' },
   ],
-  dashboardUrl: 'https://www.corvo.tech/app/',
-  unsubscribeUrl: 'https://www.corvo.tech/unsubscribe?token=abc',
+  dashboardUrl: 'https://notas.contobot.com.br/app/',
+  unsubscribeUrl: 'https://notas.contobot.com.br/unsubscribe?token=abc',
   stats: {
     count: 47,
     total: 'R$ 38.420',
@@ -80,7 +80,7 @@ describe('weeklySummaryEmail', () => {
       '↑ 12% nas notas · ↓ 3% no valor vs. semana passada',
     );
     expect(text).toContain(
-      '· 2 notas rejeitadas → https://www.corvo.tech/app/invoices',
+      '· 2 notas rejeitadas → https://notas.contobot.com.br/app/invoices',
     );
     expect(text).toContain('NFS-e: 47 · R$ 38.420,00');
     expect(text).toContain('Equipe ContoBot');

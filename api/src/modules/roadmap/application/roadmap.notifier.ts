@@ -4,7 +4,7 @@ import { emailLayout, paragraph } from '@/infra/external/email/email-templates';
 import { parsePlatformAdminEmails } from '@/modules/auth/application/platform-admin.policy';
 import { EmailService } from '@/modules/email/application/email.service';
 
-const DEFAULT_APP_URL = 'https://www.corvo.tech/app';
+const DEFAULT_APP_URL = 'https://notas.contobot.com.br/app';
 
 /**
  * Internal notice to the owner when a customer suggests something. It is not a customer e-mail: it goes

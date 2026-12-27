@@ -1440,7 +1440,7 @@
       },
       "s20": {
         "title": "20. Contato e informações da empresa",
-        "content": "Para dúvidas sobre estes Termos, solicitações de privacidade, cobrança ou encerramento, escreva para contato@corvo.tech. A responsável pelo Serviço é Greenflow Desenvolvimento de Software LTDA, CNPJ 61.469.487/0001-40, com endereço na Rua Doutor Arlindo Luz, 540, Sala 01, Centro, Ourinhos, São Paulo, CEP 19900-011, Brasil."
+        "content": "Para dúvidas sobre estes Termos, solicitações de privacidade, cobrança ou encerramento, escreva para contato@contobot.com.br. A responsável pelo Serviço é Greenflow Desenvolvimento de Software LTDA, CNPJ 61.469.487/0001-40, com endereço na Rua Doutor Arlindo Luz, 540, Sala 01, Centro, Ourinhos, São Paulo, CEP 19900-011, Brasil."
       }
     },
     "description": "Regras de uso da Corvo para emissão de NFS-e: planos, renovação, consumo, cobrança, certificados e documentos fiscais."
@@ -1481,7 +1481,7 @@
     "disclosures": {
       "reporting": {
         "title": "Relato de vulnerabilidades",
-        "description": "Envie relatos para contato@corvo.tech com os passos para reproduzir e o impacto observado. Não inclua senhas, certificados ou dados pessoais de terceiros."
+        "description": "Envie relatos para contato@contobot.com.br com os passos para reproduzir e o impacto observado. Não inclua senhas, certificados ou dados pessoais de terceiros."
       },
       "credentials": {
         "title": "Suspeita de acesso indevido",
@@ -2876,7 +2876,7 @@
       },
       "s11": {
         "title": "11. Contato",
-        "content": "Para solicitações e dúvidas sobre dados pessoais, escreva para contato@corvo.tech. Endereço para correspondência: Greenflow Desenvolvimento de Software LTDA, Rua Doutor Arlindo Luz, 540, Sala 01, Centro, Ourinhos, São Paulo, CEP 19900-011, Brasil. Descreva sua relação com a conta ou com a empresa emissora; não envie senhas ou arquivos de certificado para esse contato."
+        "content": "Para solicitações e dúvidas sobre dados pessoais, escreva para contato@contobot.com.br. Endereço para correspondência: Greenflow Desenvolvimento de Software LTDA, Rua Doutor Arlindo Luz, 540, Sala 01, Centro, Ourinhos, São Paulo, CEP 19900-011, Brasil. Descreva sua relação com a conta ou com a empresa emissora; não envie senhas ou arquivos de certificado para esse contato."
       },
       "s12": {
         "title": "12. Atualizações deste Aviso",
@@ -2927,7 +2927,7 @@
       },
       "s10": {
         "title": "10. Transferências internacionais e contato",
-        "content": "Quando o tratamento envolver transferência internacional, as partes devem observar os mecanismos e as garantias exigidos pela LGPD e pela regulamentação aplicável. Este Aditivo, por si só, não substitui as cláusulas-padrão ou outro instrumento exigido para uma transferência específica. Solicitações sobre instruções, fornecedores, medidas de segurança ou transferências devem ser enviadas para contato@corvo.tech."
+        "content": "Quando o tratamento envolver transferência internacional, as partes devem observar os mecanismos e as garantias exigidos pela LGPD e pela regulamentação aplicável. Este Aditivo, por si só, não substitui as cláusulas-padrão ou outro instrumento exigido para uma transferência específica. Solicitações sobre instruções, fornecedores, medidas de segurança ou transferências devem ser enviadas para contato@contobot.com.br."
       }
     }
   },
@@ -3341,7 +3341,7 @@
     "description": "O mesmo código aberto (licença AGPL-3.0). Rode no seu servidor ou use o nosso.",
     "cloud": {
       "name": "ContoBot Cloud",
-      "tagline": "Hospedada em corvo.tech. A gente cuida do servidor.",
+      "tagline": "Hospedada em notas.contobot.com.br. A gente cuida do servidor.",
       "cta": "Começar na Cloud",
       "rows": {
         "price": "A partir de R$ 59,90/mês, no cartão ou no Pix.",
@@ -3382,7 +3382,7 @@
   "OpenSourcePage": {
     "meta": {
       "title": "ContoBot é open source: na nuvem ou no seu servidor?",
-      "description": "A ContoBot é open source (AGPL-3.0): use a nuvem em corvo.tech ou hospede no seu servidor com Docker Compose. Compare quem opera, custos e requisitos."
+      "description": "A ContoBot é open source (AGPL-3.0): use a nossa nuvem ou hospede no seu servidor com Docker Compose. Compare quem opera, custos e requisitos."
     },
     "crumb": "Open source",
     "hero": {
@@ -3394,12 +3394,12 @@
     },
     "table": {
       "title": "ContoBot Cloud ou self-hosted",
-      "caption": "Comparação entre a ContoBot Cloud (corvo.tech) e a instalação no seu servidor",
+      "caption": "Comparação entre a ContoBot Cloud (notas.contobot.com.br) e a instalação no seu servidor",
       "topic": "Item",
-      "cloud": "ContoBot Cloud (corvo.tech)",
+      "cloud": "ContoBot Cloud (notas.contobot.com.br)",
       "self": "Self-hosted",
       "rows": {
-        "where": { "label": "Onde roda", "cloud": "Em corvo.tech, operada pela ContoBot.", "self": "No seu servidor, com Docker Compose (também há um arquivo para Dokploy)." },
+        "where": { "label": "Onde roda", "cloud": "Em notas.contobot.com.br, operada pela ContoBot.", "self": "No seu servidor, com Docker Compose (também há um arquivo para Dokploy)." },
         "infra": { "label": "Infraestrutura", "cloud": "A ContoBot cuida do servidor, do banco e do armazenamento de documentos.", "self": "Você opera o servidor, o PostgreSQL, o Redis, o armazenamento S3, os domínios e o HTTPS." },
         "updates": { "label": "Atualizações", "cloud": "Automáticas.", "self": "Você aplica cada versão nova, com as migrações do banco." },
         "backups": { "label": "Backups", "cloud": "Você não opera o banco nem o armazenamento.", "self": "Você faz o backup do PostgreSQL, dos documentos no S3 e das chaves de criptografia." },
@@ -3407,7 +3407,7 @@
         "billing": { "label": "Cobrança", "cloud": "As 5 primeiras notas são grátis. Depois, planos a partir de {from}/mês ou notas avulsas a {unit} (mínimo de {min}).", "self": "Sem cobrança, créditos nem limite de plano, e sem Stripe. Você paga o seu servidor e os serviços externos que usar." },
         "signup": { "label": "Novas contas", "cloud": "Cadastro aberto.", "self": "Fechado por padrão: entram os administradores da plataforma e quem eles convidarem. Dá para liberar uma lista ou abrir o cadastro." },
         "invoices": { "label": "NF-e e NFC-e em produção", "cloud": "Disponíveis para MEI e Simples Nacional.", "self": "Vêm desligadas: ligue com NFE_PRODUCTION_ENABLED=true." },
-        "api": { "label": "API e SDKs", "cloud": "api.corvo.tech, o padrão dos SDKs e da CLI.", "self": "O seu domínio de API: aponte os SDKs e a CLI com CORVO_BASE_URL." },
+        "api": { "label": "API e SDKs", "cloud": "api-notas.contobot.com.br: aponte os SDKs e a CLI com CORVO_BASE_URL.", "self": "O seu domínio de API: aponte os SDKs e a CLI com CORVO_BASE_URL." },
         "requirements": { "label": "Requisitos", "cloud": "Uma conta. Para emitir notas reais, o certificado A1 da empresa.", "self": "Docker com Compose v2 e Node.js 24. Em produção, bucket S3 externo, provedor de e-mail e certificado A1 da empresa." },
         "support": { "label": "Suporte", "cloud": "Por e-mail.", "self": "Comunidade, no GitHub." },
         "license": { "label": "Licença", "cloud": "Roda o mesmo projeto, publicado sob AGPL-3.0.", "self": "AGPL-3.0, com o código completo." }
@@ -3846,7 +3846,7 @@
       },
       "opensource": {
         "q": "A ContoBot é código aberto? Posso rodar por conta própria?",
-        "a": "Sim. A API, o processador de notas e o painel são públicos no GitHub sob a AGPL-3.0. Você pode ler o código, rodar nos seus servidores com Docker Compose e abrir issues e pull requests. O serviço hospedado em corvo.tech (ContoBot Cloud) roda o mesmo projeto e cuida de servidor, certificados A1, atualizações e cobrança por você. Rodando por conta própria é grátis: você paga só o seu servidor e cuida de e-mail, S3, HTTPS e atualizações.",
+        "a": "Sim. A API, o processador de notas e o painel são públicos no GitHub sob a AGPL-3.0. Você pode ler o código, rodar nos seus servidores com Docker Compose e abrir issues e pull requests. O serviço hospedado em notas.contobot.com.br (ContoBot Cloud) roda o mesmo projeto e cuida de servidor, certificados A1, atualizações e cobrança por você. Rodando por conta própria é grátis: você paga só o seu servidor e cuida de e-mail, S3, HTTPS e atualizações.",
         "link": "Ver o código no GitHub"
       }
     }
@@ -5476,7 +5476,7 @@
     },
     "how": {
       "title": "Como funciona a emissão",
-      "hint": "Em POST /v1/invoices, uma chamada sem o campo \"type\" é uma NFS-e. Agentes de IA emitem com a ferramenta nfse_issue do MCP, em https://api.corvo.tech/mcp.",
+      "hint": "Em POST /v1/invoices, uma chamada sem o campo \"type\" é uma NFS-e. Agentes de IA emitem com a ferramenta nfse_issue do MCP, em https://api-notas.contobot.com.br/mcp.",
       "steps": {
         "send": {
           "title": "Envie a venda",
@@ -5911,7 +5911,7 @@
       "items": {
         "connect": {
           "title": "Conecte o servidor",
-          "body": "Adicione o servidor MCP da ContoBot no seu assistente, com o endereço https://api.corvo.tech/mcp. No Claude Desktop, é em Configurações, Conectores."
+          "body": "Adicione o servidor MCP da ContoBot no seu assistente, com o endereço https://api-notas.contobot.com.br/mcp. No Claude Desktop, é em Configurações, Conectores."
         },
         "approve": {
           "title": "Aprove no navegador",
@@ -6208,7 +6208,7 @@
     "toc": "Nesta página",
     "anchor": "Link direto para esta pergunta",
     "more": "Não achou a sua pergunta?",
-    "moreBody": "Veja a documentação ou escreva para contato@corvo.tech.",
+    "moreBody": "Veja a documentação ou escreva para contato@contobot.com.br.",
     "cta": {
       "title": "Comece com 5 notas grátis.",
       "body": "Crie a conta, cadastre a empresa e emita sem cartão. O ambiente de teste é sempre grátis."

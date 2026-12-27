@@ -44,8 +44,8 @@ ContoBot registers issuer companies, stores their A1 certificates, calculates ta
 
 ## Quick facts
 
-- API base URL: \`https://api.corvo.tech/v1\`. Authenticate with the \`X-API-Key\` header. Keys starting with \`corvo_test_\` use the test environment (no fiscal validity); keys starting with \`corvo_live_\` issue real invoices.
-- MCP server (AI agents): \`https://api.corvo.tech/mcp\`. Claude Code, Cursor, Codex, VS Code, Windsurf and Claude Desktop connect with OAuth in the browser; the user picks the workspace and the environment (test or live) on the approval screen.
+- API base URL: \`https://api-notas.contobot.com.br/v1\`. Authenticate with the \`X-API-Key\` header. Keys starting with \`corvo_test_\` use the test environment (no fiscal validity); keys starting with \`corvo_live_\` issue real invoices.
+- MCP server (AI agents): \`https://api-notas.contobot.com.br/mcp\`. Claude Code, Cursor, Codex, VS Code, Windsurf and Claude Desktop connect with OAuth in the browser; the user picks the workspace and the environment (test or live) on the approval screen.
 - MCP agent flow: \`cnpj_lookup\` → \`company_create\` → \`certificate_upload\` → \`company_fiscal_status\` → \`nfse_issue\` → \`credits_balance\` → \`credits_purchase\` → \`payment_status\` → keep issuing. The person always completes the payment (card or Pix).
 - MCP \`certificate_upload\` (optional scope \`nfse:certificates\`): \`tax_id\`, \`pfx_base64\` (up to 50 KB), \`password\`. The password stays in the agent's vault; ContoBot stores it encrypted and never returns it.
 - MCP \`credits_purchase\` (optional scope \`billing:purchase\`): \`units\` and \`method\` (\`pix\` or \`card\`); returns the Pix QR Code and copy-and-paste code or the card checkout link. Not available on self-hosted installs.
@@ -68,7 +68,7 @@ ContoBot registers issuer companies, stores their A1 certificates, calculates ta
 - Official SDKs in nine languages (same operations, \`X-API-Key\` auth, typed errors, webhook verification): Node.js (\`npm install corvo-nfse-node\`), Python (\`pip install corvo-nfse\`), Go (\`go get github.com/corvo-technology/corvo-nfse-go\`), PHP (\`composer require corvo-technology/corvo-nfse\`), Ruby (\`gem install corvo-nfse\`), Rust (\`cargo add corvo-nfse\`), Java (\`tech.corvo:corvo-nfse\`), Elixir (\`{:corvo_nfse, "~> 0.1.1"}\`) and .NET (\`dotnet add package Corvo.Nfse\`). Each reads \`CORVO_API_KEY\`.
 - Open source: the API, the worker and the dashboard are public under AGPL-3.0 at https://github.com/corvo-technology/corvo-nfse, and can be self-hosted with Docker Compose (see SELF_HOSTING.md in the repository).
 - Multi-company: one account can hold many issuer companies, each with its own certificate.
-- Pricing: the first 5 invoices are free (no plan needed, no credit card) and the sandbox is always free. Plans Solo, Equipe, Empresa and Escala (monthly, or annual with 30% off) and single invoices at R$ 0,99 are public at \`GET https://api.corvo.tech/v1/plans\`. There is no overage billing.`;
+- Pricing: the first 5 invoices are free (no plan needed, no credit card) and the sandbox is always free. Plans Solo, Equipe, Empresa and Escala (monthly, or annual with 30% off) and single invoices at R$ 0,99 are public at \`GET https://api-notas.contobot.com.br/v1/plans\`. There is no overage billing.`;
 
 const ptIntro = (live: boolean) => `# ContoBot
 
@@ -78,8 +78,8 @@ A ContoBot cadastra empresas emissoras, guarda os certificados A1, calcula os tr
 
 ## Fatos rápidos
 
-- URL base da API: \`https://api.corvo.tech/v1\`. Autentique com o header \`X-API-Key\`. Chaves \`corvo_test_\` usam o ambiente de teste (sem valor fiscal); chaves \`corvo_live_\` emitem notas reais.
-- Servidor MCP (agentes de IA): \`https://api.corvo.tech/mcp\`. Claude Code, Cursor, Codex, VS Code, Windsurf e Claude Desktop conectam com OAuth no navegador; o usuário escolhe o workspace e o ambiente (teste ou produção) na tela de aprovação.
+- URL base da API: \`https://api-notas.contobot.com.br/v1\`. Autentique com o header \`X-API-Key\`. Chaves \`corvo_test_\` usam o ambiente de teste (sem valor fiscal); chaves \`corvo_live_\` emitem notas reais.
+- Servidor MCP (agentes de IA): \`https://api-notas.contobot.com.br/mcp\`. Claude Code, Cursor, Codex, VS Code, Windsurf e Claude Desktop conectam com OAuth no navegador; o usuário escolhe o workspace e o ambiente (teste ou produção) na tela de aprovação.
 - Roteiro do agente no MCP: \`cnpj_lookup\` → \`company_create\` → \`certificate_upload\` → \`company_fiscal_status\` → \`nfse_issue\` → \`credits_balance\` → \`credits_purchase\` → \`payment_status\` → segue emitindo. O pagamento é sempre concluído pela pessoa (cartão ou Pix).
 - MCP \`certificate_upload\` (escopo opcional \`nfse:certificates\`): \`tax_id\`, \`pfx_base64\` (até 50 KB), \`password\`. A senha fica no cofre do agente; a ContoBot guarda criptografado e nunca devolve.
 - MCP \`credits_purchase\` (escopo opcional \`billing:purchase\`): \`units\` e \`method\` (\`pix\` ou \`card\`); devolve o QR Code e o copia-e-cola do Pix ou o link de pagamento no cartão. Não existe em instalações self-hosted.
@@ -95,7 +95,7 @@ A ContoBot cadastra empresas emissoras, guarda os certificados A1, calcula os tr
 - Substituição: \`POST /v1/invoices/:id/substitute\` com \`description\` (15 a 255 caracteres) emite uma nota que substitui uma \`authorized\`; só mudam \`service.description\`, \`purchaseOrder\` e \`notes\`. A original só passa a \`cancelled\` depois de a substituta ser autorizada. A substituta usa um crédito. No MCP: \`nfse_substitute\`.
 - Código aberto: a API, o worker e o painel são públicos sob a AGPL-3.0 em https://github.com/corvo-technology/corvo-nfse e podem ser hospedados por você com Docker Compose (veja SELF_HOSTING.md no repositório).
 - SDKs oficiais em nove linguagens; o Java usa a coordenada Maven \`tech.corvo:corvo-nfse\`.
-- Preço: as 5 primeiras notas são grátis (sem plano e sem cartão) e a homologação é sempre grátis. Planos Solo, Equipe, Empresa e Escala (mensal, ou anual com 30% de desconto) e notas avulsas a R$ 0,99 em \`GET https://api.corvo.tech/v1/plans\`. Não há cobrança de excedente.`;
+- Preço: as 5 primeiras notas são grátis (sem plano e sem cartão) e a homologação é sempre grátis. Planos Solo, Equipe, Empresa e Escala (mensal, ou anual com 30% de desconto) e notas avulsas a R$ 0,99 em \`GET https://api-notas.contobot.com.br/v1/plans\`. Não há cobrança de excedente.`;
 
 interface Labels {
   docs: string;
@@ -120,7 +120,7 @@ const LABELS: Record<SeoLocale, Labels> = {
     fullDesc: "Every documentation page in English, for AI tools.",
     other: "Documentação em português (llms.txt)",
     otherDesc: "The same index in Brazilian Portuguese.",
-    legal: "[Privacy notice](https://www.corvo.tech/en/privacy), [Terms of service](https://www.corvo.tech/en/terms) and [Data processing addendum](https://www.corvo.tech/en/dpa).",
+    legal: "[Privacy notice](https://notas.contobot.com.br/en/privacy), [Terms of service](https://notas.contobot.com.br/en/terms) and [Data processing addendum](https://notas.contobot.com.br/en/dpa).",
     title: "ContoBot API documentation",
   },
   pt: {
@@ -132,7 +132,7 @@ const LABELS: Record<SeoLocale, Labels> = {
     fullDesc: "Todas as páginas da documentação em português, para ferramentas de IA.",
     other: "English documentation (llms.txt)",
     otherDesc: "O mesmo índice em inglês.",
-    legal: "[Aviso de privacidade](https://www.corvo.tech/pt/privacy), [Termos de uso](https://www.corvo.tech/pt/terms) e [Adendo de tratamento de dados](https://www.corvo.tech/pt/dpa).",
+    legal: "[Aviso de privacidade](https://notas.contobot.com.br/pt/privacy), [Termos de uso](https://notas.contobot.com.br/pt/terms) e [Adendo de tratamento de dados](https://notas.contobot.com.br/pt/dpa).",
     title: "Documentação da API ContoBot",
   },
 };
@@ -256,7 +256,7 @@ export function buildLlmsTxt(locale: SeoLocale, roadmap: RoadmapForLlms | null =
 export function buildLlmsFull(locale: SeoLocale): string {
   const tree = getDocsTree(locale)!;
   const body = [
-    `# ${LABELS[locale].title}\n\n> ${SITE_COPY[locale].tagline}\n\nBase URL: https://api.corvo.tech/v1 · MCP: https://api.corvo.tech/mcp · Site: ${pageUrl(locale)}`,
+    `# ${LABELS[locale].title}\n\n> ${SITE_COPY[locale].tagline}\n\nBase URL: https://api-notas.contobot.com.br/v1 · MCP: https://api-notas.contobot.com.br/mcp · Site: ${pageUrl(locale)}`,
     sectionToMarkdown(tree.home, 2),
     `## ${LABELS[locale].faq}\n\n${faqMarkdown(locale)}`,
     siteFaqBlock(locale),

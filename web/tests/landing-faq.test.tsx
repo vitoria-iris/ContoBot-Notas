@@ -87,7 +87,7 @@ describe("landing FAQ", () => {
     expect(sdks.textContent).toMatch(/MCP/);
     for (const client of ["Claude", "Cursor"]) expect(sdks.textContent).toContain(client);
     expect([...sdks.querySelectorAll("a")].map((a) => a.getAttribute("href"))).toEqual([`/${locale}/docs/sdks`, `/${locale}/docs/mcp`]);
-    expect(faqMarkdown(locale)).toContain(`https://www.corvo.tech/${locale}/docs/mcp`);
+    expect(faqMarkdown(locale)).toContain(`https://notas.contobot.com.br/${locale}/docs/mcp`);
   });
 
   it.each(["pt", "en"] as const)("the structured data says exactly what the visible FAQ says in %s", (locale) => {
@@ -105,7 +105,7 @@ describe("landing FAQ", () => {
       expect(buildLlmsTxt(locale)).toContain(entity.name);
       expect(buildLlmsFull(locale)).toContain(entity.name);
     }
-    expect(buildLlmsTxt(locale)).toContain(`https://www.corvo.tech/${locale}/docs/municipalities`);
+    expect(buildLlmsTxt(locale)).toContain(`https://notas.contobot.com.br/${locale}/docs/municipalities`);
   });
 
   it("is the last section of the landing, right before the footer", () => {

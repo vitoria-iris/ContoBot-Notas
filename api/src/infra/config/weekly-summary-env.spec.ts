@@ -27,12 +27,12 @@ const env = (extra: Record<string, string> = {}) =>
   });
 
 describe('weekly summary environment', () => {
-  it('sends as the ContoBot team from the news domain, replies go to pedro@corvo.tech, flag on', () => {
+  it('sends as the ContoBot team from the news domain, replies go to contato@contobot.com.br, flag on', () => {
     const config = env();
     expect(config.WEEKLY_SUMMARY_FROM).toBe(
-      'Equipe ContoBot <pedro@news.corvo.tech>',
+      'Equipe ContoBot <contato@contobot.com.br>',
     );
-    expect(config.WEEKLY_SUMMARY_REPLY_TO).toBe('pedro@corvo.tech');
+    expect(config.WEEKLY_SUMMARY_REPLY_TO).toBe('contato@contobot.com.br');
     expect(config.LIFECYCLE_EMAIL_WEEKLY_SUMMARY).toBe(true);
   });
 

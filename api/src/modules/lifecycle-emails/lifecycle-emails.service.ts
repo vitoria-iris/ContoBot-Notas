@@ -54,7 +54,7 @@ import {
   type WeekIssued,
 } from './weekly-summary.model';
 
-const DEFAULT_APP_URL = 'https://www.corvo.tech/app';
+const DEFAULT_APP_URL = 'https://notas.contobot.com.br/app';
 const HOUR_MS = 3_600_000;
 /** A purchase is reminded about from 24 hours after it started, for as long as 3 days. */
 const REMINDER_AFTER_MS = 24 * HOUR_MS;
@@ -528,11 +528,11 @@ export class LifecycleEmailsService {
       ...email,
       from: this.config.get<string>(
         'WEEKLY_SUMMARY_FROM',
-        'Equipe ContoBot <pedro@news.corvo.tech>',
+        'Equipe ContoBot <contato@contobot.com.br>',
       ),
       replyTo: this.config.get<string>(
         'WEEKLY_SUMMARY_REPLY_TO',
-        'pedro@corvo.tech',
+        'contato@contobot.com.br',
       ),
       headers: this.unsubscribeHeaders(token, unsubscribeUrl),
     };

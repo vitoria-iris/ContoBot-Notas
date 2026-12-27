@@ -51,7 +51,7 @@ describe('EmailService', () => {
           to: 'new@example.com',
           email: expect.objectContaining({
             subject: 'Sua conta no ContoBot está pronta',
-            html: expect.stringContaining('href="https://www.corvo.tech/app"'),
+            html: expect.stringContaining('href="https://notas.contobot.com.br/app"'),
           }),
         }),
         expect.any(Object),

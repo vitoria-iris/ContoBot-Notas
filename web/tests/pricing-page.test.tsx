@@ -62,8 +62,8 @@ describe("pricing page", () => {
   it("has canonical, hreflang and titles within search limits", async () => {
     for (const locale of ["pt", "en"] as const) {
       const meta = await generateMetadata(params(locale));
-      expect(meta.alternates?.canonical).toBe(`https://www.corvo.tech/${locale}/pricing`);
-      expect(meta.alternates?.languages).toMatchObject({ pt: "https://www.corvo.tech/pt/pricing", en: "https://www.corvo.tech/en/pricing" });
+      expect(meta.alternates?.canonical).toBe(`https://notas.contobot.com.br/${locale}/pricing`);
+      expect(meta.alternates?.languages).toMatchObject({ pt: "https://notas.contobot.com.br/pt/pricing", en: "https://notas.contobot.com.br/en/pricing" });
       expect(`${meta.title as string} | ContoBot`.length).toBeLessThanOrEqual(60);
       expect((meta.description as string).length).toBeLessThanOrEqual(160);
       expect((meta.description as string).length).toBeGreaterThanOrEqual(120);
@@ -74,13 +74,13 @@ describe("pricing page", () => {
     const paths = PAGES.map((page) => page.path);
     expect(paths.indexOf("/pricing")).toBe(paths.indexOf("/start") + 1);
     const urls = (await sitemap()).map((entry) => entry.url);
-    expect(urls).toContain("https://www.corvo.tech/pt/pricing");
-    expect(urls).toContain("https://www.corvo.tech/en/pricing");
+    expect(urls).toContain("https://notas.contobot.com.br/pt/pricing");
+    expect(urls).toContain("https://notas.contobot.com.br/en/pricing");
   });
 
   it("is listed in llms.txt with the plan prices", () => {
-    expect(buildLlmsTxt("pt")).toContain(`https://www.corvo.tech/pt/pricing): planos Solo ${brl(PLANS[0].monthlyCents)}`);
-    expect(buildLlmsTxt("en")).toContain("https://www.corvo.tech/en/pricing): plans Solo");
+    expect(buildLlmsTxt("pt")).toContain(`https://notas.contobot.com.br/pt/pricing): planos Solo ${brl(PLANS[0].monthlyCents)}`);
+    expect(buildLlmsTxt("en")).toContain("https://notas.contobot.com.br/en/pricing): plans Solo");
   });
 
   it("home title and description cover NFS-e, NF-e and NFC-e within limits", () => {

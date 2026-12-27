@@ -110,9 +110,9 @@ function build(
   };
   const email = { enqueueNotice: jest.fn().mockResolvedValue(undefined) };
   const env: Record<string, string | undefined> = {
-    APP_URL: 'https://www.corvo.tech/app',
+    APP_URL: 'https://notas.contobot.com.br/app',
     PUBLIC_API_URL:
-      options.publicApi === null ? undefined : 'https://api.corvo.tech',
+      options.publicApi === null ? undefined : 'https://api-notas.contobot.com.br',
     AUTH_CSRF: 'unused',
   };
   const config = {
@@ -284,15 +284,15 @@ describe('LifecycleEmailsService.sendWeeklySummary', () => {
     const f = build();
     await f.service.sendWeeklySummary(tenantId, now);
     const [mail] = f.sent();
-    expect(mail.from).toBe('Equipe ContoBot <pedro@news.corvo.tech>');
-    expect(mail.replyTo).toBe('pedro@corvo.tech');
+    expect(mail.from).toBe('Equipe ContoBot <contato@contobot.com.br>');
+    expect(mail.replyTo).toBe('contato@contobot.com.br');
     expect(mail.headers['List-Unsubscribe-Post']).toBe(
       'List-Unsubscribe=One-Click',
     );
     expect(mail.headers['List-Unsubscribe']).toMatch(
-      /^<https:\/\/api\.corvo\.tech\/v1\/email-preferences\/weekly-summary\/unsubscribe\?token=/,
+      /^<https:\/\/api-notas\.contobot\.com\.br\/v1\/email-preferences\/weekly-summary\/unsubscribe\?token=/,
     );
-    expect(mail.html).toContain('https://www.corvo.tech/unsubscribe?token=');
+    expect(mail.html).toContain('https://notas.contobot.com.br/unsubscribe?token=');
   });
 
   it('the link in the e-mail carries a token that verifies for that reader', async () => {

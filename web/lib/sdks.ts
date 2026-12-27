@@ -1,6 +1,9 @@
 // lib/sdks.ts
 // Single source of truth for the official SDKs: the landing section and the docs page both read this.
 
+/** The packages default to the original Corvo service, so every example has to point them at this API. */
+export const SDK_BASE_URL_COMMAND = "export CORVO_BASE_URL=https://api-notas.contobot.com.br";
+
 export interface Sdk {
   /** Stable id, also the tab id on the landing page. */
   id: "node" | "python" | "go" | "php" | "ruby" | "rust" | "java" | "elixir" | "dotnet";
@@ -36,7 +39,7 @@ export const SDKS: readonly Sdk[] = [
     repo: "corvo-nfse-node",
     snippet: `import { Corvo } from "corvo-nfse-node";
 
-const corvo = new Corvo(); // reads CORVO_API_KEY
+const corvo = new Corvo(); // reads CORVO_API_KEY and CORVO_BASE_URL
 
 const { data: invoice, error } = await corvo.invoices.create(
   {
@@ -57,7 +60,7 @@ const { data: invoice, error } = await corvo.invoices.create(
     repo: "corvo-nfse-python",
     snippet: `from corvo_nfse import Corvo
 
-async with Corvo() as corvo:  # reads CORVO_API_KEY
+async with Corvo() as corvo:  # reads CORVO_API_KEY and CORVO_BASE_URL
     invoice, error = await corvo.invoices.create(
         {
             "companyTaxId": "${SAMPLE.company}",
@@ -75,7 +78,7 @@ async with Corvo() as corvo:  # reads CORVO_API_KEY
     registry: "Go modules",
     install: "go get github.com/corvo-technology/corvo-nfse-go",
     repo: "corvo-nfse-go",
-    snippet: `client := corvonfse.NewClient(corvonfse.Options{}) // reads CORVO_API_KEY
+    snippet: `client := corvonfse.NewClient(corvonfse.Options{}) // reads CORVO_API_KEY and CORVO_BASE_URL
 
 invoice, err := client.Invoices.Create(ctx, corvonfse.InvoiceCreateParams{
 	CompanyTaxID:   "${SAMPLE.company}",
@@ -91,7 +94,7 @@ invoice, err := client.Invoices.Create(ctx, corvonfse.InvoiceCreateParams{
     registry: "Packagist",
     install: "composer require corvo-technology/corvo-nfse",
     repo: "corvo-nfse-php",
-    snippet: `$corvo = new \\CorvoNfse\\Client(); // reads CORVO_API_KEY
+    snippet: `$corvo = new \\CorvoNfse\\Client(); // reads CORVO_API_KEY and CORVO_BASE_URL
 
 $result = $corvo->invoices->create([
     'companyTaxId' => '${SAMPLE.company}',
@@ -107,7 +110,7 @@ $result = $corvo->invoices->create([
     registry: "RubyGems",
     install: "gem install corvo-nfse",
     repo: "corvo-nfse-ruby",
-    snippet: `client = CorvoNfse::Client.new # reads CORVO_API_KEY
+    snippet: `client = CorvoNfse::Client.new # reads CORVO_API_KEY and CORVO_BASE_URL
 
 invoice, error = client.invoices.create(
   {
@@ -126,7 +129,7 @@ invoice, error = client.invoices.create(
     registry: "crates.io",
     install: "cargo add corvo-nfse",
     repo: "corvo-nfse-rust",
-    snippet: `let corvo = Corvo::from_env()?; // reads CORVO_API_KEY
+    snippet: `let corvo = Corvo::from_env()?; // reads CORVO_API_KEY and CORVO_BASE_URL
 
 let invoice = corvo
     .invoices()
@@ -152,7 +155,7 @@ let invoice = corvo
     registry: "Maven Central",
     install: 'implementation("tech.corvo:corvo-nfse:0.1.1")',
     repo: "corvo-nfse-java",
-    snippet: `Corvo corvo = Corvo.builder().build(); // reads CORVO_API_KEY
+    snippet: `Corvo corvo = Corvo.builder().build(); // reads CORVO_API_KEY and CORVO_BASE_URL
 
 InvoiceCreateParams params = InvoiceCreateParams.of(
         null,
@@ -170,7 +173,7 @@ Result<Invoice> invoice = corvo.invoices().create(params, "${SAMPLE.key}").join(
     registry: "Hex",
     install: '{:corvo_nfse, "~> 0.1.1"}',
     repo: "corvo-nfse-elixir",
-    snippet: `client = CorvoNfse.new() # reads CORVO_API_KEY
+    snippet: `client = CorvoNfse.new() # reads CORVO_API_KEY and CORVO_BASE_URL
 
 {:ok, invoice} =
   CorvoNfse.Resources.Invoices.create(
@@ -191,7 +194,7 @@ Result<Invoice> invoice = corvo.invoices().create(params, "${SAMPLE.key}").join(
     registry: "NuGet",
     install: "dotnet add package Corvo.Nfse",
     repo: "corvo-nfse-dotnet",
-    snippet: `using var client = new CorvoClient(); // reads CORVO_API_KEY
+    snippet: `using var client = new CorvoClient(); // reads CORVO_API_KEY and CORVO_BASE_URL
 
 var invoice = await client.Invoices.CreateAsync(
     new InvoiceCreateParams

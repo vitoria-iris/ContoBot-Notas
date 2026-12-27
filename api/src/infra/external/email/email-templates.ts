@@ -6,7 +6,7 @@ import { formatCnpj } from '@/shared/fiscal/cnpj';
 
 /** E-mail de contato exibido nos e-mails; self-hosted pode trocar via SUPPORT_EMAIL. */
 export const supportEmail = (): string =>
-  process.env.SUPPORT_EMAIL?.trim() || 'contato@corvo.tech';
+  process.env.SUPPORT_EMAIL?.trim() || 'contato@contobot.com.br';
 
 export type RenderedEmail = {
   subject: string;
@@ -21,7 +21,7 @@ export type RenderedEmail = {
 
 export const LOGO_URL = new URL(
   '/icon-192.png',
-  process.env.APP_URL || 'https://www.corvo.tech',
+  process.env.APP_URL || 'https://notas.contobot.com.br',
 ).href;
 const GREEN = '#0e7c7b';
 const FONT = "Inter,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif";
@@ -236,7 +236,7 @@ export function senderDisplayName(name: string | null | undefined): string {
 
 const NEEDS_QUOTING = /[()<>[\]:;@,."]/;
 
-/** `Greenflow <noreply@corvo.tech>`; the name is quoted (RFC 5322) only when it has special characters. */
+/** `Greenflow <noreply@contobot.com.br>`; the name is quoted (RFC 5322) only when it has special characters. */
 export function formatFromHeader(
   displayName: string | null | undefined,
   address: string,

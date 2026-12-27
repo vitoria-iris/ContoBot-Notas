@@ -233,8 +233,8 @@ describe('GraphEmailProvider', () => {
 describe('parseFromHeader', () => {
   it.each([
     [
-      'Corvo <noreply@corvo.tech>',
-      { name: 'Corvo', address: 'noreply@corvo.tech' },
+      'Corvo <noreply@contobot.com.br>',
+      { name: 'Corvo', address: 'noreply@contobot.com.br' },
     ],
     ['"Acme, Inc." <a@b.test>', { name: 'Acme, Inc.', address: 'a@b.test' }],
     ['a@b.test', { address: 'a@b.test' }],

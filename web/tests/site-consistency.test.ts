@@ -12,18 +12,18 @@ const read = (path: string) => readFileSync(join(WEB, path), "utf8");
 const knownUrls = async () =>
   new Set([
     ...(await sitemap()).map((entry) => entry.url),
-    "https://www.corvo.tech/llms.txt",
-    "https://www.corvo.tech/llms-full.txt",
-    "https://www.corvo.tech/pt/llms.txt",
-    "https://www.corvo.tech/pt/llms-full.txt",
-    "https://www.corvo.tech/sitemap.xml",
-    "https://www.corvo.tech/robots.txt",
+    "https://notas.contobot.com.br/llms.txt",
+    "https://notas.contobot.com.br/llms-full.txt",
+    "https://notas.contobot.com.br/pt/llms.txt",
+    "https://notas.contobot.com.br/pt/llms-full.txt",
+    "https://notas.contobot.com.br/sitemap.xml",
+    "https://notas.contobot.com.br/robots.txt",
   ]);
 
 const siteLinks = (text: string) =>
-  [...text.matchAll(/https:\/\/www\.corvo\.tech(\/[^\s)`"'<>]*)?/g)]
+  [...text.matchAll(/https:\/\/notas\.contobot\.com\.br(\/[^\s)`"'<>]*)?/g)]
     .map((match) => match[0].replace(/[.,;:]+$/, ""))
-    .filter((url) => !url.includes("/login") && url !== "https://www.corvo.tech");
+    .filter((url) => !url.includes("/login") && url !== "https://notas.contobot.com.br");
 
 describe("links in the generated llms.txt and llms-full.txt", () => {
   for (const locale of ["en", "pt"] as const) {
