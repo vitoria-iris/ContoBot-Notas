@@ -12,6 +12,7 @@ const read = (path: string) => readFileSync(join(WEB, path), "utf8");
 const knownUrls = async () =>
   new Set([
     ...(await sitemap()).map((entry) => entry.url),
+    "https://notas.contobot.com.br/openapi.json",
     "https://notas.contobot.com.br/llms.txt",
     "https://notas.contobot.com.br/llms-full.txt",
     "https://notas.contobot.com.br/pt/llms.txt",
