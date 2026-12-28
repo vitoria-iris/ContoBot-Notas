@@ -7,7 +7,9 @@ WORKDIR /app
 # configured root directory.
 COPY api/package.json api/yarn.lock ./
 # The yarn cache lives in a BuildKit cache mount: it speeds up the next builds and stays out of the image layers.
-RUN --mount=type=cache,target=/usr/local/share/.cache/yarn,sharing=locked \
+# Yarn 1 stores a git dependency by its version only (npm-open-nfse-0.11.0), not by commit. When the open-nfse commit
+# changes in package.json, change the cache id too (here and below), or the build reuses the old library.
+RUN --mount=type=cache,id=yarn-api-open-nfse-6020d9a,target=/usr/local/share/.cache/yarn,sharing=locked \
   yarn install --frozen-lockfile --ignore-scripts
 
 FROM node:24-alpine AS build
@@ -52,7 +54,7 @@ RUN apk add --no-cache curl
 RUN addgroup -S nodejs && adduser -S nestjs -G nodejs
 
 COPY api/package.json api/yarn.lock ./
-RUN --mount=type=cache,target=/usr/local/share/.cache/yarn,sharing=locked \
+RUN --mount=type=cache,id=yarn-api-open-nfse-6020d9a,target=/usr/local/share/.cache/yarn,sharing=locked \
   yarn install --frozen-lockfile --production=true --ignore-scripts
 
 COPY --from=build /app/dist ./dist
