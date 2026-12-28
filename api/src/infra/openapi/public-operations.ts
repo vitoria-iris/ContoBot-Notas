@@ -1273,7 +1273,7 @@ export const PUBLIC_OPERATIONS: Record<string, PublicOperation> = {
     id: 'credits_previewPurchase',
     tag: 'Credits and billing',
     description:
-      'Prices a one-off purchase of `units` notes (R$ 0,99 each, minimum 3) without buying. Buying is done in the dashboard.',
+      'Prices a one-off purchase of `units` notes (minimum 3) without buying. Buying is done in the dashboard.',
     ok: { 200: data(ref('PurchasePreview')) },
     paramDescriptions: {
       units: 'How many notes to price (an integer, at least 3).',

@@ -3108,8 +3108,8 @@ paths:
   /credits/purchase/preview:
     get:
       description: >-
-        Prices a one-off purchase of `units` notes (R$ 0,99 each, minimum 3) without buying. Buying
-        is done in the dashboard.
+        Prices a one-off purchase of `units` notes (minimum 3) without buying. Buying is done in the
+        dashboard.
 
 
         Permission: `credits.view`.
@@ -3155,7 +3155,7 @@ paths:
           $ref: '#/components/responses/Error500'
       security:
         - ApiKeyAuth: []
-      summary: Price a one-off purchase of N notes (R$ 0,99 each)
+      summary: Price a one-off purchase of N notes
       tags:
         - Credits and billing
       x-required-permissions:

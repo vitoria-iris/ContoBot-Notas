@@ -181,7 +181,7 @@ Where each part lives:
 | `credits_getBalance` | GET | `/credits` | 0.2.0 | Get current credit balance |
 | `credits_listHistory` | GET | `/credits/history` | 0.2.0 | Get credit transaction history |
 | `credits_listPlans` | GET | `/credits/plans` | 0.2.0 | List all plans (free + paid tiers) |
-| `credits_previewPurchase` | GET | `/credits/purchase/preview` | 0.3.0 | Price a one-off purchase of N notes (R$ 0,99 each) |
+| `credits_previewPurchase` | GET | `/credits/purchase/preview` | 0.3.0 | Price a one-off purchase of N notes |
 | `plans_get` | GET | `/plans/{slug}` | 0.3.0 | Get the price of one paid plan |
 | `plans_list` | GET | `/plans` | 0.3.0 | List the paid plans and their prices |
 | **Integrations** | | | | |

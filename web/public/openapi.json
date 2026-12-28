@@ -4291,7 +4291,7 @@
     },
     "/credits/purchase/preview": {
       "get": {
-        "description": "Prices a one-off purchase of `units` notes (R$ 0,99 each, minimum 3) without buying. Buying is done in the dashboard.\n\nPermission: `credits.view`.",
+        "description": "Prices a one-off purchase of `units` notes (minimum 3) without buying. Buying is done in the dashboard.\n\nPermission: `credits.view`.",
         "operationId": "credits_previewPurchase",
         "parameters": [
           {
@@ -4359,7 +4359,7 @@
             "ApiKeyAuth": []
           }
         ],
-        "summary": "Price a one-off purchase of N notes (R$ 0,99 each)",
+        "summary": "Price a one-off purchase of N notes",
         "tags": [
           "Credits and billing"
         ],
