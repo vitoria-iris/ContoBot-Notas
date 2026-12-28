@@ -9,7 +9,7 @@ import type { PanelOffice } from './panel-quota';
 export interface NotesUsed {
   /** Authorized in the month. A note cancelled later still counts. */
   authorized: number;
-  /** Accepted and not finished yet: each holds a place until it is authorized or refused. */
+  /** Accepted and not finished yet: each holds a place until it is authorized or refused (see `heldForReview`). */
   pending: number;
 }
 export interface PanelOfficeSummary extends NotesUsed {
@@ -28,16 +28,19 @@ const COLUMNS = `p.tenant_id AS "tenantId", p.name, p.reference, p.active, p.exe
 const MONTH_START = `(date_trunc('month', now() AT TIME ZONE 'America/Sao_Paulo') AT TIME ZONE 'America/Sao_Paulo')`;
 const NEXT_MONTH = `((date_trunc('month', now() AT TIME ZONE 'America/Sao_Paulo') + interval '1 month') AT TIME ZONE 'America/Sao_Paulo')`;
 const AUTHORIZED = `COUNT(*) FILTER (WHERE status IN ('authorized','cancelling','cancelled') AND authorized_at >= ${MONTH_START} AND authorized_at < ${NEXT_MONTH})`;
-const PENDING = `'queued','contingency_pending','processing','retry_pending','reconciliation_required','manual_review'`;
+const PENDING = `'queued','contingency_pending','processing','retry_pending','reconciliation_required'`;
+/** A note waiting for a person may stay there for months: it holds a place only in the month it was sent. */
+const heldForReview = (sentAt: string) =>
+  `(status = 'manual_review' AND ${sentAt} >= ${MONTH_START})`;
 
 /** NFS-e, NF-e and NFC-e, only `live`. Counted from the documents, so there is no counter to drift. */
 const usage = (where: string) => `
   SELECT tenant_id, ${AUTHORIZED}::int AS authorized,
-    COUNT(*) FILTER (WHERE status IN (${PENDING}) AND (scheduled_for IS NULL OR scheduled_for < ${NEXT_MONTH}))::int AS pending
+    COUNT(*) FILTER (WHERE (status IN (${PENDING}) AND (scheduled_for IS NULL OR scheduled_for < ${NEXT_MONTH})) OR ${heldForReview('GREATEST(created_at, scheduled_for)')})::int AS pending
   FROM $S.nfse_invoices WHERE environment = 'live' ${where} GROUP BY tenant_id
   UNION ALL
   SELECT tenant_id, ${AUTHORIZED}::int AS authorized,
-    COUNT(*) FILTER (WHERE status IN (${PENDING}))::int AS pending
+    COUNT(*) FILTER (WHERE status IN (${PENDING}) OR ${heldForReview('created_at')})::int AS pending
   FROM $S.nfe_documents WHERE environment = 'live' ${where} GROUP BY tenant_id`;
 
 type OfficeRow = PanelOffice & { extraNotes: number };

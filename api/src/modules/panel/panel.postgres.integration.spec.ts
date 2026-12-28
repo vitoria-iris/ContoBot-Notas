@@ -131,6 +131,34 @@ describePostgres('panel quota on PostgreSQL', () => {
     });
   });
 
+  it('holds the place of a note in manual review only in the month it was sent', async () => {
+    await plan(2);
+    const old = (table: string, status: string) =>
+      h.admin.query(
+        `UPDATE "${h.schema}".${table} SET created_at = now() - interval '40 days' WHERE status = $1`,
+        [status],
+      );
+    await note({ status: 'manual_review', authorizedAt: null });
+    await product('manual_review', 55);
+    expect((await offices.used(h.tenantId)).pending).toBe(2);
+    await expect(reserve()).rejects.toMatchObject({
+      code: 'monthly_limit_exceeded',
+    });
+    await old('nfse_invoices', 'manual_review');
+    await old('nfe_documents', 'manual_review');
+    expect((await offices.used(h.tenantId)).pending).toBe(0);
+    await expect(reserve()).resolves.toBeNull();
+    // Created long ago but scheduled for this month: it was sent this month.
+    await h.admin.query(
+      `UPDATE "${h.schema}".nfse_invoices SET scheduled_for = now()`,
+    );
+    expect((await offices.used(h.tenantId)).pending).toBe(1);
+    // Still being processed: the government may authorize it at any time, so it keeps its place.
+    await note({ status: 'processing', authorizedAt: null });
+    await old('nfse_invoices', 'processing');
+    expect((await offices.used(h.tenantId)).pending).toBe(2);
+  });
+
   it('gives the place back when a note is refused', async () => {
     await plan(1);
     await note({ status: 'processing', authorizedAt: null });

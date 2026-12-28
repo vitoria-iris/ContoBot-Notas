@@ -26,7 +26,7 @@ From the repository root, run `node scripts/setup-env.mjs` to generate the env f
 
 `PANEL_TOKEN` and `PANEL_URL` (both optional) connect an external panel that decides how many real notes each workspace may issue per calendar month (Brasília time), and pauses it. Without them nothing changes: no limits, for anyone. Set the same values on the API and on the worker.
 
-- The panel only sends limits. They are stored here, and the count comes from the documents: authorized NFS-e, NF-e and NFC-e of the month (cancelled later still counts), plus the ones in progress. If the panel is offline, issuing goes on with the last limit received.
+- The panel only sends limits. They are stored here, and the count comes from the documents: authorized NFS-e, NF-e and NFC-e of the month (cancelled later still counts), plus the ones in progress. A note in manual review counts only in the month it was sent. If the panel is offline, issuing goes on with the last limit received.
 - Test notes and refused notes do not count. At the limit, paused or without a plan, only new real notes stop: viewing, downloading and cancelling keep working, and nothing is deleted.
 - Workspaces that existed before the panel stay unlimited until the panel says otherwise, and so do the ones of `PLATFORM_ADMIN_EMAILS`. New workspaces start without a plan. A workspace with a plan may invite people who have no account yet.
 - The routes live under `/v1/panel/*`, answer only to `Authorization: Bearer <PANEL_TOKEN>` and do not exist without the token. They return counts, never notes, companies or files.
