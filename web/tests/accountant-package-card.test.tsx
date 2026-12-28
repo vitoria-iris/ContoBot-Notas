@@ -4,6 +4,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AccountantPackageCard } from "@/components/companies/accountant-package-card";
 import messages from "@/messages/pt.json";
+import { openBlock } from "./helpers/open-block";
 
 const mocks = vi.hoisted(() => ({ accountant: vi.fn(), setAccountant: vi.fn(), sends: vi.fn(), summary: vi.fn(), send: vi.fn() }));
 vi.mock("@/lib/api", async (original) => ({
@@ -20,6 +21,7 @@ beforeEach(() => {
   mocks.accountant.mockResolvedValue({ email: "contador@example.com", lastSentMonth: null });
   mocks.sends.mockResolvedValue([]);
 });
+beforeEach(() => openBlock("pacote-contador"));
 afterEach(cleanup);
 
 async function openConfirmation() {

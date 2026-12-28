@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { NfeMarketplacesCard } from "@/components/companies/nfe-marketplaces-card";
 import { ApiError } from "@/lib/api";
 import messages from "@/messages/en.json";
+import { openBlock } from "./helpers/open-block";
 
 const mocks = vi.hoisted(() => ({ list: vi.fn(), save: vi.fn(), remove: vi.fn() }));
 vi.mock("@/lib/api", async (original) => ({
@@ -22,6 +23,7 @@ const fill = (name: string, cnpj: string, storeId: string) => {
 };
 
 beforeEach(() => { vi.clearAllMocks(); mocks.list.mockResolvedValue([tiktok]); mocks.remove.mockResolvedValue(undefined); });
+beforeEach(() => openBlock("marketplaces"));
 afterEach(cleanup);
 
 describe("NfeMarketplacesCard", () => {

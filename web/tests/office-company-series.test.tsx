@@ -6,6 +6,7 @@ import { CompanySeriesCard } from "@/components/office/company-series-card";
 import { ApiError } from "@/lib/api";
 import type { Company } from "@/lib/types";
 import messages from "@/messages/pt.json";
+import { openBlock } from "./helpers/open-block";
 
 const mocks = vi.hoisted(() => ({ setDpsSeries: vi.fn() }));
 vi.mock("@/lib/api", async (original) => ({ ...(await original<typeof import("@/lib/api")>()), companies: { setDpsSeries: mocks.setDpsSeries } }));
@@ -15,6 +16,7 @@ const onChanged = vi.fn();
 const renderCard = () => render(<NextIntlClientProvider locale="pt" messages={messages}><CompanySeriesCard company={company()} onChanged={onChanged} /></NextIntlClientProvider>);
 
 beforeEach(() => vi.clearAllMocks());
+beforeEach(() => openBlock("serie"));
 afterEach(cleanup);
 
 describe("CompanySeriesCard", () => {

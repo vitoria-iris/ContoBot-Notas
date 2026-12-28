@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DpsSequenceCard } from "@/components/companies/dps-sequence-card";
 import { ApiError } from "@/lib/api";
 import messages from "@/messages/en.json";
+import { openBlock } from "./helpers/open-block";
 
 const mocks = vi.hoisted(() => ({ get: vi.fn(), set: vi.fn(), check: vi.fn(), confirm: vi.fn() }));
 vi.mock("@/lib/api", async (original) => ({
@@ -19,6 +20,7 @@ const typeAndSave = (value: string) => {
 };
 
 beforeEach(() => { vi.clearAllMocks(); mocks.get.mockResolvedValue({ series: "1", lastNumber: 7 }); });
+beforeEach(() => openBlock("numeracao"));
 afterEach(cleanup);
 
 describe("DpsSequenceCard", () => {

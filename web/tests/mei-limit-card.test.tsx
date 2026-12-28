@@ -14,6 +14,7 @@ import { InvoiceCalculationPanel } from "@/components/dashboard/invoice-calculat
 import { ApiError } from "@/lib/api";
 import type { InvoiceCalculation } from "@/lib/types";
 import messages from "@/messages/pt.json";
+import { openBlock } from "./helpers/open-block";
 
 const mocks = vi.hoisted(() => ({ meiLimit: vi.fn(), setManual: vi.fn() }));
 vi.mock("@/lib/api", async (original) => {
@@ -53,6 +54,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   mocks.meiLimit.mockResolvedValue(mei());
 });
+beforeEach(() => openBlock("teto-mei"));
 afterEach(cleanup);
 
 describe("MeiLimitCard", () => {
@@ -65,9 +67,9 @@ describe("MeiLimitCard", () => {
     expect(
       (screen.getByTestId("mei-limit-bar") as HTMLElement).style.width,
     ).toBe("37.5%");
-    expect(screen.getByRole("progressbar").getAttribute("aria-valuenow")).toBe(
-      "38",
-    );
+    expect(
+      (await screen.findByRole("progressbar")).getAttribute("aria-valuenow"),
+    ).toBe("38");
     screen.getByText("Notas emitidas pela ContoBot");
     screen.getByText("Outras NFS-e do portal nacional");
     screen.getByText("Informado por você");
@@ -126,7 +128,7 @@ describe("MeiLimitCard", () => {
     expect((input as HTMLInputElement).value).toBe("2.000,00");
     fireEvent.change(input, { target: { value: "262550" } });
     expect((input as HTMLInputElement).value).toBe("2.625,50");
-    fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Salvar" }));
     await screen.findByText("Valor salvo.");
     expect(mocks.setManual).toHaveBeenCalledWith(
       "c1",
@@ -139,7 +141,7 @@ describe("MeiLimitCard", () => {
     mocks.setManual.mockRejectedValue(new ApiError(500, "boom"));
     wrap(<MeiLimitCard companyId="c1" canManage />);
     await screen.findByLabelText("Faturado fora da ContoBot neste ano");
-    fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Salvar" }));
     await screen.findByText(/\S/, { selector: "p[id$='-err']" });
   });
 

@@ -3,10 +3,9 @@
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { companies, type DpsNumberingCheck, type DpsSequence } from "@/lib/api";
-import { useScrollToHash } from "@/lib/use-scroll-to-hash";
 import { useApiErrorText } from "@/lib/use-api-error";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { CollapsibleCard } from "@/components/ui/collapsible-card";
 import { Field, Input } from "@/components/ui/input";
 
 /** Where the DPS numbering of a company stands, and the way to continue it from notes issued elsewhere. */
@@ -20,8 +19,6 @@ export function DpsSequenceCard({ companyId, canManage, environment }: { company
   const [saving, setSaving] = useState(false);
   const [checking, setChecking] = useState(false);
   const [check, setCheck] = useState<DpsNumberingCheck | null>(null);
-
-  useScrollToHash("numeracao");
 
   useEffect(() => {
     const abort = new AbortController();
@@ -76,12 +73,7 @@ export function DpsSequenceCard({ companyId, canManage, environment }: { company
   }
 
   return (
-    <Card id="numeracao" className={`flex scroll-mt-24 flex-col gap-4 p-5`}>
-      <div>
-        <h2 className="text-[14.5px] font-bold">{t("title")}</h2>
-        <p className="mt-1 text-sm text-text-3">{t("hint")}</p>
-        {environment === "test" && <p className="mt-2 text-sm text-text-3">{t("testNote")}</p>}
-      </div>
+    <CollapsibleCard id="numeracao" title={t("title")} summary={sequence ? t("summary", { next: sequence.lastNumber + 1, series: sequence.series }) : t("summaryFallback")} description={<><p>{t("hint")}</p>{environment === "test" && <p>{t("testNote")}</p>}</>}>
       {sequence && (
         <p className="text-sm">
           {sequence.lastNumber > 0 ? t("current", { next: sequence.lastNumber + 1, series: sequence.series }) : t("none", { next: 1, series: sequence.series })}
@@ -119,6 +111,6 @@ export function DpsSequenceCard({ companyId, canManage, environment }: { company
         </div>
       )}
       {message && <p role="status" className="text-sm text-text-3">{message}</p>}
-    </Card>
+    </CollapsibleCard>
   );
 }

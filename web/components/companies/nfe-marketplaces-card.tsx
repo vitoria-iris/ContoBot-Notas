@@ -7,7 +7,7 @@ import { nfeMarketplaces, type NfeMarketplace } from "@/lib/api";
 import { maskTaxId } from "@/lib/masks";
 import { useApiErrorText } from "@/lib/use-api-error";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { CollapsibleCard } from "@/components/ui/collapsible-card";
 import { Field, Input } from "@/components/ui/input";
 
 interface NfeMarketplacesCardProps {
@@ -25,13 +25,14 @@ export function NfeMarketplacesCard({ companyId, canManage }: NfeMarketplacesCar
   const [items, setItems] = useState<NfeMarketplace[] | null>(null);
   const [values, setValues] = useState(EMPTY);
   const [saving, setSaving] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [message, setMessage] = useState<{ tone: "ok" | "danger"; text: string } | null>(null);
 
   useEffect(() => {
     const abort = new AbortController();
     nfeMarketplaces.list(companyId, abort.signal)
       .then((list) => { if (!abort.signal.aborted) setItems(list); })
-      .catch((cause) => { if (!abort.signal.aborted) { setItems([]); setMessage({ tone: "danger", text: apiError(cause, t("loadFailed")) }); } });
+      .catch((cause) => { if (!abort.signal.aborted) { setItems([]); setLoadFailed(true); setMessage({ tone: "danger", text: apiError(cause, t("loadFailed")) }); } });
     return () => abort.abort();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [companyId]);
@@ -65,11 +66,7 @@ export function NfeMarketplacesCard({ companyId, canManage }: NfeMarketplacesCar
   const ready = values.name.trim() !== "" && values.cnpj.replace(/[^0-9A-Za-z]/g, "").length >= 14 && values.storeId.trim().length >= 2;
 
   return (
-    <Card id="marketplaces" className="flex scroll-mt-24 flex-col gap-4 p-5" aria-labelledby="marketplaces-title">
-      <div>
-        <h2 id="marketplaces-title" className="text-[14.5px] font-bold">{t("title")}</h2>
-        <p className="mt-0.5 text-[13px] text-text-3">{t("subtitle")}</p>
-      </div>
+    <CollapsibleCard id="marketplaces" title={t("title")} pending={loadFailed} summary={loadFailed ? t("summary.failed") : items === null ? t("summary.fallback") : t("summary.count", { count: items.length })} description={t("subtitle")}>
       {items !== null && items.length === 0 && <p className="text-sm text-text-3">{t("empty")}</p>}
       {items !== null && items.length > 0 && (
         <ul className="flex flex-col">
@@ -100,6 +97,6 @@ export function NfeMarketplacesCard({ companyId, canManage }: NfeMarketplacesCar
           <p className="text-sm text-text-3">{t("readOnly")}</p>
         </>
       )}
-    </Card>
+    </CollapsibleCard>
   );
 }

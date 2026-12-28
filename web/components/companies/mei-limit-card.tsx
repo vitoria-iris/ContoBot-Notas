@@ -11,7 +11,7 @@ import {
 } from "@/lib/mei-limit";
 import { useApiErrorText } from "@/lib/use-api-error";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { CollapsibleCard } from "@/components/ui/collapsible-card";
 import { Field, Input } from "@/components/ui/input";
 
 const BAR_TONE = {
@@ -104,13 +104,14 @@ export function MeiLimitCard({
     ["manual", data.revenue.manual],
   ] as const;
   return (
-    <Card className="flex flex-col gap-4 p-5" data-testid="mei-limit-card">
-      <div>
-        <h2 className="text-[14.5px] font-bold">
-          {t("title", { year: data.year })}
-        </h2>
-        <p className="mt-1 text-sm text-text-3">{t("hint")}</p>
-      </div>
+    <CollapsibleCard
+      id="teto-mei"
+      data-testid="mei-limit-card"
+      title={t("title", { year: data.year })}
+      pending={tone !== "ok"}
+      summary={t("summary", { status: t(`status.${data.status}`), percent })}
+      description={t("hint")}
+    >
       <div className="flex flex-col gap-2">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <p className="text-sm tabular-nums">
@@ -209,6 +210,6 @@ export function MeiLimitCard({
           </div>
         </form>
       )}
-    </Card>
+    </CollapsibleCard>
   );
 }

@@ -10,7 +10,7 @@ import { NFE_CSOSNS, getNfeSettings, updateNfeSettings, type NfeReadiness, type 
 import { NfeFields, NFE_FIELD_DEFAULTS, type NfeFieldValues } from "@/components/companies/nfe-fields";
 import { useApiErrorText } from "@/lib/use-api-error";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { CollapsibleCard } from "@/components/ui/collapsible-card";
 
 interface NfeSettingsFormProps {
   companyId: string;
@@ -96,8 +96,8 @@ export function NfeSettingsForm({ companyId, state: uf = "", canManage, nfce = f
     } finally { setSaving(false); }
   }
 
-  if (loadError) return <p role="alert" className="banner banner-danger">{loadError}</p>;
-  if (!settings) return <p className="text-sm text-text-3" role="status">{t("loading")}</p>;
+  if (loadError) return <CollapsibleCard id="nfe" title={t("title")} pending summary={t("summary.failed")} description={t("subtitle")}><p role="alert" className="banner banner-danger">{loadError}</p></CollapsibleCard>;
+  if (!settings) return <CollapsibleCard id="nfe" title={t("title")} summary={t("summary.fallback")} description={t("subtitle")}><p className="text-sm text-text-3" role="status">{t("loading")}</p></CollapsibleCard>;
   const missing = settings.missing;
   // The CRT is not asked: it follows the tax regime of the company (Simples Nacional is 1, MEI is 4).
   const regime = settings.taxRegime === "MEI" ? "mei" : settings.taxRegime === "Simples Nacional" ? "simples" : null;
@@ -108,12 +108,11 @@ export function NfeSettingsForm({ companyId, state: uf = "", canManage, nfce = f
     : warning ? null
     : checking && !readiness ? { tone: "checking" }
     : { tone: "ready" };
+  // The SEFAZ being out of reach is not something the company has to solve.
+  const unreachable = checkFailed || readiness?.status === "unavailable";
+  const situation = missing.length > 0 ? "missing" : unreachable ? "unavailable" : (sefaz && !sefaz.good) || warning ? "review" : notice?.tone === "ready" ? "ready" : "fallback";
   return (
-    <Card id="nfe" className="flex scroll-mt-24 flex-col gap-4 p-5" aria-labelledby="nfe-settings-title">
-      <div>
-        <h2 id="nfe-settings-title" className="text-[14.5px] font-bold">{t("title")}</h2>
-        <p className="mt-0.5 text-[13px] text-text-3">{t("subtitle")}</p>
-      </div>
+    <CollapsibleCard id="nfe" title={t("title")} pending={situation === "missing" || situation === "review"} summary={t(`summary.${situation}`)} description={t("subtitle")}>
       <RegistrationStatus notice={notice} checking={checking} canManage={canManage} onCheck={() => void check(undefined, true)} />
       <form noValidate onSubmit={save} className="grid items-start gap-4 sm:grid-cols-2">
         <NfeFields values={values} onChange={change} uf={uf} disabled={!canManage} nfce={nfce} ieError={ieError ?? undefined} pCredError={pCredError ?? undefined} afterIe={
@@ -130,7 +129,7 @@ export function NfeSettingsForm({ companyId, state: uf = "", canManage, nfce = f
           {canManage ? <div><Button type="submit" loading={saving} disabled={values.stateRegistration.trim() === ""}>{t("save")}</Button></div> : <p className="text-sm text-text-3">{t("readOnly")}</p>}
         </div>
       </form>
-    </Card>
+    </CollapsibleCard>
   );
 }
 

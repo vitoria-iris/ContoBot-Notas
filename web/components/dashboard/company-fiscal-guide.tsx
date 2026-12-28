@@ -9,7 +9,7 @@ import { effectiveFiscalProfiles, fiscalToday, isSimpleNational, resolveServiceS
 import { SERVICE_CODES } from "@/lib/service-codes";
 import type { Company, CompanyFiscalProfile, CompanyServiceTaxProfile } from "@/lib/types";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { CollapsibleCard } from "@/components/ui/collapsible-card";
 import { Field } from "@/components/ui/input";
 import { ServiceCodeCombobox } from "@/components/ui/service-code-combobox";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -60,8 +60,9 @@ function Guide({ company, canView, canManage }: { company: Company; canView: boo
   }, [company.id, today, revision, canView, t]);
 
   if (!canView) return null;
-  if (!loaded) return <Card className="flex flex-col gap-3 p-5" aria-busy="true" aria-label={t("loading")}><Skeleton className="h-5 w-48" /><Skeleton className="h-4 w-full" /></Card>;
-  if (loaded.error) return <Card className="flex flex-col gap-3 p-5"><p role="alert" className="banner banner-danger">{loaded.error}</p><Button onClick={() => { setLoaded(null); setRevision(value => value + 1); }}>{t("retry")}</Button></Card>;
+  const block = { id: "configuracao-fiscal", title: t("title"), description: t("subtitle") };
+  if (!loaded) return <CollapsibleCard {...block} summary={t("loading")} aria-busy="true"><Skeleton className="h-5 w-48" /><Skeleton className="h-4 w-full" /></CollapsibleCard>;
+  if (loaded.error) return <CollapsibleCard {...block} pending summary={t("summary.failed")}><p role="alert" className="banner banner-danger">{loaded.error}</p><Button onClick={() => { setLoaded(null); setRevision(value => value + 1); }}>{t("retry")}</Button></CollapsibleCard>;
 
   const active = effectiveFiscalProfiles(loaded.profiles, today).length === 1 ? effectiveFiscalProfiles(loaded.profiles, today)[0] : null;
   const run = async (action: () => Promise<unknown>) => {
@@ -71,14 +72,15 @@ function Guide({ company, canView, canManage }: { company: Company; canView: boo
     catch (cause) { setError(apiError(cause, t("saveFailure"))); }
     finally { busy.current = false; setSaving(false); }
   };
-  const header = <div><h2 className="text-[14.5px] font-bold">{t("title")}</h2><p className="mt-0.5 text-[13px] text-text-3">{t("subtitle")}</p></div>;
-  if (!active) return <Card className="flex flex-col gap-3 p-5">{header}<p className="banner banner-warn">{t("noProfile")}</p></Card>;
+  if (!active) return <CollapsibleCard {...block} pending summary={t("summary.noProfile")}><p className="banner banner-warn">{t("noProfile")}</p></CollapsibleCard>;
 
   const simples = isSimpleNational(active.taxRegime);
   const needsService = !simples || today >= SIMPLES_IBSCBS_FROM;
   const approved = active.reviewStatus === "approved";
   const serviceState = code ? resolveServiceState(loaded.services, code, today, active.taxRegime) : "missing";
   const serviceName = SERVICE_CODES.find(item => item.code === code)?.description ?? code;
+  const servicePending = needsService && serviceState !== "approved";
+  const summary = !approved ? t("summary.regime") : servicePending ? t(serviceState === "missing" ? "summary.service" : "summary.serviceReview") : t("summary.done", { regime: t(`regimes.${active.taxRegime}`) });
   const saveService = () => {
     const value = asRate(issRate);
     if (!/^\d{6}$/.test(code)) { setError(t("invalidCode")); return; }
@@ -94,8 +96,7 @@ function Guide({ company, canView, canManage }: { company: Company; canView: boo
   const done = (label: string, detail?: string) => <li className="flex items-start gap-3 border-t border-border-soft py-3.5 first:border-t-0"><span aria-hidden className="mt-0.5 flex h-6 w-6 flex-none items-center justify-center rounded-full border border-accent bg-accent text-cb-primaria-tinta"><Check size={13} strokeWidth={3} /></span><div><p className="text-[14px]">{label}</p>{detail && <p className="text-[12.5px] text-text-4">{detail}</p>}</div></li>;
   const todo = (label: string, hint: string, body: React.ReactNode) => <li className="flex flex-col gap-3 border-t border-border-soft py-3.5 first:border-t-0"><div><p className="text-[14px]">{label}</p><p className="text-[12.5px] text-text-4">{hint}</p></div>{canManage && body}</li>;
 
-  return <Card className="flex flex-col gap-4 p-5" aria-busy={saving}>
-    {header}
+  return <CollapsibleCard {...block} pending={!approved || servicePending} summary={summary} aria-busy={saving}>
     <ul className="flex flex-col">
       {approved ? done(t("regimeDone", { regime: t(`regimes.${active.taxRegime}`) }), t("regimeDoneHint")) : todo(t("regimePending", { regime: t(`regimes.${active.taxRegime}`) }), t("regimePendingHint"), <div><Button variant="accent" loading={saving} onClick={() => void run(() => companies.approveFiscalProfile(company.id, active.id))}>{t("confirmRegime")}</Button></div>)}
       {!needsService ? done(t("serviceNotNeeded"), t("serviceNotNeededHint"))
@@ -110,5 +111,5 @@ function Guide({ company, canView, canManage }: { company: Company; canView: boo
           : <p className="text-[12.5px] text-text-3">{t("serviceAdvanced")}</p>)}
     </ul>
     {error && <p role="alert" className="banner banner-danger">{error}</p>}
-  </Card>;
+  </CollapsibleCard>;
 }

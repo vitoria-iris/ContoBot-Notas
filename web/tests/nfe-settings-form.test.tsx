@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { NfeSettingsForm } from "@/components/companies/nfe-settings-form";
 import { ApiError } from "@/lib/api";
 import messages from "@/messages/en.json";
+import { openBlock } from "./helpers/open-block";
 
 const mocks = vi.hoisted(() => ({ get: vi.fn(), update: vi.fn(), readiness: vi.fn() }));
 vi.mock("@/lib/nfe", async (original) => ({
@@ -24,6 +25,7 @@ const readiness = (overrides = {}) => ({
 });
 
 beforeEach(() => { vi.clearAllMocks(); mocks.get.mockResolvedValue(settings()); mocks.readiness.mockResolvedValue(readiness()); });
+beforeEach(() => openBlock("nfe"));
 afterEach(cleanup);
 
 describe("NfeSettingsForm", () => {

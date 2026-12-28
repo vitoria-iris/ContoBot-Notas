@@ -6,6 +6,7 @@ import { CompanyCertificateCard } from "@/components/office/company-certificate-
 import type { OfficeCertificate } from "@/lib/api";
 import type { Certificate, Company } from "@/lib/types";
 import messages from "@/messages/pt.json";
+import { openBlock } from "./helpers/open-block";
 
 const mocks = vi.hoisted(() => ({ update: vi.fn(), setDpsSeries: vi.fn() }));
 vi.mock("@/lib/api", async (original) => ({ ...(await original<typeof import("@/lib/api")>()), companies: { update: mocks.update, setDpsSeries: mocks.setDpsSeries } }));
@@ -23,6 +24,7 @@ const renderCard = (props: { company?: Company; office?: OfficeCertificate[]; ow
 );
 
 beforeEach(() => { vi.clearAllMocks(); mocks.update.mockImplementation(async (_id: string, input: { certificateId: string | null }) => company({ certificateId: input.certificateId })); });
+beforeEach(() => openBlock("certificado-escritorio"));
 afterEach(cleanup);
 
 describe("CompanyCertificateCard", () => {

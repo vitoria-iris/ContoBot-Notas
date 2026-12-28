@@ -8,7 +8,7 @@ import { useApiErrorText } from "@/lib/use-api-error";
 import type { Certificate, Company } from "@/lib/types";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { CollapsibleCard } from "@/components/ui/collapsible-card";
 import { formatDate } from "@/lib/i18n-helpers";
 
 type Choice = "own" | "proxy";
@@ -57,12 +57,17 @@ export function CompanyCertificateCard({ company, office, officeFailed = false, 
   const onProxy = Boolean(current);
   const dirty = choice !== (current ? "proxy" : "own") || (choice === "proxy" && proxyId !== current?.id);
 
+  // The situation as saved, never the option just picked in the form.
+  const situation = officeFailed ? { pending: true, text: t("summary.failed") }
+    : current && current.status !== "active" ? { pending: true, text: t("summary.proxyInactive") }
+    : current && company.proxyStatus === "problem" ? { pending: true, text: t("summary.proxyProblem") }
+    : current ? { pending: false, text: t("proxy") }
+    : ownActive ? { pending: false, text: t("own") }
+    : company.setupGaps?.includes("certificate") ? { pending: true, text: t("summary.none") }
+    : { pending: false, text: t("summary.fallback") };
+
   return (
-    <Card id="certificado-escritorio" data-testid="company-office-card" className="flex flex-col gap-5 p-5">
-      <div>
-        <h2 className="text-[14.5px] font-bold">{t("title")}</h2>
-        <p className="mt-1 text-[13px] text-text-3">{t("subtitle")}</p>
-      </div>
+    <CollapsibleCard id="certificado-escritorio" data-testid="company-office-card" title={t("title")} pending={situation.pending} summary={situation.text} description={t("subtitle")}>
 
       <fieldset className="flex flex-col gap-3" disabled={!canManage || busy || officeFailed}>
         <legend className="sr-only">{t("title")}</legend>
@@ -107,6 +112,6 @@ export function CompanyCertificateCard({ company, office, officeFailed = false, 
       )}
 
       <p data-testid="nfe-own-notice" className="banner banner-info">{t("nfeNotice")}</p>
-    </Card>
+    </CollapsibleCard>
   );
 }

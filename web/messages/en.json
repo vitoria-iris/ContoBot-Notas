@@ -1526,6 +1526,12 @@
     "failed": "Could not download the package. Try again."
   },
   "AccountantPackage": {
+    "summary": {
+      "on": "On, to {email}",
+      "off": "Sending is off",
+      "failed": "The last send failed",
+      "fallback": "Monthly invoices by email"
+    },
     "title": "Monthly package for your accountant",
     "hint": "On the 1st of each month, in the morning, ContoBot e-mails your accountant a link to download the previous month's package (XML, PDF and summary).",
     "testNote": "Nothing is sent in the test environment.",
@@ -1572,6 +1578,7 @@
   },
   "MeiLimit": {
     "card": {
+      "summary": "{status}: {percent}% used",
       "title": "MEI annual limit for {year}",
       "hint": "How much you have invoiced this year against the MEI limit. It is only a warning: ContoBot never stops you from issuing.",
       "used": "{used} of {limit}",
@@ -2185,8 +2192,19 @@
     }
   },
   "CompanyDetail": {
+    "certificateSummary": {
+      "none": "No certificate",
+      "expired": "Expired on {date}",
+      "expiring": "Expires in less than 30 days",
+      "valid": "Valid until {date}"
+    },
+    "fiscalAdvancedHint": "Fiscal profile and service classifications by date",
+    "companyDataHint": "Legal name, tax regime and municipality",
+    "companyData": "Company details",
     "stateRegistration": "State registration (IE)",
     "dps": {
+      "summaryFallback": "Numbering of your service invoices",
+      "summary": "Next number: {next} (series {series})",
       "title": "Note number (DPS)",
       "hint": "If you already issued notes on the government portal, enter the number of your next note so it does not repeat.",
       "current": "Next note in ContoBot: no. {next} (series {series})",
@@ -2929,6 +2947,14 @@
     }
   },
   "CompanyFiscalGuide": {
+    "summary": {
+      "done": "{regime}, confirmed",
+      "regime": "Tax regime not confirmed yet",
+      "service": "Service not set up yet",
+      "serviceReview": "Service needs a review",
+      "noProfile": "Tax regime missing",
+      "failed": "Could not load"
+    },
     "title": "Fiscal setup",
     "subtitle": "The basics to issue invoices. Confirm what we already have and fill in only what your regime requires.",
     "loading": "Loading fiscal setup",
@@ -4382,6 +4408,14 @@
       "failed": "Could not load the data. Try again."
     },
     "settings": {
+      "summary": {
+        "failed": "Could not load",
+        "missing": "Details missing to issue",
+        "review": "Check the SEFAZ notice",
+        "unavailable": "Details filled in. The SEFAZ did not answer the check",
+        "ready": "Ready to issue",
+        "fallback": "Details to issue goods invoices"
+      },
       "title": "NF-e",
       "subtitle": "Data the company needs to issue goods invoices.",
       "loading": "Loading NF-e data…",
@@ -4812,6 +4846,11 @@
     }
   },
   "NfeMarketplaces": {
+    "summary": {
+      "count": "{count, plural, =0 {None added} one {# added} other {# added}}",
+      "fallback": "Stores you sell on",
+      "failed": "Could not load"
+    },
     "title": "Marketplaces",
     "subtitle": "Where you sell (TikTok Shop, Shopee, Mercado Livre...). In a new NF-e, tick \"Sold on a marketplace\" and pick one from here: its CNPJ and your store id are filled in.",
     "empty": "No marketplace yet.",
@@ -5821,6 +5860,16 @@
       }
     },
     "company": {
+      "seriesFallback": "Series used in service invoices",
+      "seriesSummary": "Series {series}",
+      "seriesTitle": "Series",
+      "summary": {
+        "failed": "Could not load",
+        "proxyInactive": "Office certificate expired or revoked",
+        "proxyProblem": "Problem with the power of attorney",
+        "none": "No certificate",
+        "fallback": "The company's own or the office one"
+      },
       "title": "Certificate to issue",
       "subtitle": "Which certificate does ContoBot use for this company?",
       "own": "The company's own certificate",

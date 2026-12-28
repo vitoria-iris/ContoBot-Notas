@@ -4,6 +4,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import CompanyDetailPage from "@/app/(dashboard)/app/companies/[id]/page";
 import messages from "@/messages/pt.json";
+import { openBlock } from "./helpers/open-block";
 
 const mocks = vi.hoisted(() => ({ get: vi.fn(), certs: vi.fn(), settings: vi.fn(), office: vi.fn(), deleteCert: vi.fn(), manage: true, noCertView: false }));
 vi.mock("next/navigation", () => ({ useParams: () => ({ id: "c1" }), useRouter: () => ({ replace: vi.fn(), push: vi.fn() }) }));
@@ -38,6 +39,7 @@ beforeEach(() => {
   mocks.settings.mockResolvedValue({ proxyMode: true, proxyModeAvailable: true, defaultDpsSeries: null, effectiveDefaultDpsSeries: "2" });
   mocks.office.mockResolvedValue([office]);
 });
+beforeEach(() => openBlock("certificado"));
 afterEach(cleanup);
 
 describe("Company page in the office mode", () => {

@@ -4,7 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { invoicePackages, type AccountantSendRecord, type AccountantSendStatus, type AccountantSettings, type InvoicePackageSummary } from "@/lib/api";
 import { useApiErrorText } from "@/lib/use-api-error";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { CollapsibleCard } from "@/components/ui/collapsible-card";
 import { Field, Input } from "@/components/ui/input";
 import { Modal } from "@/components/ui/modal";
 
@@ -96,12 +96,9 @@ export function AccountantPackageCard({ companyId, canManage, environment }: { c
   const blocked = summary !== null && (summary.count === 0 || summary.count > summary.limit);
   const money = (value: string) => new Intl.NumberFormat(locale, { style: "currency", currency: "BRL" }).format(Number(value));
 
-  return <Card className="flex flex-col gap-4 p-5">
-    <div>
-      <h2 className="text-[14.5px] font-bold">{t("title")}</h2>
-      <p className="mt-1 text-sm text-text-3">{t("hint")}</p>
-      {environment === "test" && <p className="mt-2 text-sm text-text-3">{t("testNote")}</p>}
-    </div>
+  const lastFailed = sends[0]?.status === "failed";
+
+  return <CollapsibleCard id="pacote-contador" title={t("title")} pending={lastFailed} summary={lastFailed ? t("summary.failed") : !settings ? t("summary.fallback") : settings.email ? t("summary.on", { email: settings.email }) : t("summary.off")} description={<><p>{t("hint")}</p>{environment === "test" && <p>{t("testNote")}</p>}</>}>
     {settings?.email && <p className="text-sm">{t("active", { email: settings.email })}</p>}
     {canManage && <form className="flex flex-col gap-3" onSubmit={(event) => { event.preventDefault(); void save(); }}>
       <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={enabled} onChange={(event) => setEnabled(event.target.checked)} />{t("toggle")}</label>
@@ -134,5 +131,5 @@ export function AccountantPackageCard({ companyId, canManage, environment }: { c
         </div>
       </div>
     </Modal>
-  </Card>;
+  </CollapsibleCard>;
 }

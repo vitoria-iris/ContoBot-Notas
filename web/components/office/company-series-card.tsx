@@ -6,7 +6,7 @@ import { companies } from "@/lib/api";
 import { useApiErrorText } from "@/lib/use-api-error";
 import type { Company } from "@/lib/types";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { CollapsibleCard } from "@/components/ui/collapsible-card";
 import { Field, Input } from "@/components/ui/input";
 
 /** Office mode, on the company page: the DPS series of the company. Apart from the certificate, so it does not depend on seeing certificates. */
@@ -31,7 +31,7 @@ export function CompanySeriesCard({ company, onChanged }: { company: Company; on
   }
 
   return (
-    <Card data-testid="company-series-card" className="flex flex-col gap-2 p-5">
+    <CollapsibleCard id="serie" data-testid="company-series-card" title={t("seriesTitle")} summary={company.dpsSeries ? t("seriesSummary", { series: company.dpsSeries }) : t("seriesFallback")}>
       <form className="flex flex-wrap items-end gap-3" onSubmit={(event) => { event.preventDefault(); void save(); }}>
         <Field label={t("series")} hint={t("seriesHint")} error={error ?? undefined} className="w-full max-w-[220px]">
           {(control) => <Input {...control} inputMode="numeric" value={series} onChange={(event) => setSeries(event.target.value)} />}
@@ -39,6 +39,6 @@ export function CompanySeriesCard({ company, onChanged }: { company: Company; on
         <Button type="submit" loading={busy}>{t("seriesSave")}</Button>
       </form>
       {saved && <p role="status" className="text-[12.5px] text-text-3">{t("seriesSaved")}</p>}
-    </Card>
+    </CollapsibleCard>
   );
 }

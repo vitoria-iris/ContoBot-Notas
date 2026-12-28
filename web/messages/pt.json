@@ -1526,6 +1526,12 @@
     "failed": "Não foi possível baixar o pacote. Tente de novo."
   },
   "AccountantPackage": {
+    "summary": {
+      "on": "Ligado para {email}",
+      "off": "Envio desligado",
+      "failed": "O último envio falhou",
+      "fallback": "Envio das notas do mês por e-mail"
+    },
     "title": "Pacote mensal para o contador",
     "hint": "No dia 1 de cada mês, de manhã, o ContoBot envia ao seu contador um link para baixar o pacote do mês anterior (XML, PDF e resumo).",
     "testNote": "No ambiente de teste nada é enviado.",
@@ -1572,6 +1578,7 @@
   },
   "MeiLimit": {
     "card": {
+      "summary": "{status}: {percent}% usado",
       "title": "Teto do MEI em {year}",
       "hint": "Quanto você já faturou no ano em relação ao limite do MEI. É só um aviso: a ContoBot nunca impede você de emitir.",
       "used": "{used} de {limit}",
@@ -2185,8 +2192,19 @@
     }
   },
   "CompanyDetail": {
+    "certificateSummary": {
+      "none": "Nenhum certificado",
+      "expired": "Venceu em {date}",
+      "expiring": "Vence em menos de 30 dias",
+      "valid": "Válido até {date}"
+    },
+    "fiscalAdvancedHint": "Perfil fiscal e classificação dos serviços por data",
+    "companyDataHint": "Razão social, regime e município",
+    "companyData": "Dados da empresa",
     "stateRegistration": "Inscrição estadual (IE)",
     "dps": {
+      "summaryFallback": "Numeração das suas notas de serviço",
+      "summary": "Próximo número: {next} (série {series})",
       "title": "Número da nota (DPS)",
       "hint": "Se você já emitia notas pelo portal do governo, informe o número da próxima nota para não repetir.",
       "current": "Próxima nota no ContoBot: nº {next} (série {series})",
@@ -2929,6 +2947,14 @@
     }
   },
   "CompanyFiscalGuide": {
+    "summary": {
+      "done": "{regime}, confirmado",
+      "regime": "Falta confirmar o regime",
+      "service": "Falta informar o serviço",
+      "serviceReview": "Falta revisar o serviço",
+      "noProfile": "Falta informar o regime",
+      "failed": "Não foi possível carregar"
+    },
     "title": "Configuração fiscal",
     "subtitle": "O básico para emitir notas. Confirme o que já informamos e preencha só o que o seu regime exige.",
     "loading": "Carregando configuração fiscal",
@@ -4382,6 +4408,14 @@
       "failed": "Não foi possível carregar os dados. Tente de novo."
     },
     "settings": {
+      "summary": {
+        "failed": "Não foi possível carregar",
+        "missing": "Faltam dados para emitir",
+        "review": "Confira o aviso da SEFAZ",
+        "unavailable": "Dados preenchidos. A SEFAZ não respondeu à consulta",
+        "ready": "Pronta para emitir",
+        "fallback": "Dados para emitir nota de produto"
+      },
       "title": "NF-e",
       "subtitle": "Dados que a empresa precisa ter para emitir nota de produto.",
       "loading": "Carregando dados da NF-e…",
@@ -4812,6 +4846,11 @@
     }
   },
   "NfeMarketplaces": {
+    "summary": {
+      "count": "{count, plural, =0 {Nenhum cadastrado} one {# cadastrado} other {# cadastrados}}",
+      "fallback": "Lojas onde você vende",
+      "failed": "Não foi possível carregar"
+    },
     "title": "Marketplaces",
     "subtitle": "Onde você vende (TikTok Shop, Shopee, Mercado Livre...). Na Nova NF-e, ao marcar \"Vendida em marketplace\", é só escolher um daqui: o CNPJ e o ID da loja entram sozinhos.",
     "empty": "Nenhum marketplace cadastrado ainda.",
@@ -5821,6 +5860,16 @@
       }
     },
     "company": {
+      "seriesFallback": "Série usada nas notas de serviço",
+      "seriesSummary": "Série {series}",
+      "seriesTitle": "Série",
+      "summary": {
+        "failed": "Não foi possível carregar",
+        "proxyInactive": "Certificado do procurador vencido ou revogado",
+        "proxyProblem": "Procuração com problema",
+        "none": "Nenhum certificado",
+        "fallback": "Próprio da empresa ou do procurador"
+      },
       "title": "Certificado para emitir",
       "subtitle": "Qual certificado a ContoBot usa para esta empresa?",
       "own": "Certificado próprio da empresa",

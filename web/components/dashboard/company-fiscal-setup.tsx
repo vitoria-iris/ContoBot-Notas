@@ -78,17 +78,17 @@ function FiscalSetup({ company, canView, canManage }: { company: Company; canVie
     ["regimeApplicability", service.regimeApplicability.map(regime => t(`regimes.${regime}`)).join(" · ") || t("allRegimes")],
     ["effectiveFrom", service.effectiveFrom], ["effectiveUntil", service.effectiveUntil ?? t("noEnd")], ["classificationSource", service.classificationSource], ["catalogVersion", service.catalogVersion],
   ]);
-  return <section className="company-sheet flex flex-col gap-6 border border-border bg-surface p-5 sm:p-7" aria-label={t("title")}>
-    <header><h2 className="text-xl font-bold tracking-tight">{t("title")}</h2><p className="mt-2 max-w-[70ch] text-sm text-text-3">{t("intro")}</p></header>
+  return <div className="flex flex-col gap-6">
+    <p className="text-[13px] text-text-3">{t("intro")}</p>
     {!canView ? <p className="fiscal-notice">{t("noView")}</p> : <>
       <div className="max-w-sm"><Field label={t("date")} hint={t("dateHint")}>{props => <input {...props} type="date" required className="field" value={date} disabled={approving} onChange={event => { setDate(event.target.value); setEditor(null); setReview(null); }} />}</Field></div>
       {!data ? <div role="status" aria-busy="true" aria-label={t("loading")} className="flex flex-col gap-3"><Skeleton className="h-5 w-48" /><Skeleton className="h-4 w-full" /><Skeleton className="h-4 w-4/5" /></div> : data.error ? <div><p role="alert" className="fiscal-notice">{data.error}</p><Button className="mt-3" onClick={() => setRevision(value => value + 1)}>{t("retry")}</Button></div> : <>
-        <section className="fiscal-section"><header className="fiscal-heading"><span className="fiscal-number" aria-hidden>01</span><div><h3 className="text-[14.5px] font-bold">{t("profileTitle")}</h3><p className="mt-1 text-sm">{t(activeProfiles.length > 1 ? "profileAmbiguous" : !active ? "profileMissing" : active.reviewStatus === "approved" ? "profileApproved" : active.reviewStatus === "rejected" ? "profileRejected" : "profilePending")}</p></div></header>
+        <section className="fiscal-section"><header className="fiscal-heading"><div><h3 className="text-[14.5px] font-bold">{t("profileTitle")}</h3><p className="mt-1 text-sm">{t(activeProfiles.length > 1 ? "profileAmbiguous" : !active ? "profileMissing" : active.reviewStatus === "approved" ? "profileApproved" : active.reviewStatus === "rejected" ? "profileRejected" : "profilePending")}</p></div></header>
           {active && profileFacts(active)}
           {canManage && <div className="mt-4 flex flex-wrap gap-3">{active?.reviewStatus !== "approved" && active && <Button onClick={() => startReview({ kind: "profile", value: active })}>{t("reviewProfile")}</Button>}<Button onClick={() => { setReview(null); setEditor({ kind: "profile", value: active ?? data.profiles.toSorted((a, b) => b.validFrom.localeCompare(a.validFrom))[0] ?? null }); }}>{t(active ? active.reviewStatus === "approved" ? "newPeriod" : "editProfile" : "createProfile")}</Button></div>}
           {data.profiles.length > 0 && <details className="mt-5"><summary className="cursor-pointer text-sm underline">{t("history")}</summary><ul className="mt-3 divide-y divide-border">{data.profiles.toSorted((a, b) => b.validFrom.localeCompare(a.validFrom)).map(profile => <li key={profile.id} className="py-3 text-sm"><span>{profile.validFrom} → {profile.validUntil ?? t("noEnd")} · {t(`regimes.${profile.taxRegime}`)} · {t(`statuses.${profile.reviewStatus}`)}</span>{profile.validFrom > date && <span className="ml-2">({t("future")})</span>}<details className="mt-2"><summary className="cursor-pointer underline">{t("reviewTitle")}</summary>{profileFacts(profile)}</details></li>)}</ul></details>}
         </section>
-        <section className="fiscal-section"><header className="fiscal-heading"><span className="fiscal-number" aria-hidden>02</span><div><h3 className="text-[14.5px] font-bold">{t("servicesTitle")}</h3><p className="mt-1 text-sm text-text-3">{t("serviceHint")}</p></div></header>
+        <section className="fiscal-section"><header className="fiscal-heading"><div><h3 className="text-[14.5px] font-bold">{t("servicesTitle")}</h3><p className="mt-1 text-sm text-text-3">{t("serviceHint")}</p></div></header>
           <p className="mt-4 text-sm">{company.defaultServiceCode ? t("serviceDefault", { code: company.defaultServiceCode }) : t("noDefault")}</p>
           {active && company.defaultServiceCode && (() => { const status = resolveServiceState(data.services, company.defaultServiceCode, date, active.taxRegime); return status === "missing" || status === "ambiguous" ? <p className="fiscal-notice mt-3">{t(status === "missing" ? "serviceMissing" : "serviceAmbiguous")}</p> : null; })()}
           {canManage && <Button className="mt-4" onClick={() => { setReview(null); setEditor({ kind: "service", value: null }); }}>{t("addService")}</Button>}
@@ -100,5 +100,5 @@ function FiscalSetup({ company, canView, canManage }: { company: Company; canVie
       </>}
       <p className="fiscal-notice">{t("continueLater")}</p>
     </>}
-  </section>;
+  </div>;
 }

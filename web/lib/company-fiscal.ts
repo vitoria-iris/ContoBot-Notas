@@ -20,6 +20,10 @@ export function regimeKind(regime: TaxRegime): TaxRegimeKind {
   const kinds: Record<TaxRegime, TaxRegimeKind> = { MEI: "MEI", "Simples Nacional": "SIMPLES_NACIONAL", "Lucro Presumido": "LUCRO_PRESUMIDO", "Lucro Real": "LUCRO_REAL" };
   return kinds[regime];
 }
+/** The code of a regime, whether the API answered the name ("Simples Nacional") or already the code ("SIMPLES_NACIONAL"). */
+export function regimeCode(regime: string): string {
+  return regimeKind(regime as TaxRegime) ?? regime;
+}
 export function effectiveFiscalProfiles(profiles: CompanyFiscalProfile[], date: string): CompanyFiscalProfile[] {
   return profiles.filter((profile) => profile.validFrom <= date && (profile.validUntil === null || date < profile.validUntil));
 }
