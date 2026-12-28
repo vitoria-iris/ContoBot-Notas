@@ -28,7 +28,8 @@ describe("EN/PT docs parity", () => {
 
   it("has identical pages and home structure", () => {
     expect(Object.keys(en.pages).sort()).toEqual(Object.keys(pt.pages).sort());
-    expect(Object.keys(en.pages).sort()).toEqual([...DOC_SLUGS].sort());
+    // ContoBot does not publish the page about the plans Corvo sells; its text stays in the tree for upstream merges.
+    expect(Object.keys(en.pages).sort()).toEqual([...DOC_SLUGS, "billing"].sort());
     expect(describeSection(en, en.home)).toEqual(describeSection(pt, pt.home));
   });
 
@@ -36,11 +37,11 @@ describe("EN/PT docs parity", () => {
     expect(describeSection(en, en.pages[slug])).toEqual(describeSection(pt, pt.pages[slug]));
   });
 
-  it("documents exactly 70 endpoint operations", () => {
+  it("documents exactly 63 endpoint operations", () => {
     const allEndpoints = DOC_SLUGS.flatMap((slug) => endpoints(pt.pages[slug].blocks));
     const unique = new Set(allEndpoints.map((e) => `${e.method} ${e.path}`));
-    expect(allEndpoints).toHaveLength(70);
-    expect(unique.size).toBe(70);
+    expect(allEndpoints).toHaveLength(63);
+    expect(unique.size).toBe(63);
   });
 
   it.each([["en", en], ["pt", pt]] as const)("documents POST /v1/invoices/batches in the %s endpoint table and reference", (_lang, tree) => {

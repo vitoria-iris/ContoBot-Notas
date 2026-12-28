@@ -988,26 +988,23 @@
     },
     "perks": {
       "nfse": {
-        "title": "NFS-e issuance via API",
-        "desc": "Integrate tax invoice issuance into your product with simple REST."
+        "title": "NFS-e issuance",
+        "desc": "Issue service invoices through the national NFS-e system."
       },
       "multiCompany": {
-        "title": "Multi-company management",
-        "desc": "Manage invoices from different CNPJs in a single account."
+        "title": "Many companies in one account",
+        "desc": "Handle invoices for different CNPJs without switching logins."
       },
-      "automation": {
-        "title": "Tax workflow automation",
-        "desc": "Webhooks and real-time status for every issuance."
+      "spreadsheet": {
+        "title": "Spreadsheet import",
+        "desc": "Upload a CSV or Excel file to issue many invoices at once."
       },
-      "simpleApi": {
-        "title": "Simple REST API",
-        "desc": "Structured responses, examples in Node, Python, and Go."
+      "files": {
+        "title": "PDF and XML of every invoice",
+        "desc": "Follow the status and download the files when you need them."
       }
     },
-    "freeCreditsTag": "5 INVOICES FREE",
-    "headline": "From first integration to tax invoice in minutes.",
-    "afterSignup": "After signup",
-    "footerNote": "No credit card required. No contract. Your first 5 invoices are free.",
+    "headline": "Your clients' invoices in one place.",
     "magicLink": {
       "sendCode": "Send code",
       "sending": "Sending...",
@@ -1384,19 +1381,19 @@
       },
       "s6": {
         "title": "6. Acceptable use and abuse prevention",
-        "content": "Do not use the Service to issue false documents, act without company authorization, commit fraud, send spam, distribute unlawful content or violate third-party rights. Do not bypass allowances, company limits, request limits, access controls or free-invoice eligibility rules, including through accounts or workspaces created for that purpose. Do not share API access beyond your contracted permissions or interfere with the Service or connected fiscal systems."
+        "content": "Do not use the Service to issue false documents, act without company authorization, commit fraud, send spam, distribute unlawful content or violate third-party rights. Do not bypass allowances, company limits, request limits or access controls, including through accounts or workspaces created for that purpose. Do not share API access beyond your contracted permissions or interfere with the Service or connected fiscal systems."
       },
       "s7": {
         "title": "7. Plans, allowances and renewal",
-        "content": "The Solo, Equipe, Empresa and Escala plans set the monthly invoice allowance shown in the offer and in the dashboard. Every account gets 5 free invoices, once and without renewal, and does not need a plan to issue it. Test (sandbox) invoices are free, unlimited and do not use any allowance. On paid plans the allowance follows the monthly period shown in the dashboard; on the annual plan it renews every month for the 12 months. Allowances belong to the workspace, not to each member or API key. Unused plan invoices do not roll over or convert to money. When the allowance runs out, issuing is blocked until renewal, a plan change or a purchase of single invoices. Without a plan (single invoices only) the account can have 1 active company in production; the recurring plans allow unlimited companies."
+        "content": "The plan you subscribe to sets how many invoices the workspace can have authorized each month and is shown, with its price, on the plans page. The allowance runs from the first to the last day of the month, Brasília time, and belongs to the workspace, not to each member or API key. Test (sandbox) invoices do not use the allowance. Unused invoices do not roll over or convert to money. When the allowance runs out, only issuing new invoices is blocked, until the next month or a plan change. Viewing, downloading and cancelling invoices stay available."
       },
       "s8": {
-        "title": "8. How usage and single invoices work",
-        "content": "Each production NFS-e authorized uses one invoice. When a request arrives, Corvo reserves one invoice while the issuance is in progress: from the plan allowance first and, once it is spent, from the single-invoice balance. Rejected or failed issuances give the reservation back; invoices still processing may temporarily reduce the available capacity. If authorization happens after the cycle changes, usage stays in the period where it was reserved. There is no overage billing: nothing is charged for usage beyond the allowance. Single invoices cost R$ 0.99 each, in purchases of at least 3, never expire and are used after the plan allowance."
+        "title": "8. How usage works",
+        "content": "Each NFS-e, NF-e or NFC-e authorized in production uses one invoice of the allowance, even if it is cancelled later. When a request arrives, Corvo reserves one invoice while the issuance is in progress. Rejected or failed issuances give the reservation back; invoices still processing may temporarily reduce the available capacity. There is no overage billing: nothing is charged for usage beyond the allowance."
       },
       "s9": {
         "title": "9. Billing, plan changes and cancellation",
-        "content": "Plans are sold in Brazilian reais, on a monthly or annual cycle. Monthly renews automatically until cancelled (card, through Stripe, or Pix Automático, through Woovi). Annual is paid at once with 30% off the monthly price and does not renew on its own. Single invoices and the annual plan can also be paid by Pix (one-time charge, valid for 24 hours) or card. Activation depends on payment confirmation. While a paid plan is active, a new plan can only be bought at renewal; single invoices can be bought at any time. Plan changes and cancellation take effect at the end of the current period, without proration. For Pix Automático, cancelling in the dashboard stops future charges and keeps the period already paid. If a renewal fails, plan issuing may continue for up to seven days after the paid period ends and then be blocked; single invoices stay available. Not using the account does not cancel the subscription. Refund or dispute requests can be sent to the contact in these Terms; mandatory statutory rights remain, including the right of withdrawal where applicable."
+        "content": "Plans are sold in Brazilian reais, per month, and renew automatically until cancelled. Payment is made on Stripe's secure page, which shows the available methods. Activation depends on payment confirmation. Cancelling stops future charges and keeps the period already paid. If a payment fails, issuing new invoices may be blocked after a grace period, shown on the plan page, and resumes when the payment is confirmed. No document is deleted for lack of payment. Not using the account does not cancel the subscription. Refund or dispute requests can be sent to the contact in these Terms; mandatory statutory rights remain, including the right of withdrawal where applicable."
       },
       "s10": {
         "title": "10. Fiscal documents and retention",

@@ -67,8 +67,7 @@ ContoBot registers issuer companies, stores their A1 certificates, calculates ta
 - Substitution: \`POST /v1/invoices/:id/substitute\` with a \`description\` (15 to 255 characters) issues a new invoice that replaces an \`authorized\` one; only \`service.description\`, \`purchaseOrder\` and \`notes\` can change (for MEI and Simples Nacional the Sefin refuses a substitute that changes the customer, the competence date or the amount). It answers \`202\` with the substitute in \`queued\` and \`substitutesInvoiceId\`. The original becomes \`cancelled\` only after the substitute is authorized (webhook \`nfse.invoice.cancelled\` with \`substitutedBy\`); a refusal leaves it authorized. The substitute uses a credit. An invoice that is not \`authorized\` returns \`409 ERROR_INVOICE_NOT_SUBSTITUTABLE\`. MCP tool: \`nfse_substitute\`.
 - Official SDKs in nine languages (same operations, \`X-API-Key\` auth, typed errors, webhook verification): Node.js (\`npm install corvo-nfse-node\`), Python (\`pip install corvo-nfse\`), Go (\`go get github.com/corvo-technology/corvo-nfse-go\`), PHP (\`composer require corvo-technology/corvo-nfse\`), Ruby (\`gem install corvo-nfse\`), Rust (\`cargo add corvo-nfse\`), Java (\`tech.corvo:corvo-nfse\`), Elixir (\`{:corvo_nfse, "~> 0.1.1"}\`) and .NET (\`dotnet add package Corvo.Nfse\`). Each reads \`CORVO_API_KEY\`.
 - Open source: the API, the worker and the dashboard are public under AGPL-3.0 at https://github.com/corvo-technology/corvo-nfse, and can be self-hosted with Docker Compose (see SELF_HOSTING.md in the repository).
-- Multi-company: one account can hold many issuer companies, each with its own certificate.
-- Pricing: the first 5 invoices are free (no plan needed, no credit card) and the sandbox is always free. Plans Solo, Equipe, Empresa and Escala (monthly, or annual with 30% off) and single invoices at R$ 0,99 are public at \`GET https://api-notas.contobot.com.br/v1/plans\`. There is no overage billing.`;
+- Multi-company: one account can hold many issuer companies, each with its own certificate.`;
 
 const ptIntro = (live: boolean) => `# ContoBot
 
@@ -94,8 +93,7 @@ A ContoBot cadastra empresas emissoras, guarda os certificados A1, calcula os tr
 - Cliente no exterior: envie \`customer.foreign\` (\`taxId\` ou \`noTaxIdReason\`, \`country\` em ISO2 diferente de BR, \`postalCode\`, \`city\`, \`region\`, \`street\`, \`number\`, \`district\`) no lugar de \`customer.taxId\`; \`customer.name\` passa a ser obrigatório. Não declara exportação de serviço: a tributação não muda. Cliente no exterior também exige \`service.foreignTrade\` (MCP \`foreign_trade\`): sem ele a Sefin recusa com E0330 e a API responde \`422\` antes de enfileirar. Obrigatórios: \`serviceMode\` (1 a 5), \`relationship\` (0 a 6), \`currency\` (código do Banco Central com 3 posições: 220 USD, 978 EUR, 540 GBP), \`amountInCurrency\`, \`supportMechanismProvider\` (01 a 08), \`supportMechanismTaker\` (01 a 26), \`temporaryGoodsMovement\` (1 a 3). Opcionais: \`importDeclarationNumber\` (obrigatório se a movimentação for 2, proibido se 1), \`exportRegistrationNumber\` (obrigatório se 3, proibido se 1), \`invoiceNumber\`, \`exchangeContractNumber\` (só NT 009), \`sendToMdic\`, \`resultCountry\`. O código 0 é recusado pela Sefin.
 - Substituição: \`POST /v1/invoices/:id/substitute\` com \`description\` (15 a 255 caracteres) emite uma nota que substitui uma \`authorized\`; só mudam \`service.description\`, \`purchaseOrder\` e \`notes\`. A original só passa a \`cancelled\` depois de a substituta ser autorizada. A substituta usa um crédito. No MCP: \`nfse_substitute\`.
 - Código aberto: a API, o worker e o painel são públicos sob a AGPL-3.0 em https://github.com/corvo-technology/corvo-nfse e podem ser hospedados por você com Docker Compose (veja SELF_HOSTING.md no repositório).
-- SDKs oficiais em nove linguagens; o Java usa a coordenada Maven \`tech.corvo:corvo-nfse\`.
-- Preço: as 5 primeiras notas são grátis (sem plano e sem cartão) e a homologação é sempre grátis. Planos Solo, Equipe, Empresa e Escala (mensal, ou anual com 30% de desconto) e notas avulsas a R$ 0,99 em \`GET https://api-notas.contobot.com.br/v1/plans\`. Não há cobrança de excedente.`;
+- SDKs oficiais em nove linguagens; o Java usa a coordenada Maven \`tech.corvo:corvo-nfse\`.`;
 
 interface Labels {
   docs: string;
@@ -146,6 +144,9 @@ function pricingLine(locale: SeoLocale): string {
     ? `- [Preços](${url}): planos ${plans}; 30% de desconto no anual; notas avulsas a ${brl(AVULSO_UNIT_CENTS)} (mínimo ${AVULSO_MIN_UNITS}); as 5 primeiras notas são grátis.`
     : `- [Pricing](${url}): plans ${plans}; 30% off annually; single invoices at ${brl(AVULSO_UNIT_CENTS)} (minimum ${AVULSO_MIN_UNITS}); the first 5 invoices are free.`;
 }
+
+/** With SITE_LANDING=off the marketing pages do not open (see proxy.ts): the files leave them, and their prices, out. */
+const landingOff = () => process.env.SITE_LANDING === "off";
 
 export const LLMS_PATHS: Record<SeoLocale, { index: string; full: string }> = {
   en: { index: `${SITE_URL}/llms.txt`, full: `${SITE_URL}/llms-full.txt` },
@@ -227,7 +228,7 @@ export function buildLlmsTxt(locale: SeoLocale, roadmap: RoadmapForLlms | null =
   const other: SeoLocale = locale === "en" ? "pt" : "en";
   const docs = [
     `- [${labels.intro}](${pageUrl(locale, "/docs")})`,
-    pricingLine(locale),
+    ...(landingOff() ? [] : [pricingLine(locale)]),
     ...allSlugs().map((slug) => {
       const page = tree.pages[slug];
       const description = page.description ? `: ${oneLine(page.description)}` : "";
@@ -243,11 +244,13 @@ export function buildLlmsTxt(locale: SeoLocale, roadmap: RoadmapForLlms | null =
   return [
     (locale === "en" ? enIntro : ptIntro)(nfeProductionEnabled()),
     `## ${labels.docs}\n\n${docs.join("\n")}`,
-    `## ${locale === "en" ? "Product pages" : "Páginas do produto"}\n\n${productPages(locale).join("\n")}`,
-    `## ${locale === "en" ? "Integrations" : "Integrações"}\n\n${integrationPages(locale).join("\n")}`,
-    `## ${locale === "en" ? "Guides (blog, in Portuguese)" : "Guias (blog)"}\n\n${blogGuides(locale).join("\n")}`,
-    `## ${labels.faq}\n\n${faqMarkdown(locale)}`,
-    siteFaqBlock(locale),
+    ...(landingOff() ? [] : [
+      `## ${locale === "en" ? "Product pages" : "Páginas do produto"}\n\n${productPages(locale).join("\n")}`,
+      `## ${locale === "en" ? "Integrations" : "Integrações"}\n\n${integrationPages(locale).join("\n")}`,
+      `## ${locale === "en" ? "Guides (blog, in Portuguese)" : "Guias (blog)"}\n\n${blogGuides(locale).join("\n")}`,
+      `## ${labels.faq}\n\n${faqMarkdown(locale)}`,
+      siteFaqBlock(locale),
+    ]),
     ...(roadmap ? [roadmapBlock(locale, roadmap)] : []),
     `## ${labels.optional}\n\n${optional.join("\n")}`,
   ].join("\n\n") + "\n";
@@ -258,10 +261,9 @@ export function buildLlmsFull(locale: SeoLocale): string {
   const body = [
     `# ${LABELS[locale].title}\n\n> ${SITE_COPY[locale].tagline}\n\nBase URL: https://api-notas.contobot.com.br/v1 · MCP: https://api-notas.contobot.com.br/mcp · Site: ${pageUrl(locale)}`,
     sectionToMarkdown(tree.home, 2),
-    `## ${LABELS[locale].faq}\n\n${faqMarkdown(locale)}`,
-    siteFaqBlock(locale),
+    ...(landingOff() ? [] : [`## ${LABELS[locale].faq}\n\n${faqMarkdown(locale)}`, siteFaqBlock(locale)]),
     ...allSlugs().map((slug) => `${sectionToMarkdown(tree.pages[slug], 2)}\n\nSource: ${pageUrl(locale, `/docs/${slug}`)}`),
-    ...POSTS.map((post) => postToMarkdown(post, postUrl(post.slug))),
+    ...(landingOff() ? [] : POSTS).map((post) => postToMarkdown(post, postUrl(post.slug))),
   ].join("\n\n---\n\n");
   return `${body}\n`;
 }

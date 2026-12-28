@@ -20,10 +20,12 @@ describe("/docs without locale → 301 /pt/docs", () => {
     ["/pt/docs/quickstart", "/pt/docs"],
     ["/en/docs/quickstart", "/en/docs"],
     ["/en/docs/quickstart/", "/en/docs"],
-    ["/docs/credits", "/pt/docs/billing"],
-    ["/docs/credits/", "/pt/docs/billing"],
-    ["/pt/docs/credits", "/pt/docs/billing"],
-    ["/en/docs/credits", "/en/docs/billing"],
+    ["/docs/credits", "/pt/docs"],
+    ["/docs/credits/", "/pt/docs"],
+    ["/pt/docs/credits", "/pt/docs"],
+    ["/en/docs/credits", "/en/docs"],
+    ["/docs/billing", "/pt/docs"],
+    ["/pt/docs/billing", "/pt/docs"],
     ["/terms/", "/pt/terms"],
     ["/security/", "/pt/security"],
     ["/start", "/pt/start"],
@@ -48,7 +50,7 @@ describe("/docs without locale → 301 /pt/docs", () => {
     expect(again.status).not.toBe(301);
   });
 
-  it.each(["/pt/docs", "/en/docs", "/pt/docs/billing", "/docsx"])("%s is not 301", (path) => {
+  it.each(["/pt/docs", "/en/docs", "/pt/docs/webhooks", "/docsx"])("%s is not 301", (path) => {
     expect(run(path).status).not.toBe(301);
     expect(run(path).headers.get("location")).toBeNull();
   });
@@ -80,6 +82,6 @@ describe("/docs without locale → 301 /pt/docs", () => {
   it("only aliases slugs that are not published", () => {
     expect(PUBLISHED_DOC_SLUGS.has("quickstart")).toBe(false);
     expect(PUBLISHED_DOC_SLUGS.has("credits")).toBe(false);
-    expect(PUBLISHED_DOC_SLUGS.has("billing")).toBe(true);
+    expect(PUBLISHED_DOC_SLUGS.has("billing")).toBe(false);
   });
 });

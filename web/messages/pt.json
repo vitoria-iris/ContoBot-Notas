@@ -988,26 +988,23 @@
     },
     "perks": {
       "nfse": {
-        "title": "Emissão de NFS-e via API",
-        "desc": "Integre a emissão de notas fiscais ao seu produto com REST simples."
+        "title": "Emissão de NFS-e",
+        "desc": "Emita notas de serviço pelo sistema nacional da NFS-e."
       },
       "multiCompany": {
-        "title": "Gestão multiempresa",
-        "desc": "Gerencie notas de diferentes CNPJs em uma única conta."
+        "title": "Várias empresas na mesma conta",
+        "desc": "Cuide das notas de diferentes CNPJs sem trocar de login."
       },
-      "automation": {
-        "title": "Automação do fluxo fiscal",
-        "desc": "Webhooks e status em tempo real para cada emissão."
+      "spreadsheet": {
+        "title": "Importação por planilha",
+        "desc": "Envie um arquivo CSV ou Excel para emitir várias notas de uma vez."
       },
-      "simpleApi": {
-        "title": "API REST simples",
-        "desc": "Respostas estruturadas, exemplos em Node, Python e Go."
+      "files": {
+        "title": "PDF e XML de cada nota",
+        "desc": "Acompanhe o status e baixe os arquivos quando precisar."
       }
     },
-    "freeCreditsTag": "5 NOTAS GRÁTIS",
-    "headline": "Da primeira emissão à nota fiscal em minutos.",
-    "afterSignup": "Após o cadastro",
-    "footerNote": "Sem cartão de crédito. Sem contrato. As 5 primeiras notas são grátis.",
+    "headline": "As notas dos seus clientes em um só lugar.",
     "magicLink": {
       "sendCode": "Enviar código",
       "sending": "Enviando...",
@@ -1384,19 +1381,19 @@
       },
       "s6": {
         "title": "6. Uso permitido e prevenção de abuso",
-        "content": "Não use o Serviço para emitir documentos falsos, agir sem autorização de uma empresa, praticar fraude, enviar spam, distribuir conteúdo ilegal ou violar direitos de terceiros. Não tente contornar cotas, limites de empresas, limites de requisições, controles de acesso ou regras de elegibilidade das notas grátis, inclusive por meio de contas ou workspaces criados para esse fim. Não compartilhe acesso à API fora das permissões contratadas nem interfira na operação do Serviço ou dos sistemas fiscais integrados."
+        "content": "Não use o Serviço para emitir documentos falsos, agir sem autorização de uma empresa, praticar fraude, enviar spam, distribuir conteúdo ilegal ou violar direitos de terceiros. Não tente contornar cotas, limites de empresas, limites de requisições ou controles de acesso, inclusive por meio de contas ou workspaces criados para esse fim. Não compartilhe acesso à API fora das permissões contratadas nem interfira na operação do Serviço ou dos sistemas fiscais integrados."
       },
       "s7": {
         "title": "7. Planos, cotas e renovação",
-        "content": "Os planos Solo, Equipe, Empresa e Escala definem a cota mensal de notas, apresentada na oferta e no painel. Cada conta recebe 5 notas grátis, uma única vez e sem renovação, e não precisa ter plano para emitir. Notas de teste (homologação) são grátis, ilimitadas e não consomem cota. Nos planos pagos, a cota acompanha o período mensal informado no painel; no plano anual, a cota renova todo mês durante os 12 meses. As cotas pertencem ao workspace, não a cada integrante ou chave de API. Notas do plano não utilizadas não acumulam nem se convertem em dinheiro. Ao esgotar a cota, a emissão é bloqueada até a renovação, a troca de plano ou a compra de notas avulsas. Sem plano (apenas notas avulsas) a conta pode ter 1 empresa ativa em produção; os planos recorrentes permitem empresas ilimitadas."
+        "content": "O plano contratado define quantas notas o workspace pode autorizar por mês e aparece, com o preço, na página de planos. A cota vale do primeiro ao último dia do mês, no horário de Brasília, e pertence ao workspace, não a cada integrante ou chave de API. Notas de teste (homologação) não consomem cota. Notas não utilizadas não acumulam nem se convertem em dinheiro. Ao esgotar a cota, só a emissão de notas novas é bloqueada, até o mês seguinte ou a troca de plano. Consultar, baixar e cancelar notas continua disponível."
       },
       "s8": {
-        "title": "8. Como o consumo e as notas avulsas funcionam",
-        "content": "Cada NFS-e autorizada em produção consome uma nota. Ao receber uma solicitação, a Corvo reserva uma nota enquanto a emissão está em andamento: primeiro da cota do plano e, se ela acabou, do saldo de notas avulsas. Emissões rejeitadas ou que terminem com falha devolvem a reserva; notas ainda em processamento podem reduzir temporariamente a capacidade disponível. Se a autorização ocorrer após a virada do ciclo, o consumo permanece no período em que foi reservado. Não há cobrança de excedente: nada é cobrado por uso além da cota. Notas avulsas custam R$ 0,99 cada, em compras de no mínimo 3, não expiram e são usadas depois da cota do plano."
+        "title": "8. Como o consumo funciona",
+        "content": "Cada NFS-e, NF-e ou NFC-e autorizada em produção consome uma nota da cota, mesmo que seja cancelada depois. Ao receber uma solicitação, a Corvo reserva uma nota enquanto a emissão está em andamento. Emissões rejeitadas ou que terminem com falha devolvem a reserva; notas ainda em processamento podem reduzir temporariamente a capacidade disponível. Não há cobrança de excedente: nada é cobrado por uso além da cota."
       },
       "s9": {
         "title": "9. Cobrança, mudanças de plano e cancelamento",
-        "content": "Os planos são vendidos em reais, no ciclo mensal ou anual. O mensal é renovado automaticamente até o cancelamento (cartão, pelo Stripe, ou Pix Automático, pela Woovi). O anual é pago de uma vez, com 30% de desconto sobre o valor mensal, e não renova sozinho. Notas avulsas e o plano anual também podem ser pagos por Pix (cobrança única, válida por 24 horas) ou cartão. A ativação depende da confirmação do pagamento. Enquanto houver um plano pago ativo, um novo plano só pode ser contratado na renovação; notas avulsas podem ser compradas a qualquer momento. Mudanças de plano e cancelamento têm efeito ao final do período vigente, sem ajuste proporcional. No Pix Automático, o cancelamento pelo painel interrompe as próximas cobranças e mantém o período já pago. Em caso de falha de renovação, a emissão pelo plano pode continuar por até sete dias após o fim do período pago e depois ser bloqueada; notas avulsas continuam disponíveis. Deixar de usar a conta não cancela a assinatura. Solicitações de reembolso ou contestação podem ser enviadas ao contato destes Termos; os direitos obrigatórios previstos em lei permanecem assegurados, inclusive o direito de arrependimento quando aplicável."
+        "content": "Os planos são vendidos em reais, por mês, e renovados automaticamente até o cancelamento. O pagamento é feito na página segura da Stripe, que mostra as formas disponíveis. A ativação depende da confirmação do pagamento. O cancelamento interrompe as próximas cobranças e mantém o período já pago. Em caso de falha no pagamento, a emissão de notas novas pode ser bloqueada depois de um prazo de tolerância, avisado na página do plano, e volta quando o pagamento for confirmado. Nenhum documento é apagado por falta de pagamento. Deixar de usar a conta não cancela a assinatura. Solicitações de reembolso ou contestação podem ser enviadas ao contato destes Termos; os direitos obrigatórios previstos em lei permanecem assegurados, inclusive o direito de arrependimento quando aplicável."
       },
       "s10": {
         "title": "10. Documentos fiscais e guarda",

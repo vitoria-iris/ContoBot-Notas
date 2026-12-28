@@ -28,7 +28,7 @@ export const LEGACY_REDIRECTS: Record<string, string> = {
   "/docs/certificates": "/pt/docs/certificates",
   "/docs/invoices": "/pt/docs/invoices",
   "/docs/webhooks": "/pt/docs/webhooks",
-  "/docs/billing": "/pt/docs/billing",
+  "/docs/billing": "/pt/docs",
   "/docs/async-issuance": "/pt/docs/async-issuance",
   "/docs/pagination": "/pt/docs/pagination",
   "/docs/receiving-webhooks": "/pt/docs/receiving-webhooks",
@@ -47,11 +47,12 @@ export const LEGACY_REDIRECTS: Record<string, string> = {
 /**
  * Doc slugs that used to be requested and no longer have a page.
  * Empty string means the docs introduction (the quickstart lives there).
- * `credits` was the retired credit-purchase reference; billing replaced it.
+ * `credits` and `billing` described the plans sold by Corvo, which ContoBot does not sell.
  */
 const RETIRED_DOC_SLUGS: Record<string, string> = {
   quickstart: "",
-  credits: "billing",
+  credits: "",
+  billing: "",
 };
 
 const publicPaths = new Set([
@@ -94,6 +95,34 @@ export const GONE_PATHS = new Set([
   "/mo",
   "/month",
 ]);
+
+/**
+ * Marketing pages, without locale. With SITE_LANDING=off this host serves only the app: these
+ * paths go to /app (which asks for login). Docs, legal pages and status stay reachable, because
+ * the dashboard and the e-mails link to them.
+ */
+const LANDING_PATHS = new Set([
+  "/",
+  "/about",
+  "/accountants",
+  "/ai",
+  "/brand",
+  "/faq",
+  "/integrations",
+  "/nf-e",
+  "/nfc-e",
+  "/nfs-e",
+  "/open-source",
+  "/pricing",
+  "/roadmap",
+  "/blog",
+  "/start",
+]);
+
+const isLandingPath = (bare: string) => {
+  const logical = bare.replace(/^\/(en|pt)(?=\/|$)/, "") || "/";
+  return LANDING_PATHS.has(logical) || logical.startsWith("/integrations/") || logical.startsWith("/blog/");
+};
 
 /** Missing page: rewrite to a path with no route, so Next renders the not-found page with a real 404 status. */
 const notFound = (request: NextRequest, locale: string) => {
@@ -179,6 +208,9 @@ export function proxy(request: NextRequest) {
   const onApex = request.nextUrl.hostname === "corvo.tech";
 
   if (GONE_PATHS.has(bare)) return gone();
+
+  // 307, not 301: browsers must not remember it if the landing page is turned back on.
+  if (process.env.SITE_LANDING === "off" && isLandingPath(bare)) return redirectTo(request, "/app", 307);
 
   const cookieLocale = request.cookies.get("NEXT_LOCALE")?.value;
   const pathLocale = bare.match(/^\/(en|pt)/)?.[1];
