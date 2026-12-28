@@ -12,6 +12,7 @@ import { ProfileNamePrompt } from "@/components/profile/name-prompt";
 import { canOpenPath, parentSection, permissionForPath } from "@/lib/route-permissions";
 import { Topbar } from "@/components/dashboard/topbar";
 import { ContoBotLogo } from "@/components/ui/contobot-logo";
+import { PanelQuotaBanner, usePanelQuota } from "@/components/dashboard/panel-quota";
 import { PortalStatusBanner } from "@/components/dashboard/portal-status-banner";
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
@@ -20,6 +21,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const t = useTranslations();
   const { isAuthenticated, isLoading, status, refreshSession, tenantId, can, fiscalEnvironment } = useAuth();
   useCompleteRegistration();
+  const panelQuota = usePanelQuota(isAuthenticated ? tenantId : null, pathname);
 
   // The drawer is tied to the path it was opened on, so navigating closes it
   // without needing an effect.
@@ -129,7 +131,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
       <ProfileNamePrompt />
 
-      <Sidebar activePath={pathname} open={sidebarOpen} onClose={closeSidebar} closeButtonRef={closeButtonRef} />
+      <Sidebar activePath={pathname} open={sidebarOpen} onClose={closeSidebar} closeButtonRef={closeButtonRef} panelQuota={panelQuota} />
 
       <div className="flex min-w-0 flex-1 flex-col bg-bg lg:rounded-[24px] lg:border lg:border-border lg:shadow-cb-painel">
         <Topbar page={page} menuOpen={sidebarOpen} onMenuToggle={() => setOpenAt(pathname)} />
@@ -139,6 +141,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           className="relative flex-1 outline-none"
         >
           <div className="mx-auto w-full max-w-[1120px] px-4 py-6 pb-[max(2.5rem,env(safe-area-inset-bottom))] sm:px-6 sm:py-8 lg:px-8 lg:py-10">
+            {panelQuota && <PanelQuotaBanner quota={panelQuota} />}
             {can("nfse.invoices.view") && <PortalStatusBanner environment={`${tenantId}:${fiscalEnvironment}`} />}
             <div key={`${tenantId}:${fiscalEnvironment}:${permission ?? "overview"}`}>{canOpenPath(pathname, can) ? children : <NoAccess />}</div>
           </div>

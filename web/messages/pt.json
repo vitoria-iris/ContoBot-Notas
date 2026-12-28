@@ -2801,8 +2801,8 @@
     "database_constraint_violation": "Os dados violam uma regra do sistema. Confira e tente de novo.",
     "customer_required": "Assine um plano ou compre notas antes de gerenciar a cobrança.",
     "daily_limit_exceeded": "Você atingiu o limite diário de notas do seu plano. Tente amanhã ou fale com a gente para ampliar.",
-    "monthly_limit_exceeded": "Você usou todas as notas do mês no seu plano. Compre notas avulsas ou mude de plano.",
-    "plan_blocked": "O plano está bloqueado. Regularize o pagamento para emitir.",
+    "monthly_limit_exceeded": "Você usou todas as notas do mês no seu plano. Mude de plano ou aguarde o dia 1º.",
+    "plan_blocked": "Notas reais novas precisam de um plano em dia. Confira o plano para voltar a emitir.",
     "subscription_exists": "Você já tem uma assinatura ativa.",
     "subscription_required": "Esta ação exige uma assinatura ativa.",
     "checkout_in_progress": "Este pagamento ainda está em andamento. Aguarde um instante.",
@@ -4162,7 +4162,7 @@
       "ERROR_IMPORT_COMPANY_REQUIRED": "Esta linha não tem empresa: preencha o CNPJ ou escolha a empresa.",
       "ERROR_IMPORT_EMIT_FAILED": "A emissão foi interrompida. Emita de novo para tentar outra vez.",
       "ERROR_PLAN_BLOCKED": "Aguardando: seu plano está bloqueado.",
-      "ERROR_MONTHLY_LIMIT_EXCEEDED": "Aguardando créditos: recarregue e emita de novo.",
+      "ERROR_MONTHLY_LIMIT_EXCEEDED": "Aguardando: as notas do mês acabaram. Emita de novo no dia 1º ou depois de mudar de plano.",
       "ERROR_DAILY_LIMIT_EXCEEDED": "Aguardando: limite diário atingido. Emita de novo amanhã.",
       "ERROR_INSUFFICIENT_CREDITS": "Aguardando créditos: recarregue e emita de novo.",
       "ERROR_QUOTA_EXCEEDED": "Aguardando créditos: recarregue e emita de novo.",
@@ -4270,6 +4270,30 @@
       "confirmBody": "O portal confirma que o número desta nota pertence a outra nota. Ela será marcada como não emitida e o crédito volta. A outra nota não muda. Depois, emita a venda de novo com “Duplicar”: a nova nota recebe outro número."
     },
     "failed": "Não foi possível concluir. Tente de novo."
+  },
+  "PanelQuota": {
+    "month": "Notas do mês",
+    "used": "{used} de {limit} notas neste mês",
+    "seePlan": "Ver plano",
+    "opening": "Abrindo...",
+    "failed": "Não abriu. Tente de novo.",
+    "near": {
+      "title": "Vocês usaram {used} das {limit} notas deste mês.",
+      "body": "Quando acabarem, notas novas param até o dia 1º ou até a troca de plano."
+    },
+    "full": {
+      "title": "As {limit} notas deste mês acabaram.",
+      "body": "Notas novas voltam no dia 1º ou com um plano maior. Consultar, baixar e cancelar continua funcionando."
+    },
+    "paused": {
+      "title": "A emissão de notas novas está pausada.",
+      "body": "Regularize o plano para voltar a emitir. Consultar, baixar e cancelar continua funcionando."
+    },
+    "no_plan": {
+      "title": "Esta conta está sem plano.",
+      "body": "Notas de teste funcionam. Para emitir notas reais, é preciso ter um plano.",
+      "short": "Sem plano"
+    }
   },
   "PortalStatus": {
     "title": "O portal nacional da NFS-e não está respondendo.",

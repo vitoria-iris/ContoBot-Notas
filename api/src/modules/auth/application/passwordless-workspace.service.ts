@@ -7,6 +7,7 @@ import {
 } from '@nestjs/common';
 import { DEPLOYMENT_MODE, type DeploymentMode } from '@/shared/deployment-mode';
 import { UnitOfWorkPort } from '@/infra/transactions/unit-of-work.port';
+import { PanelQuotaService } from '@/modules/panel/panel-quota.service';
 import { IWorkspaceRepository } from '../domain/workspace.repository';
 import type { AuthUser } from '../domain/auth-user';
 import { permissionsForTenantRole } from '../domain/permission';
@@ -20,6 +21,7 @@ export class PasswordlessWorkspaceService {
     @Optional()
     @Inject(DEPLOYMENT_MODE)
     private readonly mode: DeploymentMode = 'cloud',
+    @Optional() private readonly panel?: PanelQuotaService,
   ) {}
 
   async ensureWorkspace(user: AuthUser): Promise<void> {
@@ -76,6 +78,7 @@ export class PasswordlessWorkspaceService {
           permissions: permissionsForTenantRole('admin'),
           grantWelcomeNotes,
         });
+        await this.panel?.onWorkspaceCreated(user.id, user.email);
       });
     });
   }

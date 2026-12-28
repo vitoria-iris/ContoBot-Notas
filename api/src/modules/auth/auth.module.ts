@@ -58,6 +58,7 @@ import { ApiKeyController } from './application/api-key.controller';
 import { PasswordlessWorkspaceService } from './application/passwordless-workspace.service';
 import { AuthOauthModule } from './auth-oauth.module';
 import { PlatformAdminPolicy } from './application/platform-admin.policy';
+import { PanelQuotaModule } from '@/modules/panel/panel-quota.module';
 import { ProxyModePolicy } from './application/proxy-mode.policy';
 
 @Module({
@@ -74,6 +75,7 @@ import { ProxyModePolicy } from './application/proxy-mode.policy';
     OtpModule,
     EmailModule,
     AuthOauthModule,
+    PanelQuotaModule,
   ],
   controllers: [
     AuthController,
@@ -172,6 +174,7 @@ import { ProxyModePolicy } from './application/proxy-mode.policy';
     InvitationService,
     InviteMemberService,
     MembershipService,
+    PasswordlessWorkspaceService,
     PermissionGuard,
     RoutePermissionService,
     SensitiveAuthAuditService,

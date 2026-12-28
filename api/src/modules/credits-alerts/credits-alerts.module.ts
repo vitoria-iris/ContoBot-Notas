@@ -8,13 +8,14 @@ import { CreditsLowNotifier } from './credits-low.notifier';
 import { CreditsPace } from './credits-pace.service';
 import { LifecycleEmailSettings } from './lifecycle-email.settings';
 import { IS_SELF_HOSTED } from '@/shared/deployment-mode';
+import { PanelQuotaListener } from '@/modules/panel/panel-quota.listener';
 import { TenantRecipientsService } from './tenant-recipients.service';
 
 /** API-only: listens to credit usage events. The worker never publishes them. */
 @Module({
   imports: [AppRedisModule, AuthModule, BillingUsageModule, EmailModule],
   providers: [
-    ...(IS_SELF_HOSTED ? [] : [CreditsLowNotifier]),
+    ...(IS_SELF_HOSTED ? [PanelQuotaListener] : [CreditsLowNotifier]),
     AccountNoticeListener,
     TenantRecipientsService,
     CreditsPace,

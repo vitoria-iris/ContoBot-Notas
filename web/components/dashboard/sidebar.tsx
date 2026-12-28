@@ -26,8 +26,10 @@ import { useAuth } from "@/lib/auth";
 import { canOpenPath } from "@/lib/route-permissions";
 import { billing } from "@/lib/api";
 import type { BillingPlan } from "@/lib/types";
+import type { PanelQuota } from "@/lib/api";
 import { useBillingEnabled, useDeploymentConfig } from "@/lib/deployment-config-context";
 import { ContoBotWordmark } from "@/components/ui/contobot-logo";
+import { PanelQuotaUsage } from "@/components/dashboard/panel-quota";
 import { NotesBalance } from "@/components/dashboard/notes-balance";
 import { SidebarHelp } from "@/components/support/support-contacts";
 
@@ -70,9 +72,10 @@ interface SidebarProps {
   open: boolean;
   onClose: () => void;
   closeButtonRef?: React.Ref<HTMLButtonElement>;
+  panelQuota?: PanelQuota | null;
 }
 
-export function Sidebar({ activePath, open, onClose, closeButtonRef }: SidebarProps) {
+export function Sidebar({ activePath, open, onClose, closeButtonRef, panelQuota }: SidebarProps) {
   const t = useTranslations();
   const { can, tenantId, isPlatformAdmin } = useAuth();
   const [plan, setPlan] = useState<BillingPlan | null>(null);
@@ -156,7 +159,8 @@ export function Sidebar({ activePath, open, onClose, closeButtonRef }: SidebarPr
         {isPlatformAdmin && <ul className="flex flex-col gap-0.5">{renderItem(navAdmin)}</ul>}
       </nav>
 
-      {!billingEnabled && (
+      {panelQuota && <PanelQuotaUsage quota={panelQuota} />}
+      {!billingEnabled && !panelQuota && (
         <p className="px-3 text-[12.5px] text-text-4">{t("Sidebar.selfHosted")}</p>
       )}
       {billingEnabled && plan && <NotesBalance plan={plan} onNavigate={onClose} />}

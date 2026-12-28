@@ -1,6 +1,7 @@
-import { ForbiddenException, Injectable } from '@nestjs/common';
+import { ForbiddenException, Injectable, Optional } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { runAsSystem } from '@/infra/persistence/typeorm/tenant-context.storage';
+import { PanelQuotaService } from '@/modules/panel/panel-quota.service';
 import { ITenantInvitationRepository } from '../domain/tenant-invitation.repository';
 import { AuthUserService } from './auth-user.service';
 import { parsePlatformAdminEmails } from './platform-admin.policy';
@@ -40,6 +41,7 @@ export class SignupPolicyService {
     private readonly config: ConfigService,
     private readonly invitations: ITenantInvitationRepository,
     private readonly users: AuthUserService,
+    @Optional() private readonly panel?: PanelQuotaService,
   ) {}
 
   mode(): SignupMode {
@@ -80,6 +82,8 @@ export class SignupPolicyService {
       ]),
     );
     if (invited) return;
+    // A workspace with a plan from the panel brings its own team.
+    if (await this.panel?.wasInvited(email)) return;
     throw new ForbiddenException({
       code: 'SIGNUP_DISABLED',
       message: 'New accounts are not open here. Ask an administrator.',
@@ -104,6 +108,7 @@ export class SignupPolicyService {
       this.platformAdminEmails().has(inviter.email.trim().toLowerCase())
     )
       return;
+    if (await this.panel?.currentMayInvite()) return;
     throw new ForbiddenException({
       code: 'SIGNUP_DISABLED',
       message:

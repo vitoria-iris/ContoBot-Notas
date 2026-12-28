@@ -4,6 +4,7 @@ import {
   requireTenantId,
 } from '@/infra/persistence/typeorm/tenant-scope';
 import { Injectable } from '@nestjs/common';
+import { AuthUserOrmEntity } from '../entities/auth.orm-entities';
 import { TenantInvitationOrmEntity } from '../entities/tenant-invitation.orm-entity';
 import { ITenantInvitationRepository } from '@/modules/auth/domain/tenant-invitation.repository';
 import { TenantInvitation } from '@/modules/auth/domain/tenant-invitation';
@@ -109,6 +110,10 @@ export class TypeOrmTenantInvitationRepository implements ITenantInvitationRepos
     inviterEmails: readonly string[],
   ): Promise<boolean> {
     if (inviterEmails.length === 0) return false;
+    // Qualified: the runtime role has no search_path.
+    const users = this.db
+      .manager()
+      .connection.getMetadata(AuthUserOrmEntity).tablePath;
     const count = await this.db
       .repository(TenantInvitationOrmEntity)
       .createQueryBuilder('invitation')
@@ -117,7 +122,7 @@ export class TypeOrmTenantInvitationRepository implements ITenantInvitationRepos
       .andWhere('invitation.expiresAt > :now', { now })
       .andWhere(
         `invitation.invitedByUserId IN (
-          SELECT inviter.id FROM auth_users inviter
+          SELECT inviter.id FROM ${users} inviter
           WHERE lower(inviter.email) IN (:...inviterEmails)
             AND inviter.email_verified_at IS NOT NULL
         )`,
