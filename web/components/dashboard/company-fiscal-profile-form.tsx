@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { companies } from "@/lib/api";
 import { mapIssues } from "@/lib/api-errors";
@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/input";
 import { useApiErrorText } from "@/lib/use-api-error";
 import { Select } from "@/components/ui/select";
+import { FiscalFormSection } from "./fiscal-form-section";
 
 export const FISCAL_REGIMES: TaxRegimeKind[] = ["MEI", "SIMPLES_NACIONAL"];
 function nextDate(date: string): string {
@@ -35,11 +36,14 @@ export function CompanyFiscalProfileForm({ company, profile, onSaved, onCancel }
   const [error, setError] = useState<string | null>(null);
   const [issues, setIssues] = useState<Record<string, string>>({});
   const busy = useRef(false);
+  const form = useRef<HTMLFormElement>(null);
+  // Takes the person to the first field to fix.
+  useEffect(() => { form.current?.querySelector<HTMLElement>("[aria-invalid=true]")?.focus(); }, [issues]);
   async function submit(event: React.FormEvent) {
     event.preventDefault();
     if (busy.current) return;
     if (!regime) { setIssues({ taxRegime: t("required") }); return; }
-    if (!validFrom || (minDate && validFrom < minDate)) { setError(t("invalidDate")); return; }
+    if (!validFrom || (minDate && validFrom < minDate)) { setIssues({ validFrom: t("invalidDate") }); return; }
     busy.current = true; setSaving(true); setError(null); setIssues({});
     try {
       const result = await companies.saveFiscalProfile(company.id, {
@@ -54,16 +58,17 @@ export function CompanyFiscalProfileForm({ company, profile, onSaved, onCancel }
       setError(apiError(cause, t("saveFailure")));
     } finally { busy.current = false; setSaving(false); }
   }
-  return <form onSubmit={submit} className="flex flex-col gap-4 border-t border-border pt-5" aria-label={t("profileTitle")} aria-busy={saving}>
+  return <form ref={form} onSubmit={submit} className="flex flex-col gap-5 rounded-cb-m border border-border-strong p-4 sm:p-5" aria-label={t("profileTitle")} aria-busy={saving}>
     {approved && <p className="fiscal-notice">{t("immutableProfile")}</p>}
-    <fieldset disabled={saving} className="grid gap-4 sm:grid-cols-2">
-      <Field label={t("regime")} required error={issues.taxRegime}>{props => <Select {...props} value={regime} onChange={event => { const next = event.target.value as TaxRegimeKind; setRegime(next); if (!allowsSpecialTaxRegime(next)) setSpecialTaxRegime("0"); }}><option value="" disabled>{t("missing")}</option>{(regime && !FISCAL_REGIMES.includes(regime) ? [...FISCAL_REGIMES, regime] : FISCAL_REGIMES).map(value => <option key={value} value={value}>{t(`regimes.${value}`)}</option>)}</Select>}</Field>
-      <Field label={t("validFrom")} required error={issues.validFrom}>{props => <input {...props} className="field" type="date" required min={minDate} value={validFrom} onChange={event => setValidFrom(event.target.value)} />}</Field>
+    <fieldset disabled={saving} className="flex min-w-0 flex-col gap-5">
+     <FiscalFormSection title={t("form.profile")} hint={t("form.profileHint")}>
+      <Field label={t("regime")} required error={issues.taxRegime}>{props => <Select {...props} autoFocus value={regime} onChange={event => { const next = event.target.value as TaxRegimeKind; setRegime(next); if (!allowsSpecialTaxRegime(next)) setSpecialTaxRegime("0"); }}><option value="" disabled>{t("missing")}</option>{(regime && !FISCAL_REGIMES.includes(regime) ? [...FISCAL_REGIMES, regime] : FISCAL_REGIMES).map(value => <option key={value} value={value}>{t(`regimes.${value}`)}</option>)}</Select>}</Field>
+      <Field label={t("validFrom")} required hint={t("form.validFromHint")} error={issues.validFrom}>{props => <input {...props} className="field" type="date" required min={minDate} value={validFrom} onChange={event => setValidFrom(event.target.value)} />}</Field>
       {allowsSpecialTaxRegime(regime) && <Field label={t("specialRegime")} hint={t("specialRegimeHint")} error={issues.specialTaxRegime}>{props => <Select {...props} value={specialTaxRegime} onChange={event => setSpecialTaxRegime(event.target.value)}>{SPECIAL_TAX_REGIME_CODES.map(value => <option key={value} value={value}>{t(`specialRegimes.${value}`)}</option>)}</Select>}</Field>}
-      <p className="self-end py-2 text-sm">{t("simpleNational")}: {t(simple ? "yes" : "no")}</p>
-      {simple && <><label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={ibsOption} onChange={event => setIbsOption(event.target.checked)} />{t("ibsOption")}</label>{ibsOption && <Field label={t("ibsFrom")} required error={issues.ibsCbsRegularFrom}>{props => <input {...props} className="field" type="date" required value={ibsFrom} onChange={event => setIbsFrom(event.target.value)} />}</Field>}</>}
+     </FiscalFormSection>
+      {simple && <FiscalFormSection title={t("form.ibs")} hint={t("form.ibsProfileHint")}><label className="choice text-sm sm:col-span-2"><input type="checkbox" checked={ibsOption} onChange={event => setIbsOption(event.target.checked)} />{t("ibsOption")}</label>{ibsOption && <Field label={t("ibsFrom")} required error={issues.ibsCbsRegularFrom}>{props => <input {...props} className="field" type="date" required value={ibsFrom} onChange={event => setIbsFrom(event.target.value)} />}</Field>}</FiscalFormSection>}
     </fieldset>
-    {error && <p role="alert" className="fiscal-notice">{error}</p>}
+    {error && <p role="alert" className="banner banner-danger">{error}</p>}
     <div className="flex flex-wrap justify-end gap-3"><Button disabled={saving} onClick={onCancel}>{t("cancel")}</Button><Button type="submit" variant="accent" loading={saving}>{t("saveProfile")}</Button></div>
   </form>;
 }

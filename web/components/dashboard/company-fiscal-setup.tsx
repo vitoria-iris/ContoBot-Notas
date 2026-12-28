@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { companies } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { effectiveFiscalProfiles, fiscalToday, resolveServiceState } from "@/lib/company-fiscal";
@@ -25,6 +25,7 @@ export function CompanyFiscalSetup({ company }: { company: Company }) {
 }
 function FiscalSetup({ company, canView, canManage }: { company: Company; canView: boolean; canManage: boolean }) {
   const t = useTranslations("CompanyFiscal");
+  const locale = useLocale();
   const apiError = useApiErrorText();
   const [date, setDate] = useState(fiscalToday);
   const [revision, setRevision] = useState(0);
@@ -62,12 +63,15 @@ function FiscalSetup({ company, canView, canManage }: { company: Company; canVie
     } catch (cause) { setApprovalError(apiError(cause, t("approvalFailure"))); }
     finally { busy.current = false; setApproving(false); }
   }
-  const display = (value: string | boolean | null) => value === null || value === "" ? t("missing") : typeof value === "boolean" ? t(value ? "yes" : "no") : value;
-  const facts = (items: [string, string | boolean | null][]) => <dl className="fiscal-facts">{items.map(([label, value]) => <div key={label}><dt className="text-xs text-text-3">{t(label)}</dt><dd className="mt-1 break-words text-sm">{display(value)}</dd></div>)}</dl>;
+  // A plain date has no time zone: read as UTC, so it never slips to the day before.
+  const showDate = (value: string) => new Date(value).toLocaleDateString(locale === "pt" ? "pt-BR" : "en-US", { timeZone: value.length === 10 ? "UTC" : "America/Sao_Paulo" });
+  const display = (value: string | boolean | null) => value === null || value === "" ? t("missing") : typeof value === "boolean" ? t(value ? "yes" : "no") : /^\d{4}-\d{2}-\d{2}(T.+Z)?$/.test(value) ? showDate(value) : value;
+  const sourceName = (value: string) => t.has(`sources.${value}`) ? t(`sources.${value}`) : value;
+  const facts = (items: [string, string | boolean | null][]) => <dl className="mt-4 grid gap-x-6 gap-y-4 sm:grid-cols-2">{items.map(([label, value]) => <div key={label}><dt className="text-xs text-text-3">{t(label)}</dt><dd className="mt-1 break-words text-sm">{display(value)}</dd></div>)}</dl>;
   const profileFacts = (profile: CompanyFiscalProfile) => facts([
     ["regime", t(`regimes.${profile.taxRegime}`)], ["simpleNational", profile.simpleNational], ["specialRegime", profile.specialTaxRegime],
     ["validFrom", profile.validFrom], ["validUntil", profile.validUntil ?? t("noEnd")], ["ibsOption", profile.ibsCbsRegularOption],
-    ["ibsFrom", profile.ibsCbsRegularFrom], ["source", profile.source], ["approvedAt", profile.reviewedAt],
+    ["ibsFrom", profile.ibsCbsRegularFrom], ["source", sourceName(profile.source)], ["approvedAt", profile.reviewedAt],
   ]);
   const serviceFacts = (service: CompanyServiceTaxProfile) => facts([
     ["name", service.name], ["serviceCode", service.serviceCode], ["municipalServiceCode", service.municipalServiceCode],
@@ -76,8 +80,9 @@ function FiscalSetup({ company, canView, canManage }: { company: Company; canVie
     ["issTaxation", service.issTaxation ? t(`iss.${service.issTaxation}`) : null], ["issRate", service.issRate], ["issWithholdingDefault", service.issWithholdingDefault],
     ["withholdingPolicy", t(`withholding.${service.withholdingPolicy}`)], ["withholdingRates", Object.entries(service.withholdingRates).map(([key, value]) => `${key.toUpperCase()}: ${value}%`).join(" · ")],
     ["regimeApplicability", service.regimeApplicability.map(regime => t(`regimes.${regime}`)).join(" · ") || t("allRegimes")],
-    ["effectiveFrom", service.effectiveFrom], ["effectiveUntil", service.effectiveUntil ?? t("noEnd")], ["classificationSource", service.classificationSource], ["catalogVersion", service.catalogVersion],
+    ["effectiveFrom", service.effectiveFrom], ["effectiveUntil", service.effectiveUntil ?? t("noEnd")], ["classificationSource", sourceName(service.classificationSource)], ["catalogVersion", service.catalogVersion],
   ]);
+  const reviewPanel = canManage && review && <section className="mt-4 rounded-cb-m border border-border-strong p-4 sm:p-5" aria-label={t("reviewTitle")} aria-busy={approving}><h3 className="text-[14.5px] font-bold">{t("reviewTitle")}</h3><p className="mt-2 text-sm text-text-3">{t("reviewHint")}</p>{review.kind === "profile" ? profileFacts(review.value) : serviceFacts(review.value)}<label className="mt-5 flex items-start gap-3 text-sm"><input type="checkbox" className="mt-1" disabled={approving} checked={acknowledged} onChange={event => setAcknowledged(event.target.checked)} />{t("acknowledge")}</label>{approvalError && <p role="alert" className="fiscal-notice mt-3">{approvalError}</p>}<div className="mt-4 flex flex-wrap gap-3"><Button disabled={approving} onClick={() => setReview(null)}>{t("cancel")}</Button><Button variant="accent" disabled={!acknowledged} loading={approving} onClick={approve}>{t(review.kind === "profile" ? "approveProfile" : "approveService")}</Button></div></section>;
   return <div className="flex flex-col gap-6">
     <p className="text-[13px] text-text-3">{t("intro")}</p>
     {!canView ? <p className="fiscal-notice">{t("noView")}</p> : <>
@@ -86,17 +91,18 @@ function FiscalSetup({ company, canView, canManage }: { company: Company; canVie
         <section className="fiscal-section"><header className="fiscal-heading"><div><h3 className="text-[14.5px] font-bold">{t("profileTitle")}</h3><p className="mt-1 text-sm">{t(activeProfiles.length > 1 ? "profileAmbiguous" : !active ? "profileMissing" : active.reviewStatus === "approved" ? "profileApproved" : active.reviewStatus === "rejected" ? "profileRejected" : "profilePending")}</p></div></header>
           {active && profileFacts(active)}
           {canManage && <div className="mt-4 flex flex-wrap gap-3">{active?.reviewStatus !== "approved" && active && <Button onClick={() => startReview({ kind: "profile", value: active })}>{t("reviewProfile")}</Button>}<Button onClick={() => { setReview(null); setEditor({ kind: "profile", value: active ?? data.profiles.toSorted((a, b) => b.validFrom.localeCompare(a.validFrom))[0] ?? null }); }}>{t(active ? active.reviewStatus === "approved" ? "newPeriod" : "editProfile" : "createProfile")}</Button></div>}
-          {data.profiles.length > 0 && <details className="mt-5"><summary className="cursor-pointer text-sm underline">{t("history")}</summary><ul className="mt-3 divide-y divide-border">{data.profiles.toSorted((a, b) => b.validFrom.localeCompare(a.validFrom)).map(profile => <li key={profile.id} className="py-3 text-sm"><span>{profile.validFrom} → {profile.validUntil ?? t("noEnd")} · {t(`regimes.${profile.taxRegime}`)} · {t(`statuses.${profile.reviewStatus}`)}</span>{profile.validFrom > date && <span className="ml-2">({t("future")})</span>}<details className="mt-2"><summary className="cursor-pointer underline">{t("reviewTitle")}</summary>{profileFacts(profile)}</details></li>)}</ul></details>}
+          {canManage && editor?.kind === "profile" && <div className="mt-4"><CompanyFiscalProfileForm key={editor.value?.id ?? "new-profile"} company={company} profile={editor.value} onSaved={saved => refresh(saved.validFrom, saved.validUntil)} onCancel={() => setEditor(null)} /></div>}
+          {review?.kind === "profile" && reviewPanel}
+          {data.profiles.length > 0 && <details className="mt-5"><summary className="cursor-pointer text-sm underline">{t("history")}</summary><ul className="mt-3 divide-y divide-border">{data.profiles.toSorted((a, b) => b.validFrom.localeCompare(a.validFrom)).map(profile => <li key={profile.id} className="py-3 text-sm"><span>{showDate(profile.validFrom)} → {profile.validUntil ? showDate(profile.validUntil) : t("noEnd")} · {t(`regimes.${profile.taxRegime}`)} · {t(`statuses.${profile.reviewStatus}`)}</span>{profile.validFrom > date && <span className="ml-2">({t("future")})</span>}<details className="mt-2"><summary className="cursor-pointer underline">{t("reviewTitle")}</summary>{profileFacts(profile)}</details></li>)}</ul></details>}
         </section>
         <section className="fiscal-section"><header className="fiscal-heading"><div><h3 className="text-[14.5px] font-bold">{t("servicesTitle")}</h3><p className="mt-1 text-sm text-text-3">{t("serviceHint")}</p></div></header>
           <p className="mt-4 text-sm">{company.defaultServiceCode ? t("serviceDefault", { code: company.defaultServiceCode }) : t("noDefault")}</p>
           {active && company.defaultServiceCode && (() => { const status = resolveServiceState(data.services, company.defaultServiceCode, date, active.taxRegime); return status === "missing" || status === "ambiguous" ? <p className="fiscal-notice mt-3">{t(status === "missing" ? "serviceMissing" : "serviceAmbiguous")}</p> : null; })()}
-          {canManage && <Button className="mt-4" onClick={() => { setReview(null); setEditor({ kind: "service", value: null }); }}>{t("addService")}</Button>}
+          {canManage && editor?.kind !== "service" && <Button className="mt-4" onClick={() => { setReview(null); setEditor({ kind: "service", value: null }); }}>{t("addService")}</Button>}
+          {canManage && editor?.kind === "service" && <div className="mt-4"><CompanyServiceProfileForm key={editor.value?.id ?? "new-service"} company={company} profile={editor.value} date={date} onSaved={saved => refresh(saved.effectiveFrom, saved.effectiveUntil)} onCancel={() => setEditor(null)} /></div>}
+          {review?.kind === "service" && reviewPanel}
           {data.services.length === 0 ? <p className="mt-4 text-sm text-text-3">{t("serviceEmpty")}</p> : <ul className="mt-4 divide-y divide-border">{data.services.map(service => <li key={service.id} className="py-5"><h4 className="font-bold">{service.name}</h4><p className="mt-1 text-sm">{service.serviceCode} · {t(`statuses.${service.reviewStatus}`)}</p><details className="mt-3"><summary className="cursor-pointer text-sm underline">{t("reviewTitle")}</summary>{serviceFacts(service)}</details>{service.reviewStatus === "approved" ? <p className="mt-3 text-sm text-text-3">{t("serviceImmutable")}</p> : canManage && <div className="mt-3 flex flex-wrap gap-3"><Button aria-label={t("reviewServiceFor", { name: service.name })} onClick={() => startReview({ kind: "service", value: service })}>{t("reviewService")}</Button><Button onClick={() => { setReview(null); setEditor({ kind: "service", value: service }); }}>{t("edit")}</Button></div>}</li>)}</ul>}
         </section>
-        {canManage && editor?.kind === "profile" && <CompanyFiscalProfileForm key={editor.value?.id ?? "new-profile"} company={company} profile={editor.value} onSaved={saved => refresh(saved.validFrom, saved.validUntil)} onCancel={() => setEditor(null)} />}
-        {canManage && editor?.kind === "service" && <CompanyServiceProfileForm key={editor.value?.id ?? "new-service"} company={company} profile={editor.value} date={date} onSaved={saved => refresh(saved.effectiveFrom, saved.effectiveUntil)} onCancel={() => setEditor(null)} />}
-        {canManage && review && <section className="border-t-2 border-accent pt-5" aria-label={t("reviewTitle")} aria-busy={approving}><h3 className="text-[14.5px] font-bold">{t("reviewTitle")}</h3><p className="mt-2 text-sm text-text-3">{t("reviewHint")}</p>{review.kind === "profile" ? profileFacts(review.value) : serviceFacts(review.value)}<label className="mt-5 flex items-start gap-3 text-sm"><input type="checkbox" className="mt-1" disabled={approving} checked={acknowledged} onChange={event => setAcknowledged(event.target.checked)} />{t("acknowledge")}</label>{approvalError && <p role="alert" className="fiscal-notice mt-3">{approvalError}</p>}<div className="mt-4 flex flex-wrap gap-3"><Button disabled={approving} onClick={() => setReview(null)}>{t("cancel")}</Button><Button variant="accent" disabled={!acknowledged} loading={approving} onClick={approve}>{t(review.kind === "profile" ? "approveProfile" : "approveService")}</Button></div></section>}
       </>}
       <p className="fiscal-notice">{t("continueLater")}</p>
     </>}

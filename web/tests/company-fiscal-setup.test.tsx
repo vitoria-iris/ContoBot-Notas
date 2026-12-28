@@ -59,6 +59,48 @@ describe("CompanyFiscalSetup", () => {
     fireEvent.click(screen.getByRole("button", { name: "Approve service" }));
     await waitFor(() => expect(api.approveServiceTaxProfile).toHaveBeenCalledWith(company.id, service.id));
   });
+  it("shows dates and the source in plain words", async () => {
+    api.fiscalProfiles.mockResolvedValue([{ ...profile, reviewStatus: "approved", reviewedAt: "2026-02-02T01:00:00Z" }]);
+    renderUI(<CompanyFiscalSetup company={company} />);
+    await screen.findByText("Fiscal profile approved");
+    expect(screen.getAllByText("1/1/2026").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("2/1/2026").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Company registration").length).toBeGreaterThan(0);
+    expect(screen.queryByText("company_api")).toBeNull();
+  });
+  it("opens the service form with the first field ready and says beside the field what is wrong", async () => {
+    renderUI(<CompanyFiscalSetup company={{ ...company, defaultServiceCode: "060101" }} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Add service" }));
+    const name = screen.getByLabelText(/^Service name/);
+    expect(document.activeElement).toBe(name);
+    fireEvent.change(name, { target: { value: "Haircut" } });
+    fireEvent.change(screen.getByLabelText(/^CST/), { target: { value: "000" } });
+    fireEvent.submit(screen.getByRole("form"));
+    const classCode = screen.getByLabelText(/^cClassTrib/);
+    expect([classCode.getAttribute("aria-invalid"), screen.getByLabelText(/^CST/).getAttribute("aria-invalid")]).toEqual(["true", null]);
+    expect(document.activeElement).toBe(classCode);
+    fireEvent.change(screen.getByLabelText(/^CST/), { target: { value: "" } });
+    fireEvent.change(screen.getByLabelText(/^ISS rate/), { target: { value: "120" } });
+    fireEvent.submit(screen.getByRole("form"));
+    expect(document.activeElement).toBe(screen.getByLabelText(/^ISS rate/));
+    expect(api.createServiceTaxProfile).not.toHaveBeenCalled();
+  });
+  it("sends the regimes picked in the checkboxes, and the same data as before", async () => {
+    api.createServiceTaxProfile.mockResolvedValue(service);
+    renderUI(<CompanyFiscalSetup company={{ ...company, defaultServiceCode: "060101" }} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Add service" }));
+    fireEvent.change(screen.getByLabelText(/^Service name/), { target: { value: "Haircut" } });
+    fireEvent.change(screen.getByLabelText(/^ISS rate/), { target: { value: "2,5" } });
+    fireEvent.click(screen.getByRole("checkbox", { name: "Simples Nacional" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "MEI" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "Simples Nacional" }));
+    fireEvent.submit(screen.getByRole("form"));
+    await waitFor(() => expect(api.createServiceTaxProfile).toHaveBeenCalledTimes(1));
+    expect(api.createServiceTaxProfile.mock.calls[0][1]).toEqual({
+      name: "Haircut", serviceCode: "060101", operationNature: "SERVICE", municipalServiceCode: null, nbsCode: null, cst: null, classCode: null, operationIndicator: null, incidenceMunicipalityCode: null,
+      issTaxation: null, issRate: "2.5", issWithholdingDefault: false, withholdingPolicy: "UNKNOWN", withholdingRates: {}, regimeApplicability: ["MEI"], effectiveFrom: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/), effectiveUntil: null, classificationSource: "manual", catalogVersion: null,
+    });
+  });
   it("creates the company in one call without a fiscal review step", async () => {
     const onSave = vi.fn().mockResolvedValue(company);
     renderUI(<CompanyForm onSave={onSave} onCancel={vi.fn()} onFinish={vi.fn()} />);

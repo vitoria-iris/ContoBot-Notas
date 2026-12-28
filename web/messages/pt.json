@@ -2994,6 +2994,36 @@
     "serviceAdvanced": "Revise ou corrija esta configuração no modo avançado abaixo."
   },
   "CompanyFiscal": {
+    "form": {
+      "optional": "opcional",
+      "fixFields": "Confira os campos marcados.",
+      "requiredField": "Preencha este campo.",
+      "profile": "Regime da empresa",
+      "profileHint": "O regime e a data em que ele começa a valer nas notas.",
+      "validFromHint": "As notas a partir deste dia usam este perfil.",
+      "ibsProfileHint": "Marque só se a empresa optou por recolher IBS e CBS fora do DAS.",
+      "service": "Serviço",
+      "serviceHint": "O que a empresa faz e o código usado na nota.",
+      "nameHint": "Um nome para você reconhecer. Exemplo: Consultoria mensal.",
+      "municipalCodeHint": "Só se a prefeitura usa um código próprio.",
+      "period": "Quando vale",
+      "periodHint": "O período em que esta configuração é usada nas notas.",
+      "untilHint": "Este dia já não entra. Deixe vazio se não houver data final.",
+      "iss": "ISS",
+      "issHint": "O imposto do município sobre o serviço.",
+      "rateHint": "De 0 a 100. Exemplo: 5 ou 2,5.",
+      "municipalityHint": "Os 7 números do IBGE da cidade onde o ISS é devido.",
+      "withholding": "Retenções federais",
+      "withholdingHint": "IRRF, PIS, COFINS, CSLL e INSS que o cliente desconta ao pagar.",
+      "ibs": "IBS e CBS",
+      "ibsHint": "Use os códigos dos catálogos oficiais. CST, cClassTrib e cIndOp vão juntos: preencha os três ou deixe os três vazios.",
+      "digits": "{count} números.",
+      "regimesHint": "Deixe tudo desmarcado para valer em todos os regimes."
+    },
+    "sources": {
+      "company_api": "Cadastro da empresa",
+      "manual": "Preenchido à mão"
+    },
     "title": "Configuração fiscal",
     "intro": "Confira o perfil da empresa e os serviços usados nas notas. A configuração salva será verificada novamente para cada operação e competência.",
     "date": "Data de competência",

@@ -2994,6 +2994,36 @@
     "serviceAdvanced": "Review or correct this setup in the advanced mode below."
   },
   "CompanyFiscal": {
+    "form": {
+      "optional": "optional",
+      "fixFields": "Check the highlighted fields.",
+      "requiredField": "Fill in this field.",
+      "profile": "Company regime",
+      "profileHint": "The regime and the day it starts to apply to invoices.",
+      "validFromHint": "Invoices from this day on use this profile.",
+      "ibsProfileHint": "Check only if the company chose to pay IBS and CBS outside the DAS.",
+      "service": "Service",
+      "serviceHint": "What the company does and the code used on the invoice.",
+      "nameHint": "A name you will recognize. Example: Monthly consulting.",
+      "municipalCodeHint": "Only if the city uses its own code.",
+      "period": "When it applies",
+      "periodHint": "The period in which invoices use this configuration.",
+      "untilHint": "This day is already out. Leave empty for no end date.",
+      "iss": "ISS",
+      "issHint": "The city tax on the service.",
+      "rateHint": "From 0 to 100. Example: 5 or 2.5.",
+      "municipalityHint": "The 7 IBGE digits of the city where the ISS is due.",
+      "withholding": "Federal withholdings",
+      "withholdingHint": "IRRF, PIS, COFINS, CSLL and INSS the customer deducts when paying.",
+      "ibs": "IBS and CBS",
+      "ibsHint": "Use codes from the official catalogs. CST, cClassTrib and cIndOp go together: fill in all three or leave all three empty.",
+      "digits": "{count} digits.",
+      "regimesHint": "Leave everything unchecked to apply to every regime."
+    },
+    "sources": {
+      "company_api": "Company registration",
+      "manual": "Typed by hand"
+    },
     "title": "Fiscal configuration",
     "intro": "Review the company profile and the services used on invoices. Saved configuration is checked again for each operation and competence date.",
     "date": "Competence date",
