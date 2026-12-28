@@ -3,7 +3,7 @@ import { NextRequest } from "next/server";
 import { proxy } from "@/proxy";
 import { PAGES, blogPages } from "@/app/sitemap";
 
-const run = (path: string) => proxy(new NextRequest(`https://www.corvo.tech${path}`));
+const run = (path: string) => proxy(new NextRequest(`https://notas.contobot.com.br${path}`));
 const rewriteTarget = (response: Response) => {
   const value = response.headers.get("x-middleware-rewrite");
   return value ? new URL(value).pathname : null;

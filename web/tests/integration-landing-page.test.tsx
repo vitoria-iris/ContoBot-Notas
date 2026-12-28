@@ -74,9 +74,9 @@ describe("integration landing pages", () => {
       expect(html).toContain(entry.acceptedAnswer.text.replace(/&/g, "&amp;"));
     }
     expect(crumbs.itemListElement.map((item) => item.item)).toEqual([
-      "https://www.corvo.tech/pt",
-      "https://www.corvo.tech/pt/integrations",
-      "https://www.corvo.tech/pt/integrations/stripe",
+      "https://notas.contobot.com.br/pt",
+      "https://notas.contobot.com.br/pt/integrations",
+      "https://notas.contobot.com.br/pt/integrations/stripe",
     ]);
   });
 
@@ -87,8 +87,8 @@ describe("integration landing pages", () => {
       expect(`${title} | ContoBot`.length).toBeLessThanOrEqual(60);
       expect(String(meta.description).length).toBeGreaterThanOrEqual(120);
       expect(String(meta.description).length).toBeLessThanOrEqual(160);
-      expect(meta.alternates?.canonical).toBe(`https://www.corvo.tech/${locale}/integrations/${id}`);
-      expect(meta.alternates?.languages).toMatchObject({ pt: `https://www.corvo.tech/pt/integrations/${id}`, en: `https://www.corvo.tech/en/integrations/${id}` });
+      expect(meta.alternates?.canonical).toBe(`https://notas.contobot.com.br/${locale}/integrations/${id}`);
+      expect(meta.alternates?.languages).toMatchObject({ pt: `https://notas.contobot.com.br/pt/integrations/${id}`, en: `https://notas.contobot.com.br/en/integrations/${id}` });
     }
     const titles = new Set(await Promise.all(LIVE.map(async (other) => String((await generateMetadata(params("pt", other))).title))));
     expect(titles.size).toBe(LIVE.length);
@@ -102,14 +102,14 @@ describe("integration landing pages", () => {
 
   it("the sitemap lists the six pages in both languages, and none of the soon ones", async () => {
     const urls = (await sitemap()).map((entry) => entry.url);
-    for (const id of LIVE) for (const locale of ["pt", "en"]) expect(urls).toContain(`https://www.corvo.tech/${locale}/integrations/${id}`);
+    for (const id of LIVE) for (const locale of ["pt", "en"]) expect(urls).toContain(`https://notas.contobot.com.br/${locale}/integrations/${id}`);
     for (const id of SOON) expect(urls.some((url) => url.endsWith(`/integrations/${id}`))).toBe(false);
   });
 
   it("llms.txt links the six pages", () => {
     for (const locale of ["pt", "en"] as const) {
       const text = buildLlmsTxt(locale);
-      for (const id of LIVE) expect(text).toContain(`https://www.corvo.tech/${locale}/integrations/${id}`);
+      for (const id of LIVE) expect(text).toContain(`https://notas.contobot.com.br/${locale}/integrations/${id}`);
     }
   });
 });

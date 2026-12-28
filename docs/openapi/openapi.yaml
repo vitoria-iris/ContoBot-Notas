@@ -1,9 +1,9 @@
 openapi: 3.0.0
 info:
   contact:
-    email: contato@corvo.tech
+    email: contato@contobot.com.br
     name: Corvo
-    url: https://corvo.tech
+    url: https://notas.contobot.com.br
   description: >-
     The Corvo API issues Brazilian NFS-e (nota fiscal de servico eletronica) through the national
     system.
@@ -57,8 +57,8 @@ info:
   title: Corvo API
   version: 0.7.0
 servers:
-  - description: Production (corvo.tech)
-    url: https://api.corvo.tech/v1
+  - description: Production (notas.contobot.com.br)
+    url: https://api-notas.contobot.com.br/v1
   - description: 'Self-hosted instance: use the public API address (`PUBLIC_API_URL`) of your installation.'
     url: https://{host}/v1
     variables:
@@ -104,7 +104,7 @@ tags:
     name: Health
 externalDocs:
   description: Guides and examples
-  url: https://corvo.tech/docs
+  url: https://notas.contobot.com.br/docs
 paths:
   /billing/plan:
     get:
@@ -3108,8 +3108,8 @@ paths:
   /credits/purchase/preview:
     get:
       description: >-
-        Prices a one-off purchase of `units` notes (R$ 0,99 each, minimum 3) without buying. Buying
-        is done in the dashboard.
+        Prices a one-off purchase of `units` notes (minimum 3) without buying. Buying is done in the
+        dashboard.
 
 
         Permission: `credits.view`.
@@ -3155,7 +3155,7 @@ paths:
           $ref: '#/components/responses/Error500'
       security:
         - ApiKeyAuth: []
-      summary: Price a one-off purchase of N notes (R$ 0,99 each)
+      summary: Price a one-off purchase of N notes
       tags:
         - Credits and billing
       x-required-permissions:

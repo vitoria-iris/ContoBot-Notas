@@ -66,7 +66,7 @@ describe('public OpenAPI contract', () => {
   it('describes the API and where it lives', () => {
     expect(document.openapi).toMatch(/^3\.0\./);
     expect(document.info.title).toBe('Corvo API');
-    expect(document.servers[0].url).toBe('https://api.corvo.tech/v1');
+    expect(document.servers[0].url).toBe('https://api-notas.contobot.com.br/v1');
     expect(document.components.securitySchemes.ApiKeyAuth).toMatchObject({
       type: 'apiKey',
       in: 'header',

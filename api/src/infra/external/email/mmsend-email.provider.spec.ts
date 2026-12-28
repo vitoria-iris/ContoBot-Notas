@@ -52,9 +52,9 @@ describe('MillionSendEmailProvider', () => {
       to: ['user@example.com'],
       subject: 'Test',
       html: '<p>Hello</p>',
-      from: 'Pedro da Corvo <pedro@news.corvo.tech>',
+      from: 'Pedro da Corvo <contato@contobot.com.br>',
       fromName: 'Ignored',
-      replyTo: 'pedro@corvo.tech',
+      replyTo: 'contato@contobot.com.br',
       headers: {
         'List-Unsubscribe': '<https://x.test/u>',
         'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
@@ -62,8 +62,8 @@ describe('MillionSendEmailProvider', () => {
     });
     expect(mockEmailsSend).toHaveBeenCalledWith(
       expect.objectContaining({
-        from: 'Pedro da Corvo <pedro@news.corvo.tech>',
-        replyTo: 'pedro@corvo.tech',
+        from: 'Pedro da Corvo <contato@contobot.com.br>',
+        replyTo: 'contato@contobot.com.br',
         headers: {
           'List-Unsubscribe': '<https://x.test/u>',
           'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',

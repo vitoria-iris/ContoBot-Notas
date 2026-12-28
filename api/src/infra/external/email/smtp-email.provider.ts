@@ -33,7 +33,7 @@ export class SmtpEmailProvider implements EmailProvider {
     this.transport = createTransport(options);
     this.from = config.get<string>(
       'EMAIL_FROM',
-      'ContoBot <noreply@corvo.tech>',
+      'ContoBot <noreply@contobot.com.br>',
     );
   }
 

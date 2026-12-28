@@ -29,15 +29,15 @@ const nfse = {
   issueDate: '07/11/2026',
   description: 'Consultoria',
   links: {
-    pdf: 'https://api.corvo.tech/d/tok/pdf',
-    xml: 'https://api.corvo.tech/d/tok/xml',
+    pdf: 'https://api-notas.contobot.com.br/d/tok/pdf',
+    xml: 'https://api-notas.contobot.com.br/d/tok/xml',
   },
 };
 
 describe('email templates', () => {
   it('wraps every email with the ContoBot logo', () => {
     expect(otpEmail({ code: '123456', expiresInMinutes: 10 }).html).toContain(
-      'https://www.corvo.tech/icon-192.png',
+      'https://notas.contobot.com.br/icon-192.png',
     );
   });
 
@@ -264,12 +264,12 @@ describe('email templates', () => {
 
   it('carries the download links instead of attachments in the NFS-e e-mail', () => {
     const email = nfseDocumentsReadyEmail({ ...nfse, isTest: false });
-    expect(email.html).toContain('href="https://api.corvo.tech/d/tok/pdf"');
-    expect(email.html).toContain('href="https://api.corvo.tech/d/tok/xml"');
+    expect(email.html).toContain('href="https://api-notas.contobot.com.br/d/tok/pdf"');
+    expect(email.html).toContain('href="https://api-notas.contobot.com.br/d/tok/xml"');
     expect(email.html).toContain('Baixar PDF');
     expect(email.html).toContain('Baixar XML');
     expect(email.text).toContain(
-      'Baixar PDF: https://api.corvo.tech/d/tok/pdf',
+      'Baixar PDF: https://api-notas.contobot.com.br/d/tok/pdf',
     );
     expect(email.text).not.toContain('Ver a nota');
     expect(email.text).not.toContain('anexado');
@@ -306,14 +306,14 @@ describe('email templates', () => {
   });
 
   it('cleans the sender name and quotes it only when needed', () => {
-    expect(formatFromHeader('Greenflow', 'noreply@corvo.tech')).toBe(
-      'Greenflow <noreply@corvo.tech>',
+    expect(formatFromHeader('Greenflow', 'noreply@contobot.com.br')).toBe(
+      'Greenflow <noreply@contobot.com.br>',
     );
-    expect(formatFromHeader('Acme Ltda.', 'noreply@corvo.tech')).toBe(
-      '"Acme Ltda." <noreply@corvo.tech>',
+    expect(formatFromHeader('Acme Ltda.', 'noreply@contobot.com.br')).toBe(
+      '"Acme Ltda." <noreply@contobot.com.br>',
     );
-    expect(formatFromHeader('', 'noreply@corvo.tech')).toBe(
-      'ContoBot <noreply@corvo.tech>',
+    expect(formatFromHeader('', 'noreply@contobot.com.br')).toBe(
+      'ContoBot <noreply@contobot.com.br>',
     );
     expect(senderDisplayName('x'.repeat(100))).toHaveLength(64);
   });
@@ -322,9 +322,9 @@ describe('email templates', () => {
     const evil = 'Evil"\r\nBcc: x@y.com <a@b.com>';
     const name = senderDisplayName(evil);
     expect(name).not.toMatch(/["<>\r\n]/);
-    const from = formatFromHeader(evil, 'noreply@corvo.tech');
+    const from = formatFromHeader(evil, 'noreply@contobot.com.br');
     expect(from).not.toMatch(/[\r\n]/);
-    expect(from.endsWith(' <noreply@corvo.tech>')).toBe(true);
+    expect(from.endsWith(' <noreply@contobot.com.br>')).toBe(true);
     const email = nfseDocumentsReadyEmail({
       ...nfse,
       companyName: evil,
@@ -350,10 +350,10 @@ describe('email templates', () => {
     expect(live.text).toContain('Chave de acesso: 3526');
     expect(live.text).toContain('DANFE em PDF');
     expect(live.text).not.toContain('anexo');
-    expect(live.html).toContain('href="https://api.corvo.tech/d/tok/pdf"');
+    expect(live.html).toContain('href="https://api-notas.contobot.com.br/d/tok/pdf"');
     expect(live.html).toContain('Baixar XML');
-    expect(live.text).toContain('Baixar PDF: https://api.corvo.tech/d/tok/pdf');
-    expect(live.text).toContain('Baixar XML: https://api.corvo.tech/d/tok/xml');
+    expect(live.text).toContain('Baixar PDF: https://api-notas.contobot.com.br/d/tok/pdf');
+    expect(live.text).toContain('Baixar XML: https://api-notas.contobot.com.br/d/tok/xml');
     expect(live.text).not.toContain('Ver a nota');
     expect(live.html).not.toContain('icon-192.png');
     expect(live.text).not.toContain('homologação');
@@ -380,7 +380,7 @@ describe('email templates', () => {
     expect(live.subject).toBe('Sua NFC-e nº 31 - Acme');
     expect(live.text).toContain('Olá! A empresa Acme');
     expect(live.text).toContain('DANFCE');
-    expect(live.text).toContain('Baixar XML: https://api.corvo.tech/d/tok/xml');
+    expect(live.text).toContain('Baixar XML: https://api-notas.contobot.com.br/d/tok/xml');
     expect(live.text).toContain('Chave de acesso: 3526');
     expect(live.text).not.toContain('homologação');
     const test = nfceAuthorizedEmail({
@@ -517,7 +517,7 @@ describe('accountantPackageEmail CNPJ', () => {
       monthLabel: 'novembro de 2026',
       count: 2,
       total: 'R$ 10,00',
-      downloadUrl: 'https://api.corvo.tech/d/tok',
+      downloadUrl: 'https://api-notas.contobot.com.br/d/tok',
       expiresOn: '18/12/2026',
     }).html;
 

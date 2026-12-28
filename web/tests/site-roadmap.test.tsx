@@ -89,14 +89,14 @@ describe("site roadmap page", () => {
 
   it("is indexable with canonical and hreflang, and revalidates every minute", async () => {
     const meta = await generateMetadata(params("en"));
-    expect(meta.alternates?.canonical).toBe("https://www.corvo.tech/en/roadmap");
-    expect(meta.alternates?.languages).toMatchObject({ pt: "https://www.corvo.tech/pt/roadmap" });
+    expect(meta.alternates?.canonical).toBe("https://notas.contobot.com.br/en/roadmap");
+    expect(meta.alternates?.languages).toMatchObject({ pt: "https://notas.contobot.com.br/pt/roadmap" });
     expect((await import("@/app/[locale]/roadmap/page")).revalidate).toBe(60);
   });
 
   it("is a public path of the proxy", () => {
     for (const locale of ["pt", "en"]) {
-      const response = proxy(new NextRequest(`https://www.corvo.tech/${locale}/roadmap`));
+      const response = proxy(new NextRequest(`https://notas.contobot.com.br/${locale}/roadmap`));
       expect(response.status).toBeLessThan(300);
       expect(response.headers.get("location")).toBeNull();
       expect(response.headers.get("x-middleware-rewrite") ?? "").not.toContain("__not-found");
@@ -107,8 +107,8 @@ describe("site roadmap page", () => {
 describe("sitemap and llms.txt", () => {
   it("the sitemap lists /roadmap in both languages only in the cloud", async () => {
     const urls = (await sitemap()).map((entry) => entry.url);
-    expect(urls).toContain("https://www.corvo.tech/pt/roadmap");
-    expect(urls).toContain("https://www.corvo.tech/en/roadmap");
+    expect(urls).toContain("https://notas.contobot.com.br/pt/roadmap");
+    expect(urls).toContain("https://notas.contobot.com.br/en/roadmap");
     mocks.config.mockResolvedValue(SELF);
     const selfUrls = (await sitemap()).map((entry) => entry.url);
     expect(selfUrls.some((url) => url.includes("/roadmap"))).toBe(false);

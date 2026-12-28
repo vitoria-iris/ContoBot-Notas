@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 
 /**
- * Public origin. The apex (`https://corvo.tech`) already 301s here at the edge;
- * sitemaps, canonicals and in-app redirects must keep using this host.
+ * Public origin: sitemaps, canonicals and in-app redirects must keep using this host.
  */
-export const SITE_URL = "https://www.corvo.tech";
+export const SITE_URL = "https://notas.contobot.com.br";
 export const SITE_NAME = "ContoBot";
 export const SEO_LOCALES = ["en", "pt"] as const;
 export type SeoLocale = (typeof SEO_LOCALES)[number];

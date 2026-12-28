@@ -22,7 +22,7 @@ export class MillionSendEmailProvider implements EmailProvider {
     );
     const from = this.config.get<string>(
       'EMAIL_FROM',
-      'ContoBot <noreply@corvo.tech>',
+      'ContoBot <noreply@contobot.com.br>',
     );
 
     if (!apiKey && this.config.get<string>('NODE_ENV') === 'production') {

@@ -33,11 +33,11 @@ const ptWithRetiredCredits: DocsTree = {
       },
       { kind: "heading", level: 2, body: "Quickstart" },
       { kind: "text", body: "Do cadastro à primeira nota, no ambiente de teste. O ambiente de teste não é simulado: ele emite de verdade na Produção Restrita da Sefin (sem valor fiscal), então a empresa precisa de certificado A1 ativo também em teste. Produção exige uma chave `corvo_live_`, a empresa e o certificado cadastrados em `live`, e créditos." },
-      { kind: "list", items: ["Crie a conta grátis em https://www.corvo.tech/login?mode=signup (sem cartão de crédito).", "No painel, gere uma chave de teste. Ela começa com `corvo_test_`; notas emitidas com ela não têm valor fiscal.", "Cadastre a empresa emissora com `POST /v1/companies` (`legalName`, `taxId`, `taxRegime` e `municipalityCode` são obrigatórios) e envie o certificado A1 dela (`POST /v1/companies/:companyId/certificates`): sem certificado ativo a API recusa antes de enfileirar, em teste também.", "Emita a nota com `POST /v1/invoices`. A resposta é `202` com status `queued`: a emissão é assíncrona.", "Acompanhe com `GET /v1/invoices/:id` ou receba o webhook `nfse.invoice.authorized` / `nfse.invoice.rejected`.", "Vá para produção: crie uma chave `corvo_live_` e, no ambiente `live`, cadastre a empresa e envie o certificado A1 de novo (empresas e certificados são separados por ambiente), pelo painel ou pela API."] },
-      { kind: "code", label: "bash", language: "bash", code: "export BASE_URL='https://api.corvo.tech/v1'\nexport CORVO_API_KEY='corvo_test_sua_chave'\n\n# 3. Cadastrar a empresa\ncurl -X POST \"$BASE_URL/companies\" \\\n  -H \"X-API-Key: $CORVO_API_KEY\" \\\n  -H 'Content-Type: application/json' \\\n  -d '{\"legalName\":\"Empresa Exemplo Ltda\",\"taxId\":\"11222333000181\",\"taxRegime\":\"MEI\",\"municipalityCode\":\"3550308\"}'\n\n# 4. Emitir a nota (202, status queued)\ncurl -X POST \"$BASE_URL/invoices\" \\\n  -H \"X-API-Key: $CORVO_API_KEY\" \\\n  -H 'Content-Type: application/json' \\\n  -H 'Idempotency-Key: pedido_123_emissao' \\\n  -d '{\"companyTaxId\":\"11222333000181\",\"amount\":100,\"service\":{\"description\":\"Consultoria\"}}'\n\n# 5. Acompanhar\ncurl \"$BASE_URL/invoices/<id>\" -H \"X-API-Key: $CORVO_API_KEY" },
+      { kind: "list", items: ["Crie a conta em https://notas.contobot.com.br/login?mode=signup.", "No painel, gere uma chave de teste. Ela começa com `corvo_test_`; notas emitidas com ela não têm valor fiscal.", "Cadastre a empresa emissora com `POST /v1/companies` (`legalName`, `taxId`, `taxRegime` e `municipalityCode` são obrigatórios) e envie o certificado A1 dela (`POST /v1/companies/:companyId/certificates`): sem certificado ativo a API recusa antes de enfileirar, em teste também.", "Emita a nota com `POST /v1/invoices`. A resposta é `202` com status `queued`: a emissão é assíncrona.", "Acompanhe com `GET /v1/invoices/:id` ou receba o webhook `nfse.invoice.authorized` / `nfse.invoice.rejected`.", "Vá para produção: crie uma chave `corvo_live_` e, no ambiente `live`, cadastre a empresa e envie o certificado A1 de novo (empresas e certificados são separados por ambiente), pelo painel ou pela API."] },
+      { kind: "code", label: "bash", language: "bash", code: "export BASE_URL='https://api-notas.contobot.com.br/v1'\nexport CORVO_API_KEY='corvo_test_sua_chave'\n\n# 3. Cadastrar a empresa\ncurl -X POST \"$BASE_URL/companies\" \\\n  -H \"X-API-Key: $CORVO_API_KEY\" \\\n  -H 'Content-Type: application/json' \\\n  -d '{\"legalName\":\"Empresa Exemplo Ltda\",\"taxId\":\"11222333000181\",\"taxRegime\":\"MEI\",\"municipalityCode\":\"3550308\"}'\n\n# 4. Emitir a nota (202, status queued)\ncurl -X POST \"$BASE_URL/invoices\" \\\n  -H \"X-API-Key: $CORVO_API_KEY\" \\\n  -H 'Content-Type: application/json' \\\n  -H 'Idempotency-Key: pedido_123_emissao' \\\n  -d '{\"companyTaxId\":\"11222333000181\",\"amount\":100,\"service\":{\"description\":\"Consultoria\"}}'\n\n# 5. Acompanhar\ncurl \"$BASE_URL/invoices/<id>\" -H \"X-API-Key: $CORVO_API_KEY" },
       {
         kind: "text",
-        body: "Todos os caminhos desta documentação são relativos a `BASE_URL` (`https://api.corvo.tech/v1`).",
+        body: "Todos os caminhos desta documentação são relativos a `BASE_URL` (`https://api-notas.contobot.com.br/v1`).",
       },
       { kind: "heading", level: 2, body: "Formatos de resposta" },
       {
@@ -115,9 +115,6 @@ const ptWithRetiredCredits: DocsTree = {
           ["GET", "`/v1/billing/usage`", "Consultar disponibilidade e cotas", "200"],
           ["POST", "`/v1/billing/upgrade`", "Agendar troca de plano", "200"],
           ["POST", "`/v1/billing/downgrade`", "Agendar mudança de plano", "200"],
-          ["GET", "`/v1/plans`", "Listar preços dos planos (público)", "200"],
-          ["GET", "`/v1/plans/:slug`", "Consultar o preço de um plano (público)", "200"],
-          ["GET", "`/v1/plans/recommend`", "Recomendar a forma mais barata de cobrir N notas por mês (público)", "200"],
         ],
       },
       {
@@ -144,7 +141,7 @@ const ptWithRetiredCredits: DocsTree = {
       description: "Bibliotecas oficiais para Node.js, Python, Go, PHP, Ruby, Rust, Java, Elixir e .NET.",
       blocks: [
         { kind: "text", body: "A ContoBot tem SDKs oficiais em nove linguagens. Eles chamam a mesma API descrita nesta documentação, com as mesmas operações, nomes de campo e regras fiscais, então todos os guias daqui valem para todos eles." },
-        { kind: "callout", tone: "accent", body: "OpenAPI: `https://corvo.tech/openapi.json` é o contrato completo da API pública (operações, esquemas de requisição e resposta, erros, headers de limite de uso). Cada operação tem um `operationId` estável, como `invoices_create` ou `customers_search`; os métodos dos SDKs seguem esses nomes. Baixe para gerar um cliente ou conferir um escrito à mão." },
+        { kind: "callout", tone: "accent", body: "OpenAPI: `https://notas.contobot.com.br/openapi.json` é o contrato completo da API pública (operações, esquemas de requisição e resposta, erros, headers de limite de uso). Cada operação tem um `operationId` estável, como `invoices_create` ou `customers_search`; os métodos dos SDKs seguem esses nomes. Baixe para gerar um cliente ou conferir um escrito à mão." },
         { kind: "heading", level: 2, body: "Instalação" },
         {
           kind: "table",
@@ -156,7 +153,7 @@ const ptWithRetiredCredits: DocsTree = {
         {
           kind: "list",
           items: [
-          "Autentica com `X-API-Key`. Lê `CORVO_API_KEY`, e `CORVO_BASE_URL` se você usar outra URL da API.",
+          "Autentica com `X-API-Key`. Lê `CORVO_API_KEY` e `CORVO_BASE_URL`. Defina `CORVO_BASE_URL` como `https://api-notas.contobot.com.br`: sem ela, o pacote chama a API do projeto original (Corvo).",
           "A chave decide o ambiente: `corvo_test_...` para teste e `corvo_live_...` para produção.",
           "Os erros voltam como um resultado tipado com `code`, `status`, `requestId`, `details` e `retryAfter`, não como exceção. Os helpers de iteração lançam erro quando uma página falha.",
           "As listas usam paginação por cursor, e todo SDK tem um helper de iteração que percorre todas as páginas.",
@@ -240,7 +237,7 @@ const ptWithRetiredCredits: DocsTree = {
           kind: "code",
           label: "bash",
           language: "bash",
-          code: "export BASE_URL='https://api.corvo.tech/v1'\nexport CORVO_API_KEY='SUA_CHAVE'\ncurl \"$BASE_URL/companies\" -H \"X-API-Key: $CORVO_API_KEY\"",
+          code: "export BASE_URL='https://api-notas.contobot.com.br/v1'\nexport CORVO_API_KEY='SUA_CHAVE'\ncurl \"$BASE_URL/companies\" -H \"X-API-Key: $CORVO_API_KEY\"",
         },
       ],
     },
@@ -3103,31 +3100,31 @@ curl -X POST "$BASE_URL/v1/integrations/connections/$CONNECTION_ID/activate" -H 
           "kind": "code",
           "label": "Claude Code",
           "language": "bash",
-          "code": "claude mcp add --transport http corvo https://api.corvo.tech/mcp"
+          "code": "claude mcp add --transport http corvo https://api-notas.contobot.com.br/mcp"
         },
         {
           "kind": "code",
           "label": "Cursor (.cursor/mcp.json)",
           "language": "json",
-          "code": "{\n  \"mcpServers\": {\n    \"corvo\": {\n      \"url\": \"https://api.corvo.tech/mcp\"\n    }\n  }\n}"
+          "code": "{\n  \"mcpServers\": {\n    \"corvo\": {\n      \"url\": \"https://api-notas.contobot.com.br/mcp\"\n    }\n  }\n}"
         },
         {
           "kind": "code",
           "label": "VS Code (.vscode/mcp.json)",
           "language": "json",
-          "code": "{\n  \"servers\": {\n    \"corvo\": {\n      \"type\": \"http\",\n      \"url\": \"https://api.corvo.tech/mcp\"\n    }\n  }\n}"
+          "code": "{\n  \"servers\": {\n    \"corvo\": {\n      \"type\": \"http\",\n      \"url\": \"https://api-notas.contobot.com.br/mcp\"\n    }\n  }\n}"
         },
         {
           "kind": "code",
           "label": "Codex (~/.codex/config.toml)",
           "language": "text",
-          "code": "[mcp_servers.corvo]\nurl = \"https://api.corvo.tech/mcp\""
+          "code": "[mcp_servers.corvo]\nurl = \"https://api-notas.contobot.com.br/mcp\""
         },
         {
           "kind": "code",
           "label": "Windsurf (mcp_config.json)",
           "language": "json",
-          "code": "{\n  \"mcpServers\": {\n    \"corvo\": {\n      \"serverUrl\": \"https://api.corvo.tech/mcp\"\n    }\n  }\n}"
+          "code": "{\n  \"mcpServers\": {\n    \"corvo\": {\n      \"serverUrl\": \"https://api-notas.contobot.com.br/mcp\"\n    }\n  }\n}"
         },
         {
           "kind": "heading",
@@ -3140,7 +3137,7 @@ curl -X POST "$BASE_URL/v1/integrations/connections/$CONNECTION_ID/activate" -H 
             "Abra Configurações → Conectores (Connectors).",
             "Clique em Adicionar conector personalizado, informe um nome (ContoBot) e cole a URL do servidor.",
             "Clique em Conectar e aprove o acesso no navegador.",
-            "URL: `https://api.corvo.tech/mcp`"
+            "URL: `https://api-notas.contobot.com.br/mcp`"
           ]
         },
         {
@@ -3157,7 +3154,7 @@ curl -X POST "$BASE_URL/v1/integrations/connections/$CONNECTION_ID/activate" -H 
         {
           "kind": "list",
           "items": [
-            "Adicione o servidor no agente com a URL `https://api.corvo.tech/mcp`.",
+            "Adicione o servidor no agente com a URL `https://api-notas.contobot.com.br/mcp`.",
             "O agente abre o navegador na tela de aprovação da ContoBot. Se você não estiver logado, entre primeiro; depois volta para a aprovação.",
             "Escolha o workspace e clique em Permitir (ou Negar).",
             "Volte ao agente. Ele já recebe as ferramentas da ContoBot."
@@ -3623,12 +3620,12 @@ curl -X POST "$BASE_URL/v1/integrations/connections/$CONNECTION_ID/activate" -H 
           "rows": [
             [
               "`llms.txt`",
-              "`https://www.corvo.tech/llms.txt`",
+              "`https://notas.contobot.com.br/llms.txt`",
               "Índice curto com os fatos principais e um link para cada página da documentação. O agente abre só o que precisa."
             ],
             [
               "`llms-full.txt`",
-              "`https://www.corvo.tech/llms-full.txt`",
+              "`https://notas.contobot.com.br/llms-full.txt`",
               "Toda a documentação em um único arquivo Markdown (em inglês): endpoints, campos, exemplos e erros. O melhor quando o agente deve implementar tudo de uma vez."
             ]
           ]
@@ -3646,7 +3643,7 @@ curl -X POST "$BASE_URL/v1/integrations/connections/$CONNECTION_ID/activate" -H 
           "kind": "code",
           "label": "Prompt",
           "language": "text",
-          "code": "Leia https://www.corvo.tech/llms-full.txt (a documentação da API de NFS-e da ContoBot) e integre a emissão de notas neste projeto.\n\nMinha stack e onde as notas são criadas: [descreva a linguagem/framework e o ponto do código em que um pedido ou venda vira nota].\n\nSiga estas regras:\n- Use o ambiente de teste. Leia a chave da variável de ambiente CORVO_API_KEY (começa com corvo_test_). Nunca escreva uma chave no código, nos testes ou em commits.\n- Cadastre a empresa uma única vez com POST /v1/companies (taxId, taxRegime, municipalityCode) e guarde o id.\n- Antes de emitir, chame POST /v1/invoices/calculate e mostre os tributos quando fizer sentido.\n- Emita com POST /v1/invoices e envie um Idempotency-Key montado com o id do meu pedido, para que uma nova tentativa nunca crie uma segunda nota.\n- A emissão é assíncrona: salve o id da nota e atualize o status pelos webhooks nfse.invoice.authorized e nfse.invoice.rejected (verifique a assinatura) ou consultando GET /v1/invoices/:id.\n- Trate os erros documentados (validação, 409, 429 com Retry-After) e nunca registre em log documentos de clientes.\n- Escreva testes com HTTP simulado. Não chame o ambiente live.\n\nAo terminar, liste os arquivos que mudou e o que ainda preciso configurar (URL do webhook, variáveis de ambiente)."
+          "code": "Leia https://notas.contobot.com.br/llms-full.txt (a documentação da API de NFS-e da ContoBot) e integre a emissão de notas neste projeto.\n\nMinha stack e onde as notas são criadas: [descreva a linguagem/framework e o ponto do código em que um pedido ou venda vira nota].\n\nSiga estas regras:\n- Use o ambiente de teste. Leia a chave da variável de ambiente CORVO_API_KEY (começa com corvo_test_). Nunca escreva uma chave no código, nos testes ou em commits.\n- Cadastre a empresa uma única vez com POST /v1/companies (taxId, taxRegime, municipalityCode) e guarde o id.\n- Antes de emitir, chame POST /v1/invoices/calculate e mostre os tributos quando fizer sentido.\n- Emita com POST /v1/invoices e envie um Idempotency-Key montado com o id do meu pedido, para que uma nova tentativa nunca crie uma segunda nota.\n- A emissão é assíncrona: salve o id da nota e atualize o status pelos webhooks nfse.invoice.authorized e nfse.invoice.rejected (verifique a assinatura) ou consultando GET /v1/invoices/:id.\n- Trate os erros documentados (validação, 409, 429 com Retry-After) e nunca registre em log documentos de clientes.\n- Escreva testes com HTTP simulado. Não chame o ambiente live.\n\nAo terminar, liste os arquivos que mudou e o que ainda preciso configurar (URL do webhook, variáveis de ambiente)."
         },
         {
           "kind": "heading",
@@ -3657,7 +3654,7 @@ curl -X POST "$BASE_URL/v1/integrations/connections/$CONNECTION_ID/activate" -H 
           "kind": "list",
           "items": [
             "Claude Code, Codex e outros agentes de terminal: cole o prompt. Eles buscam o endereço sozinhos.",
-            "Cursor: adicione `https://www.corvo.tech/llms-full.txt` como fonte de documentação (Settings → Indexing & Docs) e cite no chat, ou cole o prompt.",
+            "Cursor: adicione `https://notas.contobot.com.br/llms-full.txt` como fonte de documentação (Settings → Indexing & Docs) e cite no chat, ou cole o prompt.",
             "VS Code, Windsurf e apps de chat: cole o prompt; se a ferramenta não abrir endereços, baixe o `llms-full.txt` e anexe o arquivo à conversa."
           ]
         },

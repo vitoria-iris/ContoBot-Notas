@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Facet } from "@/components/ui/facet";
 import { ArrowUpRight, Braces, Check, Copy, ShieldCheck, Undo2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { SDKS, sdkRepoUrl, type Sdk } from "@/lib/sdks";
+import { SDK_BASE_URL_COMMAND, SDKS, sdkRepoUrl, type Sdk } from "@/lib/sdks";
 import { cn } from "@/lib/utils";
 
 const POINTS = [
@@ -88,6 +88,11 @@ function CodeWindow() {
           <span aria-hidden className="select-none py-2 font-mono text-[13px] leading-snug text-accent">$</span>
           <code className="min-w-0 flex-1 break-all py-1.5 font-mono text-[12.5px] leading-snug text-text-2">{sdk.install}</code>
           <CopyButton text={sdk.install} />
+        </div>
+        <div className="flex items-start gap-2 rounded-[11px] border border-text/[0.08] bg-bg py-1.5 pl-4 pr-1.5">
+          <span aria-hidden className="select-none py-2 font-mono text-[13px] leading-snug text-accent">$</span>
+          <code className="min-w-0 flex-1 break-all py-1.5 font-mono text-[12.5px] leading-snug text-text-2">{SDK_BASE_URL_COMMAND}</code>
+          <CopyButton text={SDK_BASE_URL_COMMAND} />
         </div>
 
         <pre className="max-h-[360px] overflow-auto rounded-[6px] border border-border bg-surface p-4 font-mono text-[12.5px] leading-[1.65] text-text-2">

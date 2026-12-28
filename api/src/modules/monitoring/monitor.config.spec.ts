@@ -10,7 +10,7 @@ describe('readMonitorConfig', () => {
     expect(cfg.enabled).toBe(false);
     expect(cfg.alertEmails).toEqual([]);
     expect(cfg.repeatHours).toBe(6);
-    expect(cfg.appUrl).toBe('https://www.corvo.tech/app');
+    expect(cfg.appUrl).toBe('https://notas.contobot.com.br/app');
   });
 
   it('lista de e-mails: separa por vírgula, minúscula e sem repetir', () => {

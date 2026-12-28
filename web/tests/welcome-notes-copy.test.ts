@@ -16,9 +16,8 @@ describe("welcome grant copy: 5 free notes", () => {
     expect(all).not.toMatch(/primeira nota é grátis|first invoice is free|primeira nota grátis|first invoice free/i);
   });
 
-  it("states 5 free notes in the Terms of Use", () => {
-    expect(JSON.stringify(pt)).toContain("Cada conta recebe 5 notas grátis, uma única vez e sem renovação");
-    expect(JSON.stringify(en)).toContain("Every account gets 5 free invoices, once and without renewal");
+  it("does not promise free notes in the Terms of Use: ContoBot sells its own plans", () => {
+    for (const messages of [pt, en]) expect(JSON.stringify(messages.Terms)).not.toMatch(/grátis|free invoices/i);
   });
 
   it("says 5 in llms.txt", () => {

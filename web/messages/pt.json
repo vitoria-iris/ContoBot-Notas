@@ -1381,19 +1381,19 @@
       },
       "s6": {
         "title": "6. Uso permitido e prevenção de abuso",
-        "content": "Não use o Serviço para emitir documentos falsos, agir sem autorização de uma empresa, praticar fraude, enviar spam, distribuir conteúdo ilegal ou violar direitos de terceiros. Não tente contornar cotas, limites de empresas, limites de requisições, controles de acesso ou regras de elegibilidade das notas grátis, inclusive por meio de contas ou workspaces criados para esse fim. Não compartilhe acesso à API fora das permissões contratadas nem interfira na operação do Serviço ou dos sistemas fiscais integrados."
+        "content": "Não use o Serviço para emitir documentos falsos, agir sem autorização de uma empresa, praticar fraude, enviar spam, distribuir conteúdo ilegal ou violar direitos de terceiros. Não tente contornar cotas, limites de empresas, limites de requisições ou controles de acesso, inclusive por meio de contas ou workspaces criados para esse fim. Não compartilhe acesso à API fora das permissões contratadas nem interfira na operação do Serviço ou dos sistemas fiscais integrados."
       },
       "s7": {
         "title": "7. Planos, cotas e renovação",
-        "content": "Os planos Solo, Equipe, Empresa e Escala definem a cota mensal de notas, apresentada na oferta e no painel. Cada conta recebe 5 notas grátis, uma única vez e sem renovação, e não precisa ter plano para emitir. Notas de teste (homologação) são grátis, ilimitadas e não consomem cota. Nos planos pagos, a cota acompanha o período mensal informado no painel; no plano anual, a cota renova todo mês durante os 12 meses. As cotas pertencem ao workspace, não a cada integrante ou chave de API. Notas do plano não utilizadas não acumulam nem se convertem em dinheiro. Ao esgotar a cota, a emissão é bloqueada até a renovação, a troca de plano ou a compra de notas avulsas. Sem plano (apenas notas avulsas) a conta pode ter 1 empresa ativa em produção; os planos recorrentes permitem empresas ilimitadas."
+        "content": "O plano contratado define quantas notas o workspace pode autorizar por mês e aparece, com o preço, na página de planos. A cota vale do primeiro ao último dia do mês, no horário de Brasília, e pertence ao workspace, não a cada integrante ou chave de API. Notas de teste (homologação) não consomem cota. Notas não utilizadas não acumulam nem se convertem em dinheiro. Ao esgotar a cota, só a emissão de notas novas é bloqueada, até o mês seguinte ou a troca de plano. Consultar, baixar e cancelar notas continua disponível."
       },
       "s8": {
-        "title": "8. Como o consumo e as notas avulsas funcionam",
-        "content": "Cada NFS-e autorizada em produção consome uma nota. Ao receber uma solicitação, a Corvo reserva uma nota enquanto a emissão está em andamento: primeiro da cota do plano e, se ela acabou, do saldo de notas avulsas. Emissões rejeitadas ou que terminem com falha devolvem a reserva; notas ainda em processamento podem reduzir temporariamente a capacidade disponível. Se a autorização ocorrer após a virada do ciclo, o consumo permanece no período em que foi reservado. Não há cobrança de excedente: nada é cobrado por uso além da cota. Notas avulsas custam R$ 0,99 cada, em compras de no mínimo 3, não expiram e são usadas depois da cota do plano."
+        "title": "8. Como o consumo funciona",
+        "content": "Cada NFS-e, NF-e ou NFC-e autorizada em produção consome uma nota da cota, mesmo que seja cancelada depois. Ao receber uma solicitação, a Corvo reserva uma nota enquanto a emissão está em andamento. Emissões rejeitadas ou que terminem com falha devolvem a reserva; notas ainda em processamento podem reduzir temporariamente a capacidade disponível. Não há cobrança de excedente: nada é cobrado por uso além da cota."
       },
       "s9": {
         "title": "9. Cobrança, mudanças de plano e cancelamento",
-        "content": "Os planos são vendidos em reais, no ciclo mensal ou anual. O mensal é renovado automaticamente até o cancelamento (cartão, pelo Stripe, ou Pix Automático, pela Woovi). O anual é pago de uma vez, com 30% de desconto sobre o valor mensal, e não renova sozinho. Notas avulsas e o plano anual também podem ser pagos por Pix (cobrança única, válida por 24 horas) ou cartão. A ativação depende da confirmação do pagamento. Enquanto houver um plano pago ativo, um novo plano só pode ser contratado na renovação; notas avulsas podem ser compradas a qualquer momento. Mudanças de plano e cancelamento têm efeito ao final do período vigente, sem ajuste proporcional. No Pix Automático, o cancelamento pelo painel interrompe as próximas cobranças e mantém o período já pago. Em caso de falha de renovação, a emissão pelo plano pode continuar por até sete dias após o fim do período pago e depois ser bloqueada; notas avulsas continuam disponíveis. Deixar de usar a conta não cancela a assinatura. Solicitações de reembolso ou contestação podem ser enviadas ao contato destes Termos; os direitos obrigatórios previstos em lei permanecem assegurados, inclusive o direito de arrependimento quando aplicável."
+        "content": "Os planos são vendidos em reais, por mês, e renovados automaticamente até o cancelamento. O pagamento é feito na página segura da Stripe, que mostra as formas disponíveis. A ativação depende da confirmação do pagamento. O cancelamento interrompe as próximas cobranças e mantém o período já pago. Em caso de falha no pagamento, a emissão de notas novas pode ser bloqueada depois de um prazo de tolerância, avisado na página do plano, e volta quando o pagamento for confirmado. Nenhum documento é apagado por falta de pagamento. Deixar de usar a conta não cancela a assinatura. Solicitações de reembolso ou contestação podem ser enviadas ao contato destes Termos; os direitos obrigatórios previstos em lei permanecem assegurados, inclusive o direito de arrependimento quando aplicável."
       },
       "s10": {
         "title": "10. Documentos fiscais e guarda",
@@ -1437,7 +1437,7 @@
       },
       "s20": {
         "title": "20. Contato e informações da empresa",
-        "content": "Para dúvidas sobre estes Termos, solicitações de privacidade, cobrança ou encerramento, escreva para contato@corvo.tech. A responsável pelo Serviço é Greenflow Desenvolvimento de Software LTDA, CNPJ 61.469.487/0001-40, com endereço na Rua Doutor Arlindo Luz, 540, Sala 01, Centro, Ourinhos, São Paulo, CEP 19900-011, Brasil."
+        "content": "Para dúvidas sobre estes Termos, solicitações de privacidade, cobrança ou encerramento, escreva para contato@contobot.com.br. A responsável pelo Serviço é Greenflow Desenvolvimento de Software LTDA, CNPJ 61.469.487/0001-40, com endereço na Rua Doutor Arlindo Luz, 540, Sala 01, Centro, Ourinhos, São Paulo, CEP 19900-011, Brasil."
       }
     },
     "description": "Regras de uso da Corvo para emissão de NFS-e: planos, renovação, consumo, cobrança, certificados e documentos fiscais."
@@ -1478,7 +1478,7 @@
     "disclosures": {
       "reporting": {
         "title": "Relato de vulnerabilidades",
-        "description": "Envie relatos para contato@corvo.tech com os passos para reproduzir e o impacto observado. Não inclua senhas, certificados ou dados pessoais de terceiros."
+        "description": "Envie relatos para contato@contobot.com.br com os passos para reproduzir e o impacto observado. Não inclua senhas, certificados ou dados pessoais de terceiros."
       },
       "credentials": {
         "title": "Suspeita de acesso indevido",
@@ -2891,7 +2891,7 @@
       },
       "s11": {
         "title": "11. Contato",
-        "content": "Para solicitações e dúvidas sobre dados pessoais, escreva para contato@corvo.tech. Endereço para correspondência: Greenflow Desenvolvimento de Software LTDA, Rua Doutor Arlindo Luz, 540, Sala 01, Centro, Ourinhos, São Paulo, CEP 19900-011, Brasil. Descreva sua relação com a conta ou com a empresa emissora; não envie senhas ou arquivos de certificado para esse contato."
+        "content": "Para solicitações e dúvidas sobre dados pessoais, escreva para contato@contobot.com.br. Endereço para correspondência: Greenflow Desenvolvimento de Software LTDA, Rua Doutor Arlindo Luz, 540, Sala 01, Centro, Ourinhos, São Paulo, CEP 19900-011, Brasil. Descreva sua relação com a conta ou com a empresa emissora; não envie senhas ou arquivos de certificado para esse contato."
       },
       "s12": {
         "title": "12. Atualizações deste Aviso",
@@ -2942,7 +2942,7 @@
       },
       "s10": {
         "title": "10. Transferências internacionais e contato",
-        "content": "Quando o tratamento envolver transferência internacional, as partes devem observar os mecanismos e as garantias exigidos pela LGPD e pela regulamentação aplicável. Este Aditivo, por si só, não substitui as cláusulas-padrão ou outro instrumento exigido para uma transferência específica. Solicitações sobre instruções, fornecedores, medidas de segurança ou transferências devem ser enviadas para contato@corvo.tech."
+        "content": "Quando o tratamento envolver transferência internacional, as partes devem observar os mecanismos e as garantias exigidos pela LGPD e pela regulamentação aplicável. Este Aditivo, por si só, não substitui as cláusulas-padrão ou outro instrumento exigido para uma transferência específica. Solicitações sobre instruções, fornecedores, medidas de segurança ou transferências devem ser enviadas para contato@contobot.com.br."
       }
     }
   },
@@ -3394,7 +3394,7 @@
     "description": "O mesmo código aberto (licença AGPL-3.0). Rode no seu servidor ou use o nosso.",
     "cloud": {
       "name": "ContoBot Cloud",
-      "tagline": "Hospedada em corvo.tech. A gente cuida do servidor.",
+      "tagline": "Hospedada em notas.contobot.com.br. A gente cuida do servidor.",
       "cta": "Começar na Cloud",
       "rows": {
         "price": "A partir de R$ 59,90/mês, no cartão ou no Pix.",
@@ -3435,7 +3435,7 @@
   "OpenSourcePage": {
     "meta": {
       "title": "ContoBot é open source: na nuvem ou no seu servidor?",
-      "description": "A ContoBot é open source (AGPL-3.0): use a nuvem em corvo.tech ou hospede no seu servidor com Docker Compose. Compare quem opera, custos e requisitos."
+      "description": "A ContoBot é open source (AGPL-3.0): use a nossa nuvem ou hospede no seu servidor com Docker Compose. Compare quem opera, custos e requisitos."
     },
     "crumb": "Open source",
     "hero": {
@@ -3447,12 +3447,12 @@
     },
     "table": {
       "title": "ContoBot Cloud ou self-hosted",
-      "caption": "Comparação entre a ContoBot Cloud (corvo.tech) e a instalação no seu servidor",
+      "caption": "Comparação entre a ContoBot Cloud (notas.contobot.com.br) e a instalação no seu servidor",
       "topic": "Item",
-      "cloud": "ContoBot Cloud (corvo.tech)",
+      "cloud": "ContoBot Cloud (notas.contobot.com.br)",
       "self": "Self-hosted",
       "rows": {
-        "where": { "label": "Onde roda", "cloud": "Em corvo.tech, operada pela ContoBot.", "self": "No seu servidor, com Docker Compose (também há um arquivo para Dokploy)." },
+        "where": { "label": "Onde roda", "cloud": "Em notas.contobot.com.br, operada pela ContoBot.", "self": "No seu servidor, com Docker Compose (também há um arquivo para Dokploy)." },
         "infra": { "label": "Infraestrutura", "cloud": "A ContoBot cuida do servidor, do banco e do armazenamento de documentos.", "self": "Você opera o servidor, o PostgreSQL, o Redis, o armazenamento S3, os domínios e o HTTPS." },
         "updates": { "label": "Atualizações", "cloud": "Automáticas.", "self": "Você aplica cada versão nova, com as migrações do banco." },
         "backups": { "label": "Backups", "cloud": "Você não opera o banco nem o armazenamento.", "self": "Você faz o backup do PostgreSQL, dos documentos no S3 e das chaves de criptografia." },
@@ -3460,7 +3460,7 @@
         "billing": { "label": "Cobrança", "cloud": "As 5 primeiras notas são grátis. Depois, planos a partir de {from}/mês ou notas avulsas a {unit} (mínimo de {min}).", "self": "Sem cobrança, créditos nem limite de plano, e sem Stripe. Você paga o seu servidor e os serviços externos que usar." },
         "signup": { "label": "Novas contas", "cloud": "Cadastro aberto.", "self": "Fechado por padrão: entram os administradores da plataforma e quem eles convidarem. Dá para liberar uma lista ou abrir o cadastro." },
         "invoices": { "label": "NF-e e NFC-e em produção", "cloud": "Disponíveis para MEI e Simples Nacional.", "self": "Vêm desligadas: ligue com NFE_PRODUCTION_ENABLED=true." },
-        "api": { "label": "API e SDKs", "cloud": "api.corvo.tech, o padrão dos SDKs e da CLI.", "self": "O seu domínio de API: aponte os SDKs e a CLI com CORVO_BASE_URL." },
+        "api": { "label": "API e SDKs", "cloud": "api-notas.contobot.com.br: aponte os SDKs e a CLI com CORVO_BASE_URL.", "self": "O seu domínio de API: aponte os SDKs e a CLI com CORVO_BASE_URL." },
         "requirements": { "label": "Requisitos", "cloud": "Uma conta. Para emitir notas reais, o certificado A1 da empresa.", "self": "Docker com Compose v2 e Node.js 24. Em produção, bucket S3 externo, provedor de e-mail e certificado A1 da empresa." },
         "support": { "label": "Suporte", "cloud": "Por e-mail.", "self": "Comunidade, no GitHub." },
         "license": { "label": "Licença", "cloud": "Roda o mesmo projeto, publicado sob AGPL-3.0.", "self": "AGPL-3.0, com o código completo." }
@@ -3899,7 +3899,7 @@
       },
       "opensource": {
         "q": "A ContoBot é código aberto? Posso rodar por conta própria?",
-        "a": "Sim. A API, o processador de notas e o painel são públicos no GitHub sob a AGPL-3.0. Você pode ler o código, rodar nos seus servidores com Docker Compose e abrir issues e pull requests. O serviço hospedado em corvo.tech (ContoBot Cloud) roda o mesmo projeto e cuida de servidor, certificados A1, atualizações e cobrança por você. Rodando por conta própria é grátis: você paga só o seu servidor e cuida de e-mail, S3, HTTPS e atualizações.",
+        "a": "Sim. A API, o processador de notas e o painel são públicos no GitHub sob a AGPL-3.0. Você pode ler o código, rodar nos seus servidores com Docker Compose e abrir issues e pull requests. O serviço hospedado em notas.contobot.com.br (ContoBot Cloud) roda o mesmo projeto e cuida de servidor, certificados A1, atualizações e cobrança por você. Rodando por conta própria é grátis: você paga só o seu servidor e cuida de e-mail, S3, HTTPS e atualizações.",
         "link": "Ver o código no GitHub"
       }
     }
@@ -5566,7 +5566,7 @@
     },
     "how": {
       "title": "Como funciona a emissão",
-      "hint": "Em POST /v1/invoices, uma chamada sem o campo \"type\" é uma NFS-e. Agentes de IA emitem com a ferramenta nfse_issue do MCP, em https://api.corvo.tech/mcp.",
+      "hint": "Em POST /v1/invoices, uma chamada sem o campo \"type\" é uma NFS-e. Agentes de IA emitem com a ferramenta nfse_issue do MCP, em https://api-notas.contobot.com.br/mcp.",
       "steps": {
         "send": {
           "title": "Envie a venda",
@@ -6011,7 +6011,7 @@
       "items": {
         "connect": {
           "title": "Conecte o servidor",
-          "body": "Adicione o servidor MCP da ContoBot no seu assistente, com o endereço https://api.corvo.tech/mcp. No Claude Desktop, é em Configurações, Conectores."
+          "body": "Adicione o servidor MCP da ContoBot no seu assistente, com o endereço https://api-notas.contobot.com.br/mcp. No Claude Desktop, é em Configurações, Conectores."
         },
         "approve": {
           "title": "Aprove no navegador",
@@ -6308,7 +6308,7 @@
     "toc": "Nesta página",
     "anchor": "Link direto para esta pergunta",
     "more": "Não achou a sua pergunta?",
-    "moreBody": "Veja a documentação ou escreva para contato@corvo.tech.",
+    "moreBody": "Veja a documentação ou escreva para contato@contobot.com.br.",
     "cta": {
       "title": "Comece com 5 notas grátis.",
       "body": "Crie a conta, cadastre a empresa e emita sem cartão. O ambiente de teste é sempre grátis."

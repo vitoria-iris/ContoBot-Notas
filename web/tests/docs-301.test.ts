@@ -3,7 +3,7 @@ import { NextRequest } from "next/server";
 import { PUBLISHED_DOC_SLUGS } from "@/lib/docs/slugs";
 import { proxy } from "@/proxy";
 
-const run = (path: string, host = "https://www.corvo.tech") =>
+const run = (path: string, host = "https://notas.contobot.com.br") =>
   proxy(new NextRequest(`${host}${path}`, { headers: { cookie: "NEXT_LOCALE=en" } }));
 
 const location = (path: string, host?: string) => new URL(run(path, host).headers.get("location")!);
@@ -20,10 +20,12 @@ describe("/docs without locale → 301 /pt/docs", () => {
     ["/pt/docs/quickstart", "/pt/docs"],
     ["/en/docs/quickstart", "/en/docs"],
     ["/en/docs/quickstart/", "/en/docs"],
-    ["/docs/credits", "/pt/docs/billing"],
-    ["/docs/credits/", "/pt/docs/billing"],
-    ["/pt/docs/credits", "/pt/docs/billing"],
-    ["/en/docs/credits", "/en/docs/billing"],
+    ["/docs/credits", "/pt/docs"],
+    ["/docs/credits/", "/pt/docs"],
+    ["/pt/docs/credits", "/pt/docs"],
+    ["/en/docs/credits", "/en/docs"],
+    ["/docs/billing", "/pt/docs"],
+    ["/pt/docs/billing", "/pt/docs"],
     ["/terms/", "/pt/terms"],
     ["/security/", "/pt/security"],
     ["/start", "/pt/start"],
@@ -36,7 +38,7 @@ describe("/docs without locale → 301 /pt/docs", () => {
     const res = run(from);
     expect(res.status).toBe(301);
     expect(location(from).pathname).toBe(to);
-    expect(location(from).origin).toBe("https://www.corvo.tech");
+    expect(location(from).origin).toBe("https://notas.contobot.com.br");
   });
 
   it("keeps the query string and does not chain", () => {
@@ -48,7 +50,7 @@ describe("/docs without locale → 301 /pt/docs", () => {
     expect(again.status).not.toBe(301);
   });
 
-  it.each(["/pt/docs", "/en/docs", "/pt/docs/billing", "/docsx"])("%s is not 301", (path) => {
+  it.each(["/pt/docs", "/en/docs", "/pt/docs/webhooks", "/docsx"])("%s is not 301", (path) => {
     expect(run(path).status).not.toBe(301);
     expect(run(path).headers.get("location")).toBeNull();
   });
@@ -65,7 +67,7 @@ describe("/docs without locale → 301 /pt/docs", () => {
     const res = run("/docs/sdks/?utm_source=x", "https://corvo.tech");
     expect(res.status).toBe(301);
     const loc = new URL(res.headers.get("location")!);
-    expect(loc.origin).toBe("https://www.corvo.tech");
+    expect(loc.origin).toBe("https://notas.contobot.com.br");
     expect(loc.pathname).toBe("/pt/docs/sdks");
     expect(loc.search).toBe("?utm_source=x");
     expect(proxy(new NextRequest(loc)).headers.get("location")).toBeNull();
@@ -73,13 +75,13 @@ describe("/docs without locale → 301 /pt/docs", () => {
 
   it("sends an apex page that is already canonical to the same path on www", () => {
     const loc = location("/pt/docs", "https://corvo.tech");
-    expect(loc.origin).toBe("https://www.corvo.tech");
+    expect(loc.origin).toBe("https://notas.contobot.com.br");
     expect(loc.pathname).toBe("/pt/docs");
   });
 
   it("only aliases slugs that are not published", () => {
     expect(PUBLISHED_DOC_SLUGS.has("quickstart")).toBe(false);
     expect(PUBLISHED_DOC_SLUGS.has("credits")).toBe(false);
-    expect(PUBLISHED_DOC_SLUGS.has("billing")).toBe(true);
+    expect(PUBLISHED_DOC_SLUGS.has("billing")).toBe(false);
   });
 });

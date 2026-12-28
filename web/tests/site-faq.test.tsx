@@ -92,7 +92,7 @@ describe("site FAQ data", () => {
   it("links every answer that has a link to the same language, or to GitHub", () => {
     for (const locale of LOCALES) {
       for (const item of siteFaqItems(locale)) {
-        if (item.link) expect(item.link.url.startsWith(`https://www.corvo.tech/${locale}/`) || item.link.url.startsWith("https://github.com/corvo-technology/")).toBe(true);
+        if (item.link) expect(item.link.url.startsWith(`https://notas.contobot.com.br/${locale}/`) || item.link.url.startsWith("https://github.com/corvo-technology/")).toBe(true);
       }
     }
   });
@@ -126,7 +126,7 @@ describe("/faq page", () => {
     const data = jsonLd(renderToStaticMarkup(await FaqPage(params(locale))));
     expect(data.map((item) => item["@type"])).toEqual(["BreadcrumbList", "FAQPage"]);
     const faq = data[1] as { "@id": string; inLanguage: string; mainEntity: { "@type": string; name: string; acceptedAnswer: { "@type": string; text: string; url: string } }[] };
-    expect(faq["@id"]).toBe(`https://www.corvo.tech/${locale}/faq#faq`);
+    expect(faq["@id"]).toBe(`https://notas.contobot.com.br/${locale}/faq#faq`);
     expect(faq.inLanguage).toBe(locale === "pt" ? "pt-BR" : "en");
     const items = siteFaqItems(locale);
     expect(faq.mainEntity).toHaveLength(items.length);
@@ -134,21 +134,21 @@ describe("/faq page", () => {
       expect(faq.mainEntity[index]).toMatchObject({
         "@type": "Question",
         name: item.question,
-        acceptedAnswer: { "@type": "Answer", text: item.answer, url: `https://www.corvo.tech/${locale}/faq#${item.id}` },
+        acceptedAnswer: { "@type": "Answer", text: item.answer, url: `https://notas.contobot.com.br/${locale}/faq#${item.id}` },
       });
     });
     const crumbs = data[0] as { itemListElement: { item: string }[] };
-    expect(crumbs.itemListElement.map((crumb) => crumb.item)).toEqual([`https://www.corvo.tech/${locale}`, `https://www.corvo.tech/${locale}/faq`]);
+    expect(crumbs.itemListElement.map((crumb) => crumb.item)).toEqual([`https://notas.contobot.com.br/${locale}`, `https://notas.contobot.com.br/${locale}/faq`]);
     expect(siteFaqJsonLd(locale, true)).toMatchObject({ "@type": "FAQPage" });
   });
 
   it.each(LOCALES)("has canonical, hreflang, the search title and a description inside the limits (%s)", async (locale) => {
     const metadata = await generateMetadata(params(locale));
-    expect(metadata.alternates?.canonical).toBe(`https://www.corvo.tech/${locale}/faq`);
+    expect(metadata.alternates?.canonical).toBe(`https://notas.contobot.com.br/${locale}/faq`);
     expect(metadata.alternates?.languages).toMatchObject({
-      pt: "https://www.corvo.tech/pt/faq",
-      en: "https://www.corvo.tech/en/faq",
-      "x-default": "https://www.corvo.tech/pt/faq",
+      pt: "https://notas.contobot.com.br/pt/faq",
+      en: "https://notas.contobot.com.br/en/faq",
+      "x-default": "https://notas.contobot.com.br/pt/faq",
     });
     const title = metadata.title as { absolute: string };
     expect(title.absolute).toBe(locale === "pt" ? "Perguntas frequentes sobre a ContoBot — API de nota fiscal (NFS-e, NF-e, NFC-e)" : "Frequently asked questions about ContoBot — invoice API (NFS-e, NF-e, NFC-e)");
@@ -167,15 +167,15 @@ describe("sitemap, proxy and llms.txt", () => {
   it("lists /pt/faq and /en/faq with hreflang alternates", async () => {
     const entries = await sitemap();
     for (const locale of LOCALES) {
-      const entry = entries.find((item) => item.url === `https://www.corvo.tech/${locale}${FAQ_PATH}`);
+      const entry = entries.find((item) => item.url === `https://notas.contobot.com.br/${locale}${FAQ_PATH}`);
       expect(entry).toBeDefined();
-      expect(entry?.alternates?.languages).toMatchObject({ pt: "https://www.corvo.tech/pt/faq", en: "https://www.corvo.tech/en/faq", "x-default": "https://www.corvo.tech/pt/faq" });
+      expect(entry?.alternates?.languages).toMatchObject({ pt: "https://notas.contobot.com.br/pt/faq", en: "https://notas.contobot.com.br/en/faq", "x-default": "https://notas.contobot.com.br/pt/faq" });
     }
   });
 
   it("serves /pt/faq and /en/faq to anonymous visitors", () => {
     for (const locale of LOCALES) {
-      const response = proxy(new NextRequest(`https://www.corvo.tech/${locale}/faq`));
+      const response = proxy(new NextRequest(`https://notas.contobot.com.br/${locale}/faq`));
       expect(response.status).toBeLessThan(300);
       expect(response.headers.get("location")).toBeNull();
       expect(response.headers.get("x-middleware-rewrite") ?? "").not.toContain("__not-found");
@@ -190,7 +190,7 @@ describe("sitemap, proxy and llms.txt", () => {
     }
     for (const text of [buildLlmsTxt(locale), buildLlmsFull(locale)]) {
       expect(text).toContain(markdown);
-      expect(text).toContain(`https://www.corvo.tech/${locale}/faq`);
+      expect(text).toContain(`https://notas.contobot.com.br/${locale}/faq`);
     }
   });
 });

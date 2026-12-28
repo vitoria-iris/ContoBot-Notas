@@ -55,7 +55,7 @@ describe("integrations page", () => {
     expect(html).toContain('href="/login?mode=signup"');
     expect(html).toContain("pela sua parte");
     expect(html).toContain('href="/pt/api-docs"');
-    expect(html).toContain("mailto:contato@corvo.tech");
+    expect(html).toContain("mailto:contato@contobot.com.br");
   });
 
   it("has a single h1, in English too", async () => {
@@ -68,9 +68,9 @@ describe("integrations page", () => {
 
   it("is indexable with canonical and hreflang", async () => {
     const meta = await integrationsMeta(params("en"));
-    expect(meta.alternates?.canonical).toBe("https://www.corvo.tech/en/integrations");
-    expect(meta.alternates?.languages).toMatchObject({ pt: "https://www.corvo.tech/pt/integrations" });
-    expect(meta.openGraph?.url).toBe("https://www.corvo.tech/en/integrations");
+    expect(meta.alternates?.canonical).toBe("https://notas.contobot.com.br/en/integrations");
+    expect(meta.alternates?.languages).toMatchObject({ pt: "https://notas.contobot.com.br/pt/integrations" });
+    expect(meta.openGraph?.url).toBe("https://notas.contobot.com.br/en/integrations");
   });
 });
 
@@ -165,8 +165,8 @@ describe("NF-e and NFC-e pages", () => {
   it("both have English copy and canonical URLs", async () => {
     expect(renderToStaticMarkup(await NfePage(params("en")))).toContain("Available in test mode (homologação). Production is turned on with NFE_PRODUCTION_ENABLED=true on your own installation.");
     expect(renderToStaticMarkup(await NfcePage(params("en")))).toContain("Available in test mode (homologação). Production is turned on with NFE_PRODUCTION_ENABLED=true on your own installation.");
-    expect((await nfeMeta(params("pt"))).alternates?.canonical).toBe("https://www.corvo.tech/pt/nf-e");
-    expect((await nfceMeta(params("en"))).alternates?.canonical).toBe("https://www.corvo.tech/en/nfc-e");
+    expect((await nfeMeta(params("pt"))).alternates?.canonical).toBe("https://notas.contobot.com.br/pt/nf-e");
+    expect((await nfceMeta(params("en"))).alternates?.canonical).toBe("https://notas.contobot.com.br/en/nfc-e");
   });
 });
 
@@ -191,8 +191,8 @@ describe("NFS-e page", () => {
 
   it("has a canonical URL per language and is listed in llms.txt", async () => {
     for (const locale of ["pt", "en"] as const) {
-      expect((await nfseMeta(params(locale))).alternates?.canonical).toBe(`https://www.corvo.tech/${locale}/nfs-e`);
-      expect(buildLlmsTxt(locale)).toContain(`https://www.corvo.tech/${locale}/nfs-e)`);
+      expect((await nfseMeta(params(locale))).alternates?.canonical).toBe(`https://notas.contobot.com.br/${locale}/nfs-e`);
+      expect(buildLlmsTxt(locale)).toContain(`https://notas.contobot.com.br/${locale}/nfs-e)`);
     }
   });
 });
@@ -201,17 +201,17 @@ describe("routing", () => {
   it("lists the product pages in the sitemap in both languages", async () => {
     const urls = (await sitemap()).map((entry) => entry.url);
     for (const path of ["integrations", "nfs-e", "nf-e", "nfc-e"]) {
-      expect(urls).toContain(`https://www.corvo.tech/pt/${path}`);
-      expect(urls).toContain(`https://www.corvo.tech/en/${path}`);
+      expect(urls).toContain(`https://notas.contobot.com.br/pt/${path}`);
+      expect(urls).toContain(`https://notas.contobot.com.br/en/${path}`);
     }
   });
 
   it("a page that is not public still gets the 404 rewrite", () => {
-    expect(proxy(new NextRequest("https://www.corvo.tech/pt/nope")).headers.get("x-middleware-rewrite")).toContain("__not-found");
+    expect(proxy(new NextRequest("https://notas.contobot.com.br/pt/nope")).headers.get("x-middleware-rewrite")).toContain("__not-found");
   });
 
   it.each(["/pt/integrations", "/en/integrations", "/pt/nfs-e", "/en/nfs-e", "/pt/nf-e", "/en/nfc-e"])("%s is public: no redirect to login", (path) => {
-    const response = proxy(new NextRequest(`https://www.corvo.tech${path}`));
+    const response = proxy(new NextRequest(`https://notas.contobot.com.br${path}`));
     expect(response.headers.get("location")).toBeNull();
     expect(response.headers.get("x-middleware-rewrite") ?? "").not.toContain("__not-found");
   });

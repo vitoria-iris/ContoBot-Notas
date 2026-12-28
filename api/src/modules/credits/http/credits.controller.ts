@@ -57,7 +57,7 @@ export class CreditsController {
   @ApiKeyEndpoint()
   @RequirePermission('credits.view')
   @ApiOperation({
-    summary: 'Price a one-off purchase of N notes (R$ 0,99 each)',
+    summary: 'Price a one-off purchase of N notes',
   })
   previewPurchase(@Query('units', ParseIntPipe) units: number) {
     try {

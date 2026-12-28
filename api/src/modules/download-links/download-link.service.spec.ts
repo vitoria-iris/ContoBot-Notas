@@ -21,7 +21,7 @@ const ref: NoteRef = {
   invoiceId: 'i1',
 };
 
-function build(origin: string | null = 'https://api.corvo.tech/v1') {
+function build(origin: string | null = 'https://api-notas.contobot.com.br/v1') {
   const rows: Array<DownloadLinkRecord & { revoked: boolean }> = [];
   const repo = {
     findActive: jest.fn((tenantId: string, kind: string, id: string) =>
@@ -72,7 +72,7 @@ describe('DownloadLinkService', () => {
     const { service } = build();
     const urls = await service.urlsFor(ref);
     expect(urls.page).toMatch(
-      /^https:\/\/api\.corvo\.tech\/d\/[A-Za-z0-9_-]{43}$/,
+      /^https:\/\/api-notas\.contobot\.com\.br\/d\/[A-Za-z0-9_-]{43}$/,
     );
     expect(urls.pdf).toBe(`${urls.page}/pdf`);
     expect(urls.xml).toBe(`${urls.page}/xml`);
@@ -143,7 +143,7 @@ describe('linksAreLocalOnly', () => {
   });
 
   it.each([
-    'https://api.corvo.tech/d/t/pdf',
+    'https://api-notas.contobot.com.br/d/t/pdf',
     'http://192.168.0.10:3000/d/t/pdf',
     'not a url',
   ])('%s is not local', (pdf) => {
@@ -158,9 +158,9 @@ describe('linksOrAttachments', () => {
     xml: 'http://localhost:3000/d/t/xml',
   };
   const remote = {
-    page: 'https://api.corvo.tech/d/t',
-    pdf: 'https://api.corvo.tech/d/t/pdf',
-    xml: 'https://api.corvo.tech/d/t/xml',
+    page: 'https://api-notas.contobot.com.br/d/t',
+    pdf: 'https://api-notas.contobot.com.br/d/t/pdf',
+    xml: 'https://api-notas.contobot.com.br/d/t/xml',
   };
   const file = (bytes: number) => ({
     filename: 'nota.pdf',

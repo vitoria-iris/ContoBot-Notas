@@ -51,11 +51,11 @@ describe.each(PAGES)("/$name page", ({ Page, meta, path, h1 }) => {
 
   it.each(["pt", "en"] as const)("has canonical, hreflang and title and description inside the limits (%s)", async (locale) => {
     const metadata = await meta(params(locale));
-    expect(metadata.alternates?.canonical).toBe(`https://www.corvo.tech/${locale}${path}`);
+    expect(metadata.alternates?.canonical).toBe(`https://notas.contobot.com.br/${locale}${path}`);
     expect(metadata.alternates?.languages).toMatchObject({
-      pt: `https://www.corvo.tech/pt${path}`,
-      en: `https://www.corvo.tech/en${path}`,
-      "x-default": `https://www.corvo.tech/pt${path}`,
+      pt: `https://notas.contobot.com.br/pt${path}`,
+      en: `https://notas.contobot.com.br/en${path}`,
+      "x-default": `https://notas.contobot.com.br/pt${path}`,
     });
     const title = typeof metadata.title === "string" ? metadata.title : "";
     expect(`${title} | ContoBot`.length).toBeLessThanOrEqual(60);
@@ -77,7 +77,7 @@ describe.each(PAGES)("/$name page", ({ Page, meta, path, h1 }) => {
       expect(html).toContain(entry.acceptedAnswer.text.replace(/&/g, "&amp;"));
     }
     const crumbs = data[0] as { itemListElement: { item: string }[] };
-    expect(crumbs.itemListElement.map((crumb) => crumb.item)).toEqual(["https://www.corvo.tech/" + locale, `https://www.corvo.tech/${locale}${path}`]);
+    expect(crumbs.itemListElement.map((crumb) => crumb.item)).toEqual(["https://notas.contobot.com.br/" + locale, `https://notas.contobot.com.br/${locale}${path}`]);
   });
 
   it("has no exclamation marks in the message text, in either language", () => {
@@ -109,18 +109,18 @@ describe("sitemap and llms.txt", () => {
   it("lists both pages right after /nfc-e, in both languages", async () => {
     const urls = (await sitemap()).map((entry) => entry.url);
     for (const locale of ["pt", "en"]) {
-      const start = urls.indexOf(`https://www.corvo.tech/${locale}/nfc-e`);
+      const start = urls.indexOf(`https://notas.contobot.com.br/${locale}/nfc-e`);
       expect(start).toBeGreaterThan(-1);
-      expect(urls).toContain(`https://www.corvo.tech/${locale}/ai`);
-      expect(urls).toContain(`https://www.corvo.tech/${locale}/accountants`);
+      expect(urls).toContain(`https://notas.contobot.com.br/${locale}/ai`);
+      expect(urls).toContain(`https://notas.contobot.com.br/${locale}/accountants`);
     }
   });
 
   it("describes both pages in llms.txt", () => {
     for (const locale of ["pt", "en"] as const) {
       const index = buildLlmsTxt(locale);
-      expect(index).toContain(`https://www.corvo.tech/${locale}/ai)`);
-      expect(index).toContain(`https://www.corvo.tech/${locale}/accountants)`);
+      expect(index).toContain(`https://notas.contobot.com.br/${locale}/ai)`);
+      expect(index).toContain(`https://notas.contobot.com.br/${locale}/accountants)`);
     }
   });
 });

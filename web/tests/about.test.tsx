@@ -28,10 +28,10 @@ afterEach(() => vi.unstubAllEnvs());
 
 describe("/about facts page", () => {
   it.each(LOCALES)("is public and in the sitemap (%s)", async (locale) => {
-    const response = proxy(new NextRequest(`https://www.corvo.tech/${locale}/about`));
+    const response = proxy(new NextRequest(`https://notas.contobot.com.br/${locale}/about`));
     expect(response.status).toBeLessThan(300);
     expect(response.headers.get("x-middleware-rewrite") ?? "").not.toContain("__not-found");
-    const entry = (await sitemap()).find((item) => item.url === `https://www.corvo.tech/${locale}/about`);
+    const entry = (await sitemap()).find((item) => item.url === `https://notas.contobot.com.br/${locale}/about`);
     expect(entry?.lastModified).toBe("2026-12-16");
   });
 
@@ -61,7 +61,7 @@ describe("/about facts page", () => {
     const answer = siteFaqItems(locale).find((item) => item.id === "quem-esta-por-tras")!.answer;
     expect(answer).toContain(COMPANY_NAME);
     expect(answer).toContain(COMPANY_TAX_ID);
-    expect(buildLlmsTxt(locale)).toContain(`(https://www.corvo.tech/${locale}/about)`);
+    expect(buildLlmsTxt(locale)).toContain(`(https://notas.contobot.com.br/${locale}/about)`);
     expect(buildLlmsTxt(locale)).toContain(locale === "pt" ? "fatos oficiais" : "official facts");
   });
 
@@ -75,7 +75,7 @@ describe("/about facts page", () => {
 
   it.each(LOCALES)("has canonical, the title and a description inside the limits (%s)", async (locale) => {
     const metadata = await generateMetadata(params(locale));
-    expect(metadata.alternates?.canonical).toBe(`https://www.corvo.tech/${locale}/about`);
+    expect(metadata.alternates?.canonical).toBe(`https://notas.contobot.com.br/${locale}/about`);
     expect((metadata.title as { absolute: string }).absolute).not.toContain("—");
     expect(String(metadata.description).length).toBeGreaterThanOrEqual(120);
     expect(String(metadata.description).length).toBeLessThanOrEqual(160);

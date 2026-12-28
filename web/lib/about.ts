@@ -15,8 +15,8 @@ export const ABOUT_PATH = "/about";
 /** Date of the last real content change: shown on the page and used by the sitemap. */
 export const ABOUT_UPDATED_AT = "2026-12-16";
 
-export const API_BASE_URL = "https://api.corvo.tech/v1";
-export const MCP_URL = "https://api.corvo.tech/mcp";
+export const API_BASE_URL = "https://api-notas.contobot.com.br/v1";
+export const MCP_URL = "https://api-notas.contobot.com.br/mcp";
 
 export interface AboutValue {
   text: string;
@@ -40,8 +40,8 @@ export function aboutCopy(locale: SeoLocale) {
     crumb: pt ? "Sobre" : "About",
     title: pt ? "Sobre a ContoBot: fatos" : "About ContoBot: facts",
     lead: pt
-      ? "A ContoBot é uma API REST e um servidor MCP para emitir nota fiscal no Brasil: NFS-e (serviços), NF-e (mercadorias) e NFC-e (varejo), para empresas MEI e do Simples Nacional. É código aberto sob a licença AGPL-3.0 e pode ser usada na nuvem, em corvo.tech, ou hospedada no seu próprio servidor."
-      : "ContoBot is a REST API and MCP server to issue Brazilian invoices: NFS-e (services), NF-e (goods) and NFC-e (retail), for MEI and Simples Nacional companies. It is open source under the AGPL-3.0 license and can be used in the cloud, at corvo.tech, or self-hosted on your own server.",
+      ? "A ContoBot é uma API REST e um servidor MCP para emitir nota fiscal no Brasil: NFS-e (serviços), NF-e (mercadorias) e NFC-e (varejo), para empresas MEI e do Simples Nacional. É código aberto sob a licença AGPL-3.0 e pode ser usada na nuvem, em notas.contobot.com.br, ou hospedada no seu próprio servidor."
+      : "ContoBot is a REST API and MCP server to issue Brazilian invoices: NFS-e (services), NF-e (goods) and NFC-e (retail), for MEI and Simples Nacional companies. It is open source under the AGPL-3.0 license and can be used in the cloud, at notas.contobot.com.br, or self-hosted on your own server.",
     updated: pt ? "Atualizado em" : "Updated on",
     updatedDate: pt ? ABOUT_UPDATED_AT.split("-").reverse().join("/") : ABOUT_UPDATED_AT,
     facts: { title: pt ? "Fatos" : "Facts", topic: pt ? "Tema" : "Topic", fact: pt ? "Fato" : "Fact" },
@@ -129,7 +129,7 @@ export function aboutFacts(locale: SeoLocale, live = nfeProductionEnabled()): Ab
     row(
       "hosting",
       pt ? "Onde roda" : "Where it runs",
-      pt ? "ContoBot Cloud, em corvo.tech." : "ContoBot Cloud, at corvo.tech.",
+      pt ? "ContoBot Cloud, em notas.contobot.com.br." : "ContoBot Cloud, at notas.contobot.com.br.",
       { text: pt ? "Self-hosted com Docker Compose (guia SELF_HOSTING.md)" : "Self-hosted with Docker Compose (SELF_HOSTING.md guide)", href: SELF_HOSTING_URL },
     ),
     row("license", pt ? "Licença" : "License", pt ? "Código aberto, AGPL-3.0." : "Open source, AGPL-3.0."),

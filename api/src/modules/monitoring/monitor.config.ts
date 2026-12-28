@@ -12,7 +12,7 @@ function emailList(raw: string | undefined): string[] {
   ];
 }
 
-const DEFAULT_APP_URL = 'https://www.corvo.tech/app';
+const DEFAULT_APP_URL = 'https://notas.contobot.com.br/app';
 
 /** Reads the MONITOR_* variables (already validated and defaulted by the env schema). */
 export function readMonitorConfig(config: ConfigService): MonitorConfig {

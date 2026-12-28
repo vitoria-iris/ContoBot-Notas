@@ -28,9 +28,9 @@ describe("AI agents page", () => {
     mocks.connections.mockResolvedValue(page([]));
     renderPage();
     await screen.findByText("No agent connected");
-    expect(screen.getAllByText("https://api.corvo.tech/mcp").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("https://api-notas.contobot.com.br/mcp").length).toBeGreaterThan(0);
     expect(screen.getByRole("tab", { name: "Claude Code", selected: true })).toBeTruthy();
-    expect(screen.getByText("claude mcp add --transport http corvo https://api.corvo.tech/mcp")).toBeTruthy();
+    expect(screen.getByText("claude mcp add --transport http corvo https://api-notas.contobot.com.br/mcp")).toBeTruthy();
     expect(screen.getByText(/you choose the environment/)).toBeTruthy();
   });
 

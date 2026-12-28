@@ -57,15 +57,15 @@ describe("/open-source page", () => {
 
   it.each(LOCALES)("has canonical, hreflang and a description inside the limits (%s)", async (locale) => {
     const metadata = await generateMetadata(params(locale));
-    expect(metadata.alternates?.canonical).toBe(`https://www.corvo.tech/${locale}/open-source`);
-    expect(metadata.alternates?.languages).toMatchObject({ pt: "https://www.corvo.tech/pt/open-source", en: "https://www.corvo.tech/en/open-source" });
+    expect(metadata.alternates?.canonical).toBe(`https://notas.contobot.com.br/${locale}/open-source`);
+    expect(metadata.alternates?.languages).toMatchObject({ pt: "https://notas.contobot.com.br/pt/open-source", en: "https://notas.contobot.com.br/en/open-source" });
     expect(String(metadata.description).length).toBeGreaterThanOrEqual(120);
     expect(String(metadata.description).length).toBeLessThanOrEqual(160);
     expect(String(metadata.description)).not.toContain("…");
   });
 
   it.each(LOCALES)("is public, in the sitemap and in llms.txt (%s)", async (locale) => {
-    const url = `https://www.corvo.tech/${locale}/open-source`;
+    const url = `https://notas.contobot.com.br/${locale}/open-source`;
     const response = proxy(new NextRequest(url));
     expect(response.status).toBeLessThan(300);
     expect(response.headers.get("location")).toBeNull();

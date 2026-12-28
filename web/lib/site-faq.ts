@@ -115,8 +115,8 @@ function rawSections(live: boolean): RawSection[] {
           id: "quem-esta-por-tras",
           q: { pt: "Quem está por trás da ContoBot?", en: "Who is behind ContoBot?" },
           a: {
-            pt: `A ContoBot é operada pela ${COMPANY_NAME} (CNPJ ${COMPANY_TAX_ID}), conforme os Termos de uso. O código é público no GitHub, na organização corvo-technology, e o contato é contato@corvo.tech.`,
-            en: `ContoBot is operated by ${COMPANY_NAME} (CNPJ ${COMPANY_TAX_ID}), as stated in the Terms of service. The code is public on GitHub, in the corvo-technology organization, and the contact is contato@corvo.tech.`,
+            pt: `A ContoBot é operada pela ${COMPANY_NAME} (CNPJ ${COMPANY_TAX_ID}), conforme os Termos de uso. O código é público no GitHub, na organização corvo-technology, e o contato é contato@contobot.com.br.`,
+            en: `ContoBot is operated by ${COMPANY_NAME} (CNPJ ${COMPANY_TAX_ID}), as stated in the Terms of service. The code is public on GitHub, in the corvo-technology organization, and the contact is contato@contobot.com.br.`,
           },
           link: { path: "/terms", label: { pt: "Ler os Termos de uso", en: "Read the Terms of service" } },
         },
@@ -133,8 +133,8 @@ function rawSections(live: boolean): RawSection[] {
           id: "auto-hospedagem",
           q: { pt: "Posso rodar a ContoBot no meu próprio servidor?", en: "Can I run ContoBot on my own server?" },
           a: {
-            pt: "Sim, a ContoBot pode ser hospedada por você com Docker Compose, de graça: você paga só o seu servidor e cuida de e-mail, armazenamento de arquivos (S3), HTTPS e atualizações. O serviço em corvo.tech (ContoBot Cloud) roda o mesmo projeto e cuida de servidor, certificados, atualizações e cobrança. Numa instalação própria, a emissão de NF-e e NFC-e em produção vem desligada até você ligar NFE_PRODUCTION_ENABLED=true.",
-            en: "Yes, you can host ContoBot yourself with Docker Compose, for free: you only pay for your server and take care of email, file storage (S3), HTTPS and updates. The service at corvo.tech (ContoBot Cloud) runs the same project and handles the server, certificates, updates and billing. On your own installation, NF-e and NFC-e production issuing is off until you set NFE_PRODUCTION_ENABLED=true.",
+            pt: "Sim, a ContoBot pode ser hospedada por você com Docker Compose, de graça: você paga só o seu servidor e cuida de e-mail, armazenamento de arquivos (S3), HTTPS e atualizações. O serviço em notas.contobot.com.br (ContoBot Cloud) roda o mesmo projeto e cuida de servidor, certificados, atualizações e cobrança. Numa instalação própria, a emissão de NF-e e NFC-e em produção vem desligada até você ligar NFE_PRODUCTION_ENABLED=true.",
+            en: "Yes, you can host ContoBot yourself with Docker Compose, for free: you only pay for your server and take care of email, file storage (S3), HTTPS and updates. The service at notas.contobot.com.br (ContoBot Cloud) runs the same project and handles the server, certificates, updates and billing. On your own installation, NF-e and NFC-e production issuing is off until you set NFE_PRODUCTION_ENABLED=true.",
           },
           link: { url: SELF_HOSTING_URL, label: { pt: "Ver o guia de self-hosting", en: "See the self-hosting guide" } },
         },
@@ -406,8 +406,8 @@ function rawSections(live: boolean): RawSection[] {
           id: "emitir-com-ia",
           q: { pt: "Dá para emitir nota fiscal conversando com uma IA pela ContoBot?", en: "Can I issue invoices by chatting with an AI through ContoBot?" },
           a: {
-            pt: "Sim, a ContoBot tem um servidor MCP (Model Context Protocol, o padrão que conecta IAs a ferramentas) para emitir nota numa conversa. Você adiciona https://api.corvo.tech/mcp ao Claude Code, Claude Desktop, Cursor, VS Code, Codex ou Windsurf, aprova o acesso no navegador e pede a nota em português.",
-            en: "Yes, ContoBot has an MCP server (Model Context Protocol, the standard that connects AIs to tools) to issue invoices in a chat. You add https://api.corvo.tech/mcp to Claude Code, Claude Desktop, Cursor, VS Code, Codex or Windsurf, approve the access in the browser and ask for the invoice in plain language.",
+            pt: "Sim, a ContoBot tem um servidor MCP (Model Context Protocol, o padrão que conecta IAs a ferramentas) para emitir nota numa conversa. Você adiciona https://api-notas.contobot.com.br/mcp ao Claude Code, Claude Desktop, Cursor, VS Code, Codex ou Windsurf, aprova o acesso no navegador e pede a nota em português.",
+            en: "Yes, ContoBot has an MCP server (Model Context Protocol, the standard that connects AIs to tools) to issue invoices in a chat. You add https://api-notas.contobot.com.br/mcp to Claude Code, Claude Desktop, Cursor, VS Code, Codex or Windsurf, approve the access in the browser and ask for the invoice in plain language.",
           },
           link: { path: "/ai", label: { pt: "Ver nota fiscal com IA", en: "See invoices with AI" } },
         },
@@ -455,8 +455,8 @@ function rawSections(live: boolean): RawSection[] {
           id: "api-rest",
           q: { pt: "Como é a API REST da ContoBot?", en: "What does ContoBot's REST API look like?" },
           a: {
-            pt: "A API da ContoBot é REST: a URL base é https://api.corvo.tech/v1 e a autenticação é pelo header X-API-Key. O contrato OpenAPI está em corvo.tech/openapi.json. A emissão é assíncrona: POST /v1/invoices responde 202 e o resultado chega por consulta ou por webhook; envie o header Idempotency-Key para repetir a chamada sem emitir a nota duas vezes.",
-            en: "ContoBot's API is REST: the base URL is https://api.corvo.tech/v1 and authentication uses the X-API-Key header. The OpenAPI contract is at corvo.tech/openapi.json. Issuing is asynchronous: POST /v1/invoices answers 202 and the result arrives by polling or by webhook; send the Idempotency-Key header to repeat a call without issuing the invoice twice.",
+            pt: "A API da ContoBot é REST: a URL base é https://api-notas.contobot.com.br/v1 e a autenticação é pelo header X-API-Key. O contrato OpenAPI está em notas.contobot.com.br/openapi.json. A emissão é assíncrona: POST /v1/invoices responde 202 e o resultado chega por consulta ou por webhook; envie o header Idempotency-Key para repetir a chamada sem emitir a nota duas vezes.",
+            en: "ContoBot's API is REST: the base URL is https://api-notas.contobot.com.br/v1 and authentication uses the X-API-Key header. The OpenAPI contract is at notas.contobot.com.br/openapi.json. Issuing is asynchronous: POST /v1/invoices answers 202 and the result arrives by polling or by webhook; send the Idempotency-Key header to repeat a call without issuing the invoice twice.",
           },
           link: { path: "/docs", label: { pt: "Ver a documentação da API", en: "See the API documentation" } },
         },
