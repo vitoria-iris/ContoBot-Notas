@@ -4,9 +4,11 @@ import en from "@/messages/en.json";
 import { buildLlmsTxt } from "@/lib/llms";
 
 describe("welcome grant copy: 5 free notes", () => {
-  it("says 5 on the login tag in both languages", () => {
-    expect(JSON.stringify(pt)).toContain('"freeCreditsTag":"5 NOTAS GRÁTIS"');
-    expect(JSON.stringify(en)).toContain('"freeCreditsTag":"5 INVOICES FREE"');
+  it("does not offer free notes or show the Corvo API on the login screen", () => {
+    for (const messages of [pt, en]) {
+      expect(messages.Login).not.toHaveProperty("freeCreditsTag");
+      expect(JSON.stringify(messages.Login)).not.toMatch(/grátis|free|corvo/i);
+    }
   });
 
   it("never says the first note alone is free", () => {

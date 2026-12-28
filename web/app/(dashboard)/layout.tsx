@@ -9,10 +9,21 @@ import { fetchDeploymentConfig } from "@/lib/deployment-config";
 import { SupportContactsProvider } from "@/lib/support-contacts-context";
 import { readSupportContacts } from "@/lib/support-contacts";
 import { rootMetadata, rootViewport } from "@/lib/root-metadata";
+import type { Metadata } from "next";
 import "../globals.css";
 import "./painel.css";
 
-export const metadata = rootMetadata;
+const APP_TITLE = "ContoBot Notas";
+const APP_DESCRIPTION = "Emissão e gestão de notas fiscais para escritórios de contabilidade.";
+
+/** The app opens straight on the login screen, so it does not use the marketing title, description or share image. */
+export const metadata: Metadata = {
+  ...rootMetadata,
+  title: { default: APP_TITLE, template: "%s | ContoBot" },
+  description: APP_DESCRIPTION,
+  openGraph: { title: APP_TITLE, description: APP_DESCRIPTION, siteName: "ContoBot", type: "website" },
+  twitter: { card: "summary", title: APP_TITLE, description: APP_DESCRIPTION },
+};
 export const viewport = rootViewport;
 
 /**

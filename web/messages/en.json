@@ -988,26 +988,23 @@
     },
     "perks": {
       "nfse": {
-        "title": "NFS-e issuance via API",
-        "desc": "Integrate tax invoice issuance into your product with simple REST."
+        "title": "NFS-e issuance",
+        "desc": "Issue service invoices through the national NFS-e system."
       },
       "multiCompany": {
-        "title": "Multi-company management",
-        "desc": "Manage invoices from different CNPJs in a single account."
+        "title": "Many companies in one account",
+        "desc": "Handle invoices for different CNPJs without switching logins."
       },
-      "automation": {
-        "title": "Tax workflow automation",
-        "desc": "Webhooks and real-time status for every issuance."
+      "spreadsheet": {
+        "title": "Spreadsheet import",
+        "desc": "Upload a CSV or Excel file to issue many invoices at once."
       },
-      "simpleApi": {
-        "title": "Simple REST API",
-        "desc": "Structured responses, examples in Node, Python, and Go."
+      "files": {
+        "title": "PDF and XML of every invoice",
+        "desc": "Follow the status and download the files when you need them."
       }
     },
-    "freeCreditsTag": "5 INVOICES FREE",
-    "headline": "From first integration to tax invoice in minutes.",
-    "afterSignup": "After signup",
-    "footerNote": "No credit card required. No contract. Your first 5 invoices are free.",
+    "headline": "Your clients' invoices in one place.",
     "magicLink": {
       "sendCode": "Send code",
       "sending": "Sending...",

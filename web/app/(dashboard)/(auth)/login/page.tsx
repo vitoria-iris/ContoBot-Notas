@@ -23,7 +23,7 @@ const posthogConfigured = Boolean(
 type Mode = "signup" | "login";
 type Step = "email" | "code";
 
-const PERK_KEYS = ["nfse", "multiCompany", "automation", "simpleApi"] as const;
+const PERK_KEYS = ["nfse", "multiCompany", "spreadsheet", "files"] as const;
 
 const socialBtn =
   "group relative flex items-center justify-center gap-2.5 w-full rounded-[12px] border border-border-strong bg-surface px-4 py-2.5 text-[13.5px] font-semibold text-text transition-[color,background-color,border-color,opacity,transform,box-shadow] hover:bg-cb-superficie active:scale-[0.99] cursor-pointer";
@@ -388,9 +388,6 @@ function LoginPageContent() {
 
         <div className="relative flex flex-col gap-8">
           <div className="flex flex-col gap-4">
-            <span className="w-fit rounded-full bg-accent-surface px-3 py-1 text-[11.5px] font-semibold text-accent">
-              {t("freeCreditsTag")}
-            </span>
             <h2 className="font-cb-titulo text-[27px] font-bold leading-[1.2] tracking-[-0.02em]">
               {t("headline")}
             </h2>
@@ -421,30 +418,6 @@ function LoginPageContent() {
               </motion.div>
             ))}
           </div>
-
-          {/* Code snippet */}
-          <div className="overflow-hidden rounded-[18px] border border-border bg-surface shadow-cb-cartao">
-            <div className="flex items-center gap-2 border-b border-text/[0.06] px-4 py-2.5">
-              <span className="h-2 w-2 rounded-full bg-accent" />
-              <span className="text-[12px] font-medium text-text-3">
-                {t("afterSignup")}
-              </span>
-            </div>
-            <div className="px-4 py-3.5 font-mono text-[12px] leading-[1.85]">
-              <div>
-                <span className="text-text-2">CORVO_API_KEY=</span>
-                <span className="text-ok">&lt;sua-chave-de-integração&gt;</span>
-              </div>
-              <div className="mt-1.5 text-text-3">
-                <span className="text-text">curl</span> -X POST api.corvo.tech/v1/invoices \
-              </div>
-              <div className="pl-4 text-text-3">
-                -H <span className="text-ok">&quot;x-api-key: $CORVO_API_KEY&quot;</span>
-              </div>
-            </div>
-          </div>
-
-          <p className="text-[13px] leading-relaxed text-text-4">{t("footerNote")}</p>
         </div>
       </div>
     </div>

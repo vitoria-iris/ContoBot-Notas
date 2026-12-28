@@ -988,26 +988,23 @@
     },
     "perks": {
       "nfse": {
-        "title": "Emissão de NFS-e via API",
-        "desc": "Integre a emissão de notas fiscais ao seu produto com REST simples."
+        "title": "Emissão de NFS-e",
+        "desc": "Emita notas de serviço pelo sistema nacional da NFS-e."
       },
       "multiCompany": {
-        "title": "Gestão multiempresa",
-        "desc": "Gerencie notas de diferentes CNPJs em uma única conta."
+        "title": "Várias empresas na mesma conta",
+        "desc": "Cuide das notas de diferentes CNPJs sem trocar de login."
       },
-      "automation": {
-        "title": "Automação do fluxo fiscal",
-        "desc": "Webhooks e status em tempo real para cada emissão."
+      "spreadsheet": {
+        "title": "Importação por planilha",
+        "desc": "Envie um arquivo CSV ou Excel para emitir várias notas de uma vez."
       },
-      "simpleApi": {
-        "title": "API REST simples",
-        "desc": "Respostas estruturadas, exemplos em Node, Python e Go."
+      "files": {
+        "title": "PDF e XML de cada nota",
+        "desc": "Acompanhe o status e baixe os arquivos quando precisar."
       }
     },
-    "freeCreditsTag": "5 NOTAS GRÁTIS",
-    "headline": "Da primeira emissão à nota fiscal em minutos.",
-    "afterSignup": "Após o cadastro",
-    "footerNote": "Sem cartão de crédito. Sem contrato. As 5 primeiras notas são grátis.",
+    "headline": "As notas dos seus clientes em um só lugar.",
     "magicLink": {
       "sendCode": "Enviar código",
       "sending": "Enviando...",
