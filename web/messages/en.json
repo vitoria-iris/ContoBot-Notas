@@ -2783,8 +2783,8 @@
     "database_constraint_violation": "The data breaks a system rule. Check it and try again.",
     "customer_required": "Subscribe or buy notes before managing billing.",
     "daily_limit_exceeded": "You reached your plan's daily note limit. Try again tomorrow.",
-    "monthly_limit_exceeded": "You used all your plan's notes this month. Buy single notes or change plan.",
-    "plan_blocked": "The plan is blocked. Settle the payment to issue.",
+    "monthly_limit_exceeded": "You used all your plan's notes this month. Change plan or wait for the 1st.",
+    "plan_blocked": "New real notes need a plan in good standing. Check the plan to issue again.",
     "subscription_exists": "You already have an active subscription.",
     "subscription_required": "This action requires an active subscription.",
     "checkout_in_progress": "This payment is still in progress. Wait a moment.",
@@ -4106,7 +4106,7 @@
       "ERROR_IMPORT_COMPANY_REQUIRED": "This row has no company: fill in the CNPJ or choose the company.",
       "ERROR_IMPORT_EMIT_FAILED": "Issuing was interrupted. Issue again to retry.",
       "ERROR_PLAN_BLOCKED": "Waiting: your plan is blocked.",
-      "ERROR_MONTHLY_LIMIT_EXCEEDED": "Waiting for credits: top up and issue again.",
+      "ERROR_MONTHLY_LIMIT_EXCEEDED": "Waiting: this month's notes are over. Issue again on the 1st or after changing plan.",
       "ERROR_DAILY_LIMIT_EXCEEDED": "Waiting: daily limit reached. Issue again tomorrow.",
       "ERROR_INSUFFICIENT_CREDITS": "Waiting for credits: top up and issue again.",
       "ERROR_QUOTA_EXCEEDED": "Waiting for credits: top up and issue again.",
@@ -4214,6 +4214,30 @@
       "confirmBody": "The portal confirms this invoice’s number belongs to another invoice. It will be marked as not issued and the credit comes back. The other invoice does not change. Then issue the sale again with “Duplicate”: the new invoice gets another number."
     },
     "failed": "Could not finish. Please try again."
+  },
+  "PanelQuota": {
+    "month": "Notes this month",
+    "used": "{used} of {limit} notes this month",
+    "seePlan": "See plan",
+    "opening": "Opening...",
+    "failed": "It did not open. Try again.",
+    "near": {
+      "title": "You used {used} of this month's {limit} notes.",
+      "body": "When they run out, new notes stop until the 1st or until you change plan."
+    },
+    "full": {
+      "title": "This month's {limit} notes are over.",
+      "body": "New notes return on the 1st or with a bigger plan. Viewing, downloading and cancelling still work."
+    },
+    "paused": {
+      "title": "Issuing new notes is paused.",
+      "body": "Settle the plan to issue again. Viewing, downloading and cancelling still work."
+    },
+    "no_plan": {
+      "title": "This account has no plan.",
+      "body": "Test notes work. Issuing real notes needs a plan.",
+      "short": "No plan"
+    }
   },
   "PortalStatus": {
     "title": "The national NFS-e portal is not answering.",

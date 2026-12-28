@@ -283,6 +283,12 @@ export interface FiscalPortalStatus { environment: "test" | "live"; available: b
 export const fiscalPortal = {
   status: async (signal?: AbortSignal) => unwrap(await request<Envelope<FiscalPortalStatus>>("/fiscal-portal/status", { signal })),
 };
+export interface PanelQuota { access: "free" | "plan" | "paused" | "no_plan"; planName: string | null; limit: number | null; authorized: number; pending: number; warning: "near" | "full" | null; canManagePlan: boolean }
+/** The month's limit an external panel set for this workspace (self-hosted only). */
+export const panelQuota = {
+  get: async (signal?: AbortSignal) => unwrap(await request<Envelope<PanelQuota>>("/panel-quota", { signal })),
+  planLink: async () => unwrap(await request<Envelope<{ url: string }>>("/panel-quota/plan-link")),
+};
 export interface InvoicePackageSummary { month: string; count: number; total: string; limit: number; companyName: string; companyTaxId: string }
 export interface AccountantSettings { email: string | null; lastSentMonth: string | null; /** Only on save: a test e-mail was queued to the new address. */ testEmailSent?: boolean }
 export type AccountantSendStatus = "sent" | "skipped-test" | "skipped-no-email" | "skipped-empty" | "skipped-too-large" | "skipped-already-sent";

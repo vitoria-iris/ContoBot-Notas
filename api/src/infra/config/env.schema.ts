@@ -547,6 +547,13 @@ export const envSchema = z
     AUTH_SIGNUP_MODE: z.enum(['open', 'allowlist', 'closed']).optional(),
     /** With AUTH_SIGNUP_MODE=allowlist: comma-separated e-mails or @domains that may create an account. */
     AUTH_SIGNUP_ALLOWLIST: z.string().optional(),
+    /** Self-hosted only: lets an external panel set the monthly notes of each workspace. Missing = no panel, no limits. */
+    PANEL_TOKEN: optionalNonEmptyString().refine(
+      (value) => !value || value.length >= 32,
+      'PANEL_TOKEN needs at least 32 characters',
+    ),
+    /** Where the plan page of the panel is. The dashboard links to it. */
+    PANEL_URL: z.string().url().optional(),
     /** Public by nature: served by GET /v1/config so the web needs no rebuild. */
     TURNSTILE_SITE_KEY: optionalNonEmptyString(),
     /** Defaults to `stripe` in cloud and to none in self_hosted. */

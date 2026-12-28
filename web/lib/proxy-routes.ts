@@ -86,6 +86,7 @@ export const proxyRoutes: [RegExp, string[]][] = [
   [/^invoices\/[^/]+$/, ["PUT"]],
   [/^invoices\/[^/]+\/(?:sync|discard|corrections)$/, ["POST"]],
   [/^fiscal-portal\/status$/, ["GET"]],
+  [/^panel-quota(\/plan-link)?$/, ["GET"]],
   [/^invoices\/[^/]+(?:\/(events|pdf|xml))?$/, ["GET"]],
   [/^invoices\/[^/]+\/download-url$/, ["POST"]],
   [/^invoices\/[^/]+\/email$/, ["POST"]],

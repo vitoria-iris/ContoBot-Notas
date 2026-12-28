@@ -37,4 +37,5 @@ export const TENANT_RLS_TABLES = [
   'invoice_download_links',
   'nfe_marketplaces',
   'company_customers',
+  'panel_offices',
 ] as const;

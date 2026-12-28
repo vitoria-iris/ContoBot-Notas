@@ -69,9 +69,8 @@ function load(mode?: string): Loaded {
         unlimited:
           require('@/modules/plans/application/unlimited-quota.service')
             .UnlimitedQuotaService,
-        noopUsage:
-          require('@/modules/billing/application/noop-billing-usage.service')
-            .NoopBillingUsageService,
+        noopUsage: require('@/modules/panel/panel-billing-usage.service')
+          .PanelBillingUsageService,
         usageService:
           require('@/modules/billing/application/billing-usage.service')
             .BillingUsageService,
