@@ -115,6 +115,9 @@ export class TypeOrmOutboxRepository implements IOutboxRepository {
     // Fair between tenants: each tenant's oldest message comes first, then each one's second, and
     // so on (`rn`). One tenant with a huge backlog cannot fill the batch while others wait, and
     // when only one tenant has work it still gets the whole batch.
+    // `due` asks for the state again on the row it locks: `ranked` read it before the lock, and
+    // another process may have taken the message in between. PostgreSQL checks a condition of the
+    // locked table on its current version, and `LIMIT` only counts the rows that still pass.
     const raw: unknown = await this.dataSource.query(
       `WITH ranked AS (
          SELECT id, available_at,
@@ -126,6 +129,9 @@ export class TypeOrmOutboxRepository implements IOutboxRepository {
        ),
        due AS (
          SELECT o.id FROM ${this.table()} o JOIN ranked r ON r.id = o.id
+         WHERE o.environment = $4
+           AND ((o.status = 'pending' AND o.available_at <= $1)
+             OR (o.status = 'claimed' AND o.lease_until < $1))
          ORDER BY r.rn, o.available_at
          LIMIT $2
          FOR UPDATE OF o SKIP LOCKED
