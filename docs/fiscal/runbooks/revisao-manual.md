@@ -42,3 +42,16 @@
 1. Veja os logs da nota. Se o portal responde `not_found` de forma consistente, o DPS provavelmente nunca foi registrado.
 2. `POST /invoices/review` com `action: retry` (reenvia com o mesmo DPS; o provedor consulta o portal antes de enviar, então não duplica) ou `action: discard` (só rejeita e devolve o crédito se o portal confirmar que o DPS nunca existiu).
 3. Nunca crie outra nota para o mesmo serviço antes de resolver esta.
+
+## Cancelamento de NFS-e sem confirmação do portal
+
+**Como aparece.** A nota fica em `cancelling` com o código `CANCELLATION_UNCONFIRMED`. As tentativas acabaram e o pedido pode ter chegado ao portal, então a nota pode já estar cancelada lá.
+
+**O que o sistema faz.** De hora em hora (`UnconfirmedCancellationScheduler`) envia de novo o mesmo evento, que o portal só registra uma vez:
+- o portal aceita, ou diz que o evento já existe: a nota vira `cancelled`, com o webhook `nfse.invoice.cancelled`. O mesmo acontece se o cancelamento aparecer na leitura dos documentos do portal;
+- o portal recusa: o sistema consulta o evento. Se ele existe, `cancelled`. Se o portal responde que não existe, 1 hora ou mais depois do último envio sem resposta, a nota volta a `authorized` com o motivo da recusa;
+- qualquer outra resposta: nada muda.
+
+**O que continua igual.** Uma recusa clara no primeiro envio, ou um pedido que com certeza não foi registrado (certificado indisponível, sem conexão, limite de chamadas), devolve a nota a `authorized` com o motivo, e o cancelamento pode ser pedido de novo.
+
+**O que fazer.** Consulte a nota no portal do governo pela chave de acesso. Não emita outra nota para a mesma venda enquanto o cancelamento não for confirmado. Uma nota que tem outro evento no portal (recusa E0840) continua em `cancelling` até o cancelamento aparecer lá.

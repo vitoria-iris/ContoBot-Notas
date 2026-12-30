@@ -271,7 +271,8 @@ stateDiagram-v2
 | `nfse-reconciliation` | o próprio workflow | Pergunta de novo ao portal pela mesma DPS | 5 por job; espera de 1 min dobrando até 30 min |
 | `nfse-doc-prep` | depois da autorização | Gera o PDF e envia o e-mail | 5, espera de 10 s |
 | `nfse-fiscal-reconcile` | depois da autorização | Compara o snapshot calculado com a NFS-e autorizada e registra divergências | 5, espera de 10 s |
-| `nfse-cancellation` | `invoice.cancel` | Envia o evento de cancelamento 101101 | — |
+| `nfse-cancellation` | `invoice.cancel` | Envia o evento de cancelamento 101101 | 8, espera de 1 min dobrando; esgotou: volta a `authorized` se com certeza nada foi registrado, senão segue `cancelling` |
+| `unconfirmed-cancellation` (de hora em hora) | — | Tenta de novo os cancelamentos que o portal ainda não confirmou (até 50 por rodada, 10 por cliente) | 1 por rodada |
 | filas `*-test` | as mesmas rotinas, para notas de teste (homologação) | Cada fila de produção tem uma gêmea de teste, para um lote grande de teste nunca atrasar a produção (`TEST_QUEUE_CONCURRENCY`, padrão 2) | como a fila de produção |
 | `import-read`, `import-emit` | importação de planilha | Lê as linhas e cria as notas em blocos de 50 | — |
 | `docs-recovery` (a cada 5 min) | — | Rede de segurança: reenfileira a reconciliação de notas paradas há mais de 5 min em `processing` ou `reconciliation_required`, e o PDF de notas autorizadas sem documento (até 50 de cada por cliente) | 5 por job |

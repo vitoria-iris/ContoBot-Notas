@@ -23,7 +23,7 @@ export class NfseCancellationProcessor extends WorkerHost {
     );
   }
 
-  /** Fires on every failed attempt; only the last one gives the invoice back to its owner. */
+  /** Fires on every failed attempt; only the last one settles what the invoice becomes. */
   @OnWorkerEvent('failed')
   async onFailed(
     job: Job<FiscalJobData> | undefined,

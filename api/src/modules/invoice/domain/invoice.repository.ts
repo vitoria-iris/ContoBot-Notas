@@ -114,6 +114,11 @@ export interface IInvoiceRepository {
     limit: number,
     age?: 'recent' | 'old',
   ): Promise<InvoiceWorkRef[]>;
+  /** Invoices still `cancelling` whose cancellation the portal has not confirmed, in no fixed order. */
+  findUnconfirmedCancellations(
+    tenantId: string,
+    limit: number,
+  ): Promise<InvoiceWorkRef[]>;
   save(
     invoice: Invoice,
     tenantId: string,

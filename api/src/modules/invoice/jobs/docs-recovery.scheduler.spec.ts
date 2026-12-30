@@ -31,6 +31,7 @@ describe('DocsRecoveryScheduler', () => {
     hasIssuedNote: jest.fn(),
     hasSubstitute: jest.fn(),
     findManualReview: jest.fn(),
+    findUnconfirmedCancellations: jest.fn(),
     setPortalFlag: jest.fn(),
     saveSigningTrace: jest.fn(),
   };
