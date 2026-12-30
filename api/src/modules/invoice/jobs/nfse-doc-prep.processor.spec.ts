@@ -23,22 +23,22 @@ jest.mock('open-nfse', () => {
 /** Parsed NFS-e with the shape the DANFSe builder reads (issuer address included). */
 const fakeNfse = (tpAmb: string | undefined) => ({
   infNFSe: {
-    xLocEmi: 'Ourinhos',
-    xLocPrestacao: 'Ourinhos',
+    xLocEmi: 'São Paulo',
+    xLocPrestacao: 'São Paulo',
     emit: {
       enderNac: {
         xLgr: 'Rua A',
         nro: '1',
         xBairro: 'Centro',
-        cMun: '3534708',
+        cMun: '3550308',
         UF: 'SP',
-        CEP: '19900011',
+        CEP: '01001000',
       },
     },
     DPS: {
       infDPS: {
         tpAmb,
-        serv: { locPrest: { cLocPrestacao: '3534708' } },
+        serv: { locPrest: { cLocPrestacao: '3550308' } },
       },
     },
   },

@@ -8,7 +8,7 @@ import {
 import { OpenNfseProvider } from './open-nfse.provider';
 import type { IIssuePayload } from './nfse-fiscal-provider';
 
-const ID_DPS = 'DPS353470826146948700014000001000000000001767';
+const ID_DPS = 'DPS355030821122233300018100001000000000001767';
 const cutover = '2027-01-01T00:00:00-03:00';
 
 const payload = {
@@ -175,7 +175,7 @@ describe('OpenNfseProvider.issue: a pending DPS that crosses the 01/01/2027 layo
     jest.setSystemTime(new Date('2027-01-01T00:05:00-03:00'));
     const { provider, store, prepare, layouts } = setup();
     await store.save(pendingIn('1.01'));
-    const otherId = ID_DPS.replace('DPS3534708', 'DPS3304557');
+    const otherId = ID_DPS.replace('DPS3550308', 'DPS3304557');
     prepare.mockResolvedValue({
       ...pendingIn('1.02'),
       id: `emission:${otherId}`,

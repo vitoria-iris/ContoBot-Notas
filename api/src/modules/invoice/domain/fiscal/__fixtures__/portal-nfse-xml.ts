@@ -1,13 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-/** A real authorized NFS-e (CNPJ 61469487000140, DPS 1/2, R$ 49,90, competence 16/10/2026). */
-export const REAL_NFSE_XML = readFileSync(
+/** A made-up authorized NFS-e, signed with throwaway test certificates (CNPJ 11222333000181, DPS 1/2, R$ 49,90, competence 16/10/2026). */
+export const SAMPLE_NFSE_XML = readFileSync(
   join(__dirname, '../../../infra/danfse/__fixtures__/authorized-nfse.xml'),
   'utf8',
 );
 
-/** The real NFS-e rewritten to say what a test invoice says, for the portal-note check. */
+/** The sample NFS-e rewritten to say what a test invoice says, for the portal-note check. */
 export function portalNfseXml(note: {
   providerCnpj: string;
   customerCpf?: string | null;
@@ -24,7 +24,7 @@ export function portalNfseXml(note: {
     : note.customerCpf
       ? `<toma><CPF>${note.customerCpf}</CPF><xNome>Cliente</xNome></toma>`
       : '';
-  return REAL_NFSE_XML.replace(
+  return SAMPLE_NFSE_XML.replace(
     /<tpAmb>\d<\/tpAmb>/,
     `<tpAmb>${note.tpAmb ?? '1'}</tpAmb>`,
   )

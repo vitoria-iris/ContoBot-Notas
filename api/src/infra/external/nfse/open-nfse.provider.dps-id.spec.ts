@@ -2,7 +2,7 @@ import { HttpStatusError, NfseClient, NotFoundError } from 'open-nfse';
 import { OpenNfseProvider } from './open-nfse.provider';
 import type { IIssuePayload } from './nfse-fiscal-provider';
 
-const ID_DPS = 'DPS353470826146948700014000001000000000001767';
+const ID_DPS = 'DPS355030821122233300018100001000000000001767';
 const DIGITS = ID_DPS.slice(3);
 
 const credentials = (environment: 'live' | 'test') =>

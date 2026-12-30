@@ -7,7 +7,7 @@ import {
 } from '../domain/errors';
 import type { InvoiceStatus } from '../domain/invoice-status';
 import { DEFAULT_CANCELLATION_DESCRIPTION } from '../domain/cancellation-reason';
-import { REAL_NFSE_XML } from '../domain/fiscal/__fixtures__/portal-nfse-xml';
+import { SAMPLE_NFSE_XML } from '../domain/fiscal/__fixtures__/portal-nfse-xml';
 import { InvoiceService } from './invoice.service';
 import { FakeAccountAudit } from '@/modules/account-audit/testing/fake-account-audit';
 
@@ -387,7 +387,7 @@ describe('InvoiceService.cancel with a note of another environment', () => {
     const { service, lifecycle } = build(
       invoice,
       undefined,
-      storing(REAL_NFSE_XML),
+      storing(SAMPLE_NFSE_XML),
     );
     await expect(
       service.cancel(invoice.id, tenantId, 'live', fiscal),
@@ -405,7 +405,7 @@ describe('InvoiceService.cancel with a note of another environment', () => {
     const { service, lifecycle } = build(
       invoice,
       undefined,
-      storing(REAL_NFSE_XML.replace('<tpAmb>2', '<tpAmb>1')),
+      storing(SAMPLE_NFSE_XML.replace('<tpAmb>2', '<tpAmb>1')),
     );
     await service.cancel(invoice.id, tenantId, 'live', fiscal);
     expect(lifecycle.transition).toHaveBeenCalled();
