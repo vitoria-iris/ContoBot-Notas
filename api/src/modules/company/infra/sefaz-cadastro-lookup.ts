@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { lookupCadastro } from '@/infra/external/nfe/sefaz/cadastro';
-import { loadCertificate } from '@/infra/external/nfe/sefaz/certificate-loader';
+import { openCertificate } from '@/infra/external/nfe/sefaz/certificate-loader';
 import { SefazSoapClient } from '@/infra/external/nfe/sefaz/soap-client';
 import { CertificateResolver } from '@/modules/certificate/application/certificate-resolver';
 import type { LoadedCertificate } from '@/modules/fiscal-core/domain/ports/xml.port';
@@ -49,7 +49,7 @@ export class SefazCadastroLookup extends ICadastroLookup {
         environment,
         'nfe.cadastro',
       );
-      certificate = loadCertificate(pfxBuffer, password);
+      certificate = await openCertificate(pfxBuffer, password);
     } catch {
       return { kind: 'no_certificate' };
     }

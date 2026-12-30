@@ -94,7 +94,7 @@ describePostgres('certificate upload with real transactions', () => {
           }),
       } as unknown as CertificateEncryptor,
       {
-        parseP12: () => parsed(),
+        readP12: () => parsed(),
         extractCNPJFromSubject: () => '11222333000181',
       } as unknown as CertificateParserService,
       {

@@ -1,4 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
+import { CertificateReadUnavailableError } from '@/infra/certificate-reader/certificate-reader';
 import { CertificateNotFoundError } from '@/modules/certificate/domain/errors';
 import { CompanyService } from '@/modules/company/application/company.service';
 import { ICompanyNfeSettingsRepository } from '@/modules/company/domain/company-nfe-settings.repository';
@@ -19,8 +20,12 @@ export interface CertificateProblem {
   message: string;
 }
 
-/** What the customer reads when the company has no usable certificate. */
+/**
+ * What the customer reads when the company has no usable certificate. A read that could not be done
+ * now says nothing about the certificate: it is thrown again, so the work is retried, not refused.
+ */
 export function certificateProblemOf(error: unknown): CertificateProblem {
+  if (error instanceof CertificateReadUnavailableError) throw error;
   return error instanceof CertificateNotFoundError
     ? {
         code: CERTIFICATE_NOT_FOUND,

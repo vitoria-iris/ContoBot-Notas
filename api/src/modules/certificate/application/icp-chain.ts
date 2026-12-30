@@ -2,6 +2,9 @@
 import { X509Certificate } from 'node:crypto';
 import * as forge from 'node-forge';
 import { ICP_BRASIL_CA } from '@/infra/external/nfe/sefaz/certificate-loader';
+import { readCertificate } from '@/infra/certificate-reader/certificate-reader';
+import { limitKeyDerivation } from '@/infra/certificate-reader/key-derivation';
+import { asCertificateInvalid } from '../domain/certificate-parser.service';
 import { CertificateInvalidError } from '../domain/errors';
 
 const PEM_BLOCK =
@@ -25,10 +28,23 @@ function trustAnchors(): X509Certificate[] {
   return anchors;
 }
 
+/** `assertIcpBrasilChain` in a separate thread, with a time limit. Use this one. */
+export async function checkIcpBrasilChain(
+  p12Buffer: Buffer,
+  password: string,
+): Promise<void> {
+  try {
+    await readCertificate('check-chain', p12Buffer, password, 'upload');
+  } catch (error) {
+    throw asCertificateInvalid(error);
+  }
+}
+
 /**
  * The A1 certificate must chain to the ICP-Brasil authorities bundled for the SEFAZ calls, so a
  * self-signed or foreign certificate is refused at upload with a clear message instead of failing
- * later against the government. Intermediates may come from the P12 itself.
+ * later against the government. Intermediates may come from the P12 itself. Synchronous, so only the
+ * reader's thread calls it: see `checkIcpBrasilChain`.
  */
 export function assertIcpBrasilChain(
   p12Buffer: Buffer,
@@ -38,6 +54,7 @@ export function assertIcpBrasilChain(
   let leaf: X509Certificate | undefined;
   let others: X509Certificate[] = [];
   try {
+    limitKeyDerivation();
     const p12 = forge.pkcs12.pkcs12FromAsn1(
       forge.asn1.fromDer(p12Buffer.toString('binary')),
       password,

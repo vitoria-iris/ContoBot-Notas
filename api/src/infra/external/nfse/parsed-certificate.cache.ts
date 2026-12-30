@@ -1,9 +1,6 @@
 import { createHash } from 'node:crypto';
-import {
-  parsePfx,
-  type A1Certificate,
-  type CertificateProvider,
-} from 'open-nfse';
+import type { A1Certificate, CertificateProvider } from 'open-nfse';
+import { readCertificate } from '@/infra/certificate-reader/certificate-reader';
 
 const DEFAULT_TTL_MS = 10 * 60 * 1000;
 const DEFAULT_MAX_ENTRIES = 50;
@@ -13,11 +10,20 @@ interface Entry {
   readonly storedAt: number;
 }
 
+type Parse = (
+  pfx: Buffer,
+  password: string,
+) => A1Certificate | Promise<A1Certificate>;
+
+/** `parsePfx` of open-nfse, in a separate thread and with a time limit. */
+const readInThread: Parse = (pfx, password) =>
+  readCertificate('nfse', pfx, password, 'stored');
+
 interface CacheOptions {
   readonly ttlMs?: number;
   readonly maxEntries?: number;
   readonly now?: () => number;
-  readonly parse?: (pfx: Buffer, password: string) => A1Certificate;
+  readonly parse?: Parse;
 }
 
 /**
@@ -36,13 +42,15 @@ export class ParsedCertificateCache {
   private readonly ttlMs: number;
   private readonly maxEntries: number;
   private readonly now: () => number;
-  private readonly parse: (pfx: Buffer, password: string) => A1Certificate;
+  private readonly parse: Parse;
+  /** Being opened now: two notes at once open the same certificate a single time. */
+  private readonly opening = new Map<string, Promise<A1Certificate>>();
 
   constructor(options: CacheOptions = {}) {
     this.ttlMs = options.ttlMs ?? DEFAULT_TTL_MS;
     this.maxEntries = options.maxEntries ?? DEFAULT_MAX_ENTRIES;
     this.now = options.now ?? Date.now;
-    this.parse = options.parse ?? parsePfx;
+    this.parse = options.parse ?? readInThread;
   }
 
   get size(): number {
@@ -54,11 +62,11 @@ export class ParsedCertificateCache {
   }
 
   /** The opened certificate; opens (and remembers) it on the first use. Throws what `parsePfx` throws. */
-  get(
+  async get(
     tenantId: string | undefined,
     pfx: Buffer,
     password: string,
-  ): A1Certificate {
+  ): Promise<A1Certificate> {
     const key = this.keyOf(tenantId, pfx, password);
     const now = this.now();
     const hit = this.entries.get(key);
@@ -74,8 +82,23 @@ export class ParsedCertificateCache {
       }
       this.entries.delete(key);
     }
-    const certificate = this.parse(pfx, password);
-    this.entries.set(key, { certificate, storedAt: now });
+    let opening = this.opening.get(key);
+    if (!opening) {
+      opening = this.open(key, pfx, password).finally(() =>
+        this.opening.delete(key),
+      );
+      this.opening.set(key, opening);
+    }
+    return opening;
+  }
+
+  private async open(
+    key: string,
+    pfx: Buffer,
+    password: string,
+  ): Promise<A1Certificate> {
+    const certificate = await this.parse(pfx, password);
+    this.entries.set(key, { certificate, storedAt: this.now() });
     while (this.entries.size > this.maxEntries) {
       const [oldest] = this.entries.keys();
       if (oldest === undefined) break;
@@ -91,15 +114,7 @@ export class ParsedCertificateCache {
     password: string,
   ): CertificateProvider {
     return {
-      load: () => {
-        try {
-          return Promise.resolve(this.get(tenantId, pfx, password));
-        } catch (error) {
-          return Promise.reject(
-            error instanceof Error ? error : new Error(String(error)),
-          );
-        }
-      },
+      load: () => this.get(tenantId, pfx, password),
     };
   }
 

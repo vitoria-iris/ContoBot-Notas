@@ -11,6 +11,18 @@ jest.mock('undici', () => ({
   })),
 }));
 
+// The payload is not a real certificate: the reader answers with a fixed one.
+jest.mock('@/infra/certificate-reader/certificate-reader', () => ({
+  readCertificate: () =>
+    Promise.resolve({
+      keyPem: 'MOCK-KEY',
+      certPem: 'MOCK-CERT',
+      issuedOn: new Date('2020-01-01T00:00:00Z'),
+      expiresOn: new Date('2999-01-01T00:00:00Z'),
+      subject: 'MOCK',
+    }),
+}));
+
 const PROXY = 'http://corvo:s3cret@proxy.example.com:3128';
 const payload = (pfx = 'pfx', environment: 'live' | 'test' = 'live') => ({
   environment,

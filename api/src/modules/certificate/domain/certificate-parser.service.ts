@@ -1,5 +1,11 @@
 /* eslint-disable @typescript-eslint/no-unsafe-assignment,@typescript-eslint/no-unsafe-call,@typescript-eslint/no-unsafe-member-access */
 import * as forge from 'node-forge';
+import {
+  CertificateReadError,
+  readCertificate,
+  type CertificateSource,
+} from '@/infra/certificate-reader/certificate-reader';
+import { limitKeyDerivation } from '@/infra/certificate-reader/key-derivation';
 import { CertificateHolder, ParsedP12 } from './certificate';
 import {
   CertificateInvalidError,
@@ -17,9 +23,40 @@ const OID_ICP_BRASIL_CNPJ = '2.16.76.1.3.3';
 /** ICP-Brasil: otherName of an e-CPF certificate: 8-digit birth date followed by the 11-digit CPF. */
 const OID_ICP_BRASIL_CPF = '2.16.76.1.3.1';
 
+/** The refusal of the reader's thread as the domain error, message kept. Anything else goes on as it is. */
+export function asCertificateInvalid(error: unknown): unknown {
+  if (!(error instanceof CertificateReadError)) return error;
+  if (error.name !== 'CertificateInvalidError')
+    return new CertificateInvalidError(error.message);
+  return Object.assign(new CertificateInvalidError(''), {
+    message: error.message,
+  });
+}
+
 export class CertificateParserService {
+  /** Opens and describes the file in a separate thread, with a time limit. Use this one. */
+  async readP12(
+    p12Buffer: Buffer,
+    password: string,
+    source: CertificateSource = 'upload',
+  ): Promise<ParsedP12> {
+    try {
+      return {
+        ...(await readCertificate('describe', p12Buffer, password, source)),
+        p12Buffer,
+      };
+    } catch (error) {
+      throw asCertificateInvalid(error);
+    }
+  }
+
+  /**
+   * The synchronous reading behind `readP12`. The file decides how long it takes, so only the
+   * reader's thread calls it.
+   */
   parseP12(p12Buffer: Buffer, password: string): ParsedP12 {
     try {
+      limitKeyDerivation();
       const p12Asn1 = forge.asn1.fromDer(p12Buffer.toString('binary'));
       const p12 = forge.pkcs12.pkcs12FromAsn1(p12Asn1, password);
 

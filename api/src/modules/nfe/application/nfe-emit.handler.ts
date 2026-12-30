@@ -1,3 +1,4 @@
+import { CertificateReadUnavailableError } from '@/infra/certificate-reader/certificate-reader';
 import { Inject, Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { endpointTpEmis } from '@/infra/external/nfe/sefaz/endpoints';
@@ -146,6 +147,8 @@ export class NfeEmitHandler implements OutboxHandler, OnModuleInit {
         model,
       );
     } catch (error) {
+      // Nothing was sent yet: the message is delivered again.
+      if (error instanceof CertificateReadUnavailableError) throw error;
       return this.failConfiguration(doc, error);
     }
 
