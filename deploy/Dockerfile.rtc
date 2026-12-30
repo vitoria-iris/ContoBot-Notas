@@ -30,9 +30,13 @@ RUN --mount=type=cache,target=/root/.m2 \
  && mvn -B -ntp clean package -DskipTests
 
 FROM eclipse-temurin:${JAVA_VERSION}-jre
+# Atualiza os pacotes do Ubuntu, porque a imagem base é publicada com menos frequência que eles, e tira o pebble
+# (gerenciador de serviços que vem na base e a calculadora não usa). O curl é o do healthcheck dos arquivos compose.
+# O Docker guarda esta camada em cache: para atualizar de novo sem mudar este arquivo, construa com --no-cache.
 RUN apt-get update \
- && apt-get install -y --no-install-recommends curl \
- && rm -rf /var/lib/apt/lists/*
+ && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y \
+ && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends curl \
+ && rm -rf /var/lib/apt/lists/* /usr/bin/pebble /var/lib/pebble
 WORKDIR /app
 COPY --from=build /src/target/api-regime-geral.jar ./api-regime-geral.jar
 COPY --from=build /src/calculadora/db ./calculadora/db
