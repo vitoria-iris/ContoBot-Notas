@@ -41,7 +41,7 @@ const ROW_JSON = `{
   "data": {
     "amount": "abc",
     "competenceDate": "2026-11-07",
-    "companyTaxId": "61469487000140",
+    "companyTaxId": "11222333000181",
     "customer": { "name": "Maria da Silva", "taxId": "52998224725" },
     "service": { "description": "Consultoria mensal" }
   },

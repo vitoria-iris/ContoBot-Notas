@@ -60,7 +60,7 @@ const otherNoteXml = portalNfseXml({
 });
 /** The invoice's own DPS and values, but a Produção Restrita note (tpAmb 2): no fiscal value on a live invoice. */
 const testEnvironmentNote = {
-  accessKey: '35347082261469487000140000000000000126109728631021',
+  accessKey: '35503082211222333000181000000000000126100000000015',
   nfseNumber: 1,
   xmlAuthorized: portalNfseXml({
     providerCnpj: company.taxId,
@@ -77,7 +77,7 @@ const authorized = {
   xmlAuthorized: realXml,
 };
 const otherNote = {
-  accessKey: '35347082261469487000140000000000000126109728631021',
+  accessKey: '35503082211222333000181000000000000126100000000015',
   nfseNumber: 1,
   xmlAuthorized: otherNoteXml,
 };

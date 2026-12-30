@@ -6,13 +6,13 @@ import {
   wrongEnvironmentMessage,
   type PortalNfseExpectation,
 } from './portal-nfse-match';
-import { portalNfseXml, REAL_NFSE_XML } from './__fixtures__/portal-nfse-xml';
+import { portalNfseXml, SAMPLE_NFSE_XML } from './__fixtures__/portal-nfse-xml';
 
-/** The invoice from production: same CNPJ, customer and DPS as the real note, other sale. */
+/** An invoice with the CNPJ, customer and DPS of the sample note, but another sale. */
 const ours: PortalNfseExpectation = {
   // The fixture is a Produção Restrita note (tpAmb 2), so it fits a test invoice.
   environment: 'test',
-  providerTaxId: '61469487000140',
+  providerTaxId: '11222333000181',
   customerTaxId: '111.444.777-35',
   amount: 9.9,
   competenceDate: '2026-11-22',
@@ -23,7 +23,7 @@ const ours: PortalNfseExpectation = {
 describe('checkPortalNfse', () => {
   it('accepts the note when it says what the invoice says', () => {
     expect(
-      checkPortalNfse(REAL_NFSE_XML, {
+      checkPortalNfse(SAMPLE_NFSE_XML, {
         ...ours,
         amount: 49.9,
         competenceDate: '2026-10-16',
@@ -32,7 +32,7 @@ describe('checkPortalNfse', () => {
   });
 
   it('refuses another note with the same DPS (other value and competence) and says which one it is', () => {
-    expect(checkPortalNfse(REAL_NFSE_XML, ours)).toEqual({
+    expect(checkPortalNfse(SAMPLE_NFSE_XML, ours)).toEqual({
       matches: false,
       differences: ['amount', 'competenceDate'],
       found: { nfseNumber: '1', issuedOn: '2026-10-16', amount: 4990 },
@@ -40,13 +40,13 @@ describe('checkPortalNfse', () => {
   });
 
   it.each([
-    ['provider', { providerTaxId: '11222333000181' }],
+    ['provider', { providerTaxId: '11444777000161' }],
     ['customer', { customerTaxId: '05352745139' }],
     ['customer', { customerTaxId: null }],
     ['dps', { number: 3 }],
     ['dps', { series: '2' }],
   ] as const)('flags a different %s', (field, change) => {
-    const result = checkPortalNfse(REAL_NFSE_XML, {
+    const result = checkPortalNfse(SAMPLE_NFSE_XML, {
       ...ours,
       amount: 49.9,
       competenceDate: '2026-10-16',
@@ -89,10 +89,10 @@ describe('checkPortalNfse', () => {
   });
 
   it('keeps the competence day (no shift to the previous day in São Paulo)', () => {
-    const dCompet = parseNfseXml(REAL_NFSE_XML).infNFSe.DPS.infDPS.dCompet;
+    const dCompet = parseNfseXml(SAMPLE_NFSE_XML).infNFSe.DPS.infDPS.dCompet;
     expect(new Date(dCompet).toISOString()).toBe('2026-10-16T03:00:00.000Z');
     expect(
-      checkPortalNfse(REAL_NFSE_XML, {
+      checkPortalNfse(SAMPLE_NFSE_XML, {
         ...ours,
         amount: 49.9,
         competenceDate: '2026-10-15',
@@ -102,7 +102,7 @@ describe('checkPortalNfse', () => {
 
   it('refuses a test note (tpAmb 2) on a live invoice, even when everything else matches', () => {
     expect(
-      checkPortalNfse(REAL_NFSE_XML, {
+      checkPortalNfse(SAMPLE_NFSE_XML, {
         ...ours,
         environment: 'live',
         amount: 49.9,
@@ -116,7 +116,7 @@ describe('checkPortalNfse', () => {
   });
 
   it('refuses a production note (tpAmb 1) on a test invoice and accepts it on a live one', () => {
-    const production = REAL_NFSE_XML.replace(
+    const production = SAMPLE_NFSE_XML.replace(
       '<tpAmb>2</tpAmb>',
       '<tpAmb>1</tpAmb>',
     );
@@ -130,8 +130,10 @@ describe('checkPortalNfse', () => {
   });
 
   it('reads the tpAmb of a note', () => {
-    expect(noteTpAmb(REAL_NFSE_XML)).toBe('2');
-    expect(noteTpAmb(REAL_NFSE_XML.replace('<tpAmb>2', '<tpAmb>1'))).toBe('1');
+    expect(noteTpAmb(SAMPLE_NFSE_XML)).toBe('2');
+    expect(noteTpAmb(SAMPLE_NFSE_XML.replace('<tpAmb>2', '<tpAmb>1'))).toBe(
+      '1',
+    );
     expect(noteTpAmb('<NFSe/>')).toBeNull();
   });
 

@@ -69,7 +69,7 @@ describe('OpenNfseProvider.cancel', () => {
   });
 
   it('cancels a note whose access key has letters (leiaute 1.02, Produção Restrita 11/12/2026)', async () => {
-    const accessKey = '3534708226146948700014000000000071652612000019EOS8';
+    const accessKey = '3550308221122233300018100000000071652612000019EOS8';
     const cancelar = jest
       .spyOn(NfseClient.prototype as any, 'cancelar')
       .mockResolvedValue({ status: 'ok', evento: {} });

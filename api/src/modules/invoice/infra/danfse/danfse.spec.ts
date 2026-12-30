@@ -20,16 +20,16 @@ const xml = readFileSync(
 
 describe('danfse formatters', () => {
   it('formats tax ids, including alphanumeric CNPJ', () => {
-    expect(formatTaxId('61469487000140')).toBe('61.469.487/0001-40');
+    expect(formatTaxId('11222333000181')).toBe('11.222.333/0001-81');
     expect(formatTaxId('11144477735')).toBe('111.444.777-35');
     expect(formatTaxId('RLJ1XFI8000102')).toBe('RL.J1X.FI8/0001-02');
     expect(formatTaxId(undefined)).toBe('-');
   });
 
   it('formats phone, CEP, money, dates and codes', () => {
-    expect(formatPhone('1433358959')).toBe('(14) 3335-8959');
-    expect(formatPhone('14999998888')).toBe('(14) 99999-8888');
-    expect(formatCep('19900011')).toBe('19900-011');
+    expect(formatPhone('1130000000')).toBe('(11) 3000-0000');
+    expect(formatPhone('11999998888')).toBe('(11) 99999-8888');
+    expect(formatCep('01001000')).toBe('01001-000');
     expect(formatMoney(1234.5)).toBe('R$ 1.234,50');
     expect(formatMoney(undefined)).toBe('-');
     expect(formatDate(new Date('2026-10-16T00:00:00Z'))).toBe('16/10/2026');

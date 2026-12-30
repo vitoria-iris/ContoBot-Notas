@@ -113,7 +113,7 @@ describe('OpenNfseProvider: the Sefin follows the invoice environment', () => {
 });
 
 describe('OpenNfseProvider.queryByDps: asks the portal of the invoice environment', () => {
-  const idDps = 'DPS353470826146948700014000001000000000000002';
+  const idDps = 'DPS355030821122233300018100001000000000000002';
   const note = (tipoAmbiente: 'PRODUCAO' | 'HOMOLOGACAO') => ({
     chaveAcesso: '3'.repeat(50),
     xmlNfse: '<NFSe/>',
