@@ -81,8 +81,8 @@ Você precisa de **Docker com Compose v2** e **Node.js 24**. O Docker instala as
 ### 1. Clone e gere a configuração
 
 ```bash
-git clone https://github.com/corvo-technology/corvo-nfse.git
-cd corvo-nfse
+git clone --branch estavel https://github.com/vitoria-iris/ContoBot-Notas.git
+cd ContoBot-Notas
 node scripts/setup-env.mjs
 ```
 

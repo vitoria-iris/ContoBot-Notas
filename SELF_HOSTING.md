@@ -19,8 +19,8 @@ The local containers use `NODE_ENV=development` so browser sessions work over HT
 Install Docker with Compose v2 and Node.js 24. Yarn is optional for Docker; install Yarn 1.22.22 if you want to use the root command shortcuts.
 
 ```bash
-git clone https://github.com/corvo-technology/corvo-nfse.git
-cd corvo-nfse
+git clone --branch estavel https://github.com/vitoria-iris/ContoBot-Notas.git
+cd ContoBot-Notas
 node scripts/setup-env.mjs
 ```
 
@@ -287,6 +287,8 @@ Precedence: flags, then environment variables, then the saved file. Run `corvo -
 The SDKs are being updated to contract 0.4.0. NF-e and NFC-e support arrives with contract 0.4.0.
 
 ## Migrations and updates
+
+The `estavel` branch is the stable version and the default. `main` gets every update as it is ready and can break. See [VERSOES.md](VERSOES.md).
 
 On initial startup, the `migrations` service runs once, applies database migrations, and prepares the runtime role and permissions. API and worker wait for it to finish successfully. Migrations do not run inside either application's startup command.
 

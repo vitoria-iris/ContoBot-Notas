@@ -1,0 +1,31 @@
+name: Versão estável
+
+# Cada promoção para a branch `estavel` ganha um número (estavel-AAAA.MM.DD-N) e a lista do que mudou, na página
+# Releases. Quem publica é a Guara, que segue a branch. Veja VERSOES.md.
+on:
+  push:
+    branches: [estavel]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: versao-estavel
+  cancel-in-progress: false
+
+jobs:
+  numerar:
+    name: Numerar a versão
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Criar a versão
+        run: |
+          set -euo pipefail
+          dia="estavel-$(TZ=America/Fortaleza date +%Y.%m.%d)"
+          ultimo="$(gh api "repos/$GH_REPO/git/matching-refs/tags/$dia-" --jq '.[].ref' | sed 's/.*-//' | sort -n | tail -1)"
+          versao="$dia-$(( ${ultimo:-0} + 1 ))"
+          gh release create "$versao" --target "$GITHUB_SHA" --title "$versao" --generate-notes
