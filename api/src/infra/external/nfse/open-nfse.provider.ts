@@ -51,9 +51,13 @@ import type {
   FiscalCancellationReason,
 } from './nfse-fiscal-provider';
 import { issueParams, type SefinEnvironment } from './issue-params';
-import { explainRejection, rejectionCode } from './rejection-guidance';
+import {
+  DPS_NUMBER_ALREADY_USED,
+  explainRejection,
+  rejectionCode,
+} from './rejection-guidance';
 import { failureMessage } from './connection-failure';
-import { sefinRefusalFacts } from './sefin-refusal';
+import { sefinRefusalFacts, type SefinRefusalFacts } from './sefin-refusal';
 import { GovRateLimiter } from './gov-rate-limiter';
 import { ParsedCertificateCache } from './parsed-certificate.cache';
 
@@ -73,6 +77,27 @@ function isMalformedDpsId(error: unknown): boolean {
     error.status === 400 &&
     (error.body ?? '').includes('E2400')
   );
+}
+
+/** The Sefin says the DPS number already became an NFS-e (E0014), alone or among other errors. */
+function saysDpsNumberIsUsed(facts: SefinRefusalFacts): boolean {
+  return facts.errors.some(
+    (e) => e.codigo && rejectionCode(e.codigo) === DPS_NUMBER_ALREADY_USED,
+  );
+}
+
+/**
+ * The stored DPS carries a number the invoice no longer has: the invoice only takes a new number
+ * after the government settled the old one, so the old DPS is neither looked up nor sent again.
+ */
+function isOfAnotherNumber(
+  pending: PendingEvent | undefined,
+  payload: Pick<IIssuePayload, 'number' | 'serie'>,
+): boolean {
+  if (pending?.kind !== 'emission') return false;
+  const { serie, nDPS } = pending as Partial<typeof pending>;
+  if (serie === undefined || nDPS === undefined) return false;
+  return Number(nDPS) !== payload.number || serie !== payload.serie;
 }
 
 @Injectable()
@@ -479,7 +504,11 @@ export class OpenNfseProvider
       await this.routeFor(payload),
     );
     try {
-      let [pending] = await store.list();
+      let pending: PendingEvent | undefined = (await store.list())[0];
+      if (isOfAnotherNumber(pending, payload)) pending = undefined;
+      // The DPS is stored before its first POST and kept until the invoice settles, so one found
+      // here may already have been sent (lost answer, or the process stopped in between).
+      const mayHaveBeenSent = pending !== undefined;
       if (pending?.kind === 'emission') {
         const { idDps } = pending;
         try {
@@ -527,14 +556,19 @@ export class OpenNfseProvider
       await this.noteReplayError(payload.environment, replayed);
       if (replayed?.status === 'success_emission')
         return this.result(replayed.emission);
-      if (replayed?.status === 'failed_permanent')
+      if (replayed?.status === 'failed_permanent') {
+        const refusal = sefinRefusalFacts(replayed.error);
+        const numberUsed = saysDpsNumberIsUsed(refusal);
         return {
           success: false,
-          requiresReconciliation: false,
-          errorCode: 'FISCAL_REJECTED',
+          // On a DPS that may have been sent before, "number used" can be about this very note:
+          // it is a question for the portal, not a refusal.
+          requiresReconciliation: numberUsed && mayHaveBeenSent,
+          errorCode: numberUsed ? DPS_NUMBER_ALREADY_USED : 'FISCAL_REJECTED',
           errorMessage: explainRejection(replayed.error.message),
-          refusal: sefinRefusalFacts(replayed.error),
+          refusal,
         };
+      }
       return {
         success: false,
         requiresReconciliation: true,

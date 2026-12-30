@@ -1,6 +1,11 @@
 import type { DPS } from 'open-nfse';
 import type { SefinRefusalFacts } from './sefin-refusal';
 
+/**
+ * `errorCode` `DPS_NUMBER_ALREADY_USED` is a definitive refusal only on the first send of the DPS.
+ * When the DPS may have been sent before it comes with `requiresReconciliation: true`: the note
+ * the government has may be this one.
+ */
 export interface FiscalIssueResult {
   success: boolean;
   accessKey?: string;

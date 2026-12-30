@@ -607,6 +607,40 @@ describe('Ready DPS emission through OpenNfseProvider (preparedDps)', () => {
     expect(result.errorMessage).toContain('E0001');
   });
 
+  const numberUsedReply = (): HttpReply => ({
+    statusCode: 400,
+    data: JSON.stringify({
+      erros: [{ codigo: 'E0014', descricao: 'DPS já utilizada em uma NFS-e' }],
+    }),
+  });
+
+  it('E0014 on the first send keeps its own code and is definitive', async () => {
+    recordPosts(numberUsedReply);
+
+    await expect(provider.issue(payload())).resolves.toMatchObject({
+      success: false,
+      requiresReconciliation: false,
+      errorCode: 'DPS_NUMBER_ALREADY_USED',
+    });
+    expect(posts).toHaveLength(1);
+  });
+
+  it('E0014 on a DPS sent before is not definitive, and the stored DPS stays', async () => {
+    timeoutOnce();
+    await provider.issue(payload());
+    respondStatus(null);
+    recordPosts(numberUsedReply);
+
+    await expect(provider.issue(payload())).resolves.toMatchObject({
+      success: false,
+      requiresReconciliation: true,
+      errorCode: 'DPS_NUMBER_ALREADY_USED',
+    });
+    expect((await pendingRow()).pending_emission?.idDps).toBe(
+      preparedDps.infDPS.Id,
+    );
+  });
+
   it('fails an XSD-invalid IBSCBS DPS before any transmission with INVALID_FISCAL_INPUT', async () => {
     const ibscbs = preparedDps.infDPS.IBSCBS;
     if (ibscbs === undefined)

@@ -5,7 +5,11 @@ import { DpsBuilder } from '../domain/fiscal/dps/dps-builder';
 import type { IFiscalSnapshotRepository } from '../domain/fiscal/fiscal-snapshot.repository';
 import { portalNfseXml } from '../domain/fiscal/__fixtures__/portal-nfse-xml';
 import { InvoiceWebhookPublisher } from './invoice-webhook.publisher';
-import { describeCause, NfseWorkflowService } from './nfse-workflow.service';
+import {
+  describeCause,
+  DPS_REGISTRATION_UNCONFIRMED,
+  NfseWorkflowService,
+} from './nfse-workflow.service';
 import {
   NumberingCheckUnavailableError,
   NumberingNeedsConfirmationError,
@@ -350,21 +354,79 @@ describe('NfseWorkflowService first-emission numbering check', () => {
       expect(invoice.status).toBe('rejected');
     });
 
-    it('does not renumber a DPS that may already have been sent', async () => {
-      const invoice = queued();
-      invoice.setDpsInfo('1', 7);
-      invoice.setProcessing();
-      provider.issue.mockResolvedValueOnce({
+    describe('on a DPS that may already have been sent', () => {
+      const alreadySent = (): Invoice => {
+        const invoice = queued();
+        invoice.setDpsInfo('1', 7);
+        invoice.setProcessing();
+        return invoice;
+      };
+      const numberUsed = {
         success: false,
         requiresReconciliation: false,
         errorCode: 'DPS_NUMBER_ALREADY_USED',
         errorMessage: 'E0014',
+      };
+
+      // The note the government has may be this one: it is neither renumbered nor rejected.
+      it.each([
+        [
+          'does not show the note',
+          () => Promise.resolve({ status: 'not_found' }),
+        ],
+        ['fails', () => Promise.reject(new Error('timeout'))],
+      ])(
+        'E0014 and a lookup that %s: keeps the number and asks again later',
+        async (_case, lookup) => {
+          const invoice = alreadySent();
+          provider.issue.mockResolvedValueOnce(numberUsed);
+          provider.queryByDps.mockImplementationOnce(lookup);
+
+          await run(invoice);
+
+          expect(provider.queryByDps).toHaveBeenCalledTimes(1);
+          expect(numbering.skipForward).not.toHaveBeenCalled();
+          expect(invoice.status).toBe('reconciliation_required');
+          expect(invoice.toSnapshot()).toMatchObject({
+            dpsNumber: 7,
+            lastErrorCode: DPS_REGISTRATION_UNCONFIRMED,
+          });
+          expect(fakes.queues.add).toHaveBeenCalledTimes(1);
+        },
+      );
+
+      it('E0014 and a lookup that shows our note: authorizes it', async () => {
+        const invoice = alreadySent();
+        provider.issue.mockResolvedValueOnce(numberUsed);
+        provider.queryByDps.mockResolvedValueOnce({
+          ...noteFor(7),
+          status: 'authorized',
+        });
+
+        await run(invoice);
+
+        expect(numbering.skipForward).not.toHaveBeenCalled();
+        expect(invoice.status).toBe('authorized');
+        expect(invoice.toSnapshot().dpsNumber).toBe(7);
       });
 
-      await run(invoice);
+      it('E0014 and a lookup that shows another note: manual review, no new number', async () => {
+        const invoice = alreadySent();
+        provider.issue.mockResolvedValueOnce(numberUsed);
+        provider.queryByDps.mockResolvedValueOnce({
+          ...noteFor(7, '49.90', '2026-10-16'),
+          status: 'authorized',
+        });
 
-      expect(numbering.skipForward).not.toHaveBeenCalled();
-      expect(invoice.status).toBe('rejected');
+        await run(invoice);
+
+        expect(numbering.skipForward).not.toHaveBeenCalled();
+        expect(invoice.status).toBe('manual_review');
+        expect(invoice.toSnapshot()).toMatchObject({
+          dpsNumber: 7,
+          lastErrorCode: 'DPS_NUMBER_USED_BY_OTHER_NFSE',
+        });
+      });
     });
 
     it('stays retryable when the portal cannot confirm the next free number', async () => {

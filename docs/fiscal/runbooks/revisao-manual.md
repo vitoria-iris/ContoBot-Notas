@@ -25,6 +25,11 @@
 - Depois, a venda é emitida de novo como uma nota nova ("Duplicar" no painel ou `nfse_repeat` no MCP), que recebe outro número. Antes, confira "Numeração das notas" na página da empresa: o Corvo nunca muda a numeração sozinho.
 - Uma nota que não dá para ler fica em revisão com `PORTAL_NFSE_UNVERIFIED` (fale com o suporte).
 
+**Número já usado (E0014) em nota que pode ter sido enviada antes.** Se um envio anterior ficou sem resposta e o governo diz que o número já virou nota, essa nota pode ser a própria. O Corvo guarda o código `DPS_REGISTRATION_UNCONFIRMED` e só consulta: não reenvia, não troca o número, não rejeita e não devolve o crédito.
+- A consulta mostra a nota desta venda: ela é autorizada. Mostra outra nota: `manual_review` com `DPS_NUMBER_USED_BY_OTHER_NFSE`.
+- A consulta não mostra nada ou falha: novas consultas e, esgotadas as tentativas, `manual_review`. A varredura continua consultando, mas o fim automático e o "Descartar" não encerram a nota enquanto a consulta não mostrar de quem é o número. Confira no portal do governo pelo CNPJ, série e número.
+- A troca automática de número só acontece quando o E0014 vem no primeiro envio da nota. Depois de qualquer envio sem resposta, trocar o número depende de uma pessoa ("Tentar de novo" em `DPS_NUMBER_USED_BY_OTHER_NFSE`).
+
 **Logs.** Cada tentativa de reconciliação e cada checagem da varredura gera um log `Fiscal reconciliation attempt` com `invoiceId`, `dpsId`, `outcome` (`authorized`, `not_found`, `pending`, `rejected`, `timeout`, `error`, `manual_review`), `attempt`, `nextDelayMs`, `source` (`manual_review_sweep` na varredura) e um `reason` curto, sem XML. Procure por esse texto para saber o que o portal respondeu.
 
 **O que fazer com notas que continuam em revisão.**

@@ -1,5 +1,8 @@
 import { receitaRejectionHint } from '@/modules/invoice/domain/rejection-reason-text';
 
+/** Our code for E0014: the government already has an NFS-e for this DPS number. */
+export const DPS_NUMBER_ALREADY_USED = 'DPS_NUMBER_ALREADY_USED';
+
 /**
  * Receita rejection codes that have a known fix on our side. The original message is kept;
  * the guidance is appended so the user knows what to change.
@@ -28,7 +31,7 @@ export function explainRejection(message: string): string {
  * Our own code for the Receita rejections the customer can fix. Everything else keeps the
  * Receita's code (E0120 and the like), which is the authority's own wording.
  */
-const OWN_CODES: [RegExp, string][] = [[/^E0014$/, 'DPS_NUMBER_ALREADY_USED']];
+const OWN_CODES: [RegExp, string][] = [[/^E0014$/, DPS_NUMBER_ALREADY_USED]];
 
 export function rejectionCode(codigo: string): string {
   return OWN_CODES.find(([pattern]) => pattern.test(codigo))?.[1] ?? codigo;

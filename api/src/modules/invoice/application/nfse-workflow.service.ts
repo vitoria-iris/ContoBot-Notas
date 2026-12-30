@@ -28,6 +28,7 @@ import {
 } from '@/modules/certificate/domain/errors';
 import { CertificateResolver } from '@/modules/certificate/application/certificate-resolver';
 import { NfseProviderFactory } from '@/infra/external/nfse/nfse-provider.factory';
+import { DPS_NUMBER_ALREADY_USED } from '@/infra/external/nfse/rejection-guidance';
 import type {
   IIssuePayload,
   FiscalIssueResult,
@@ -156,6 +157,17 @@ export const DISCARDED_ERROR_CODE = 'DISCARDED_AFTER_REVIEW';
 
 /** The portal returned a note for our DPS that could not be read, so it was not accepted. */
 export const PORTAL_NFSE_UNVERIFIED = 'PORTAL_NFSE_UNVERIFIED';
+
+/**
+ * The government said this DPS number already became an NFS-e, on a DPS that may have been sent
+ * before, and the lookup did not show the note yet. Until it does, the invoice is never rejected,
+ * refunded, renumbered or sent again.
+ */
+export const DPS_REGISTRATION_UNCONFIRMED = 'DPS_REGISTRATION_UNCONFIRMED';
+const DPS_REGISTRATION_UNCONFIRMED_MESSAGE =
+  'O governo informou que o número desta nota já foi usado, mas a consulta ainda não mostrou a nota. Ela pode já ter sido emitida: não emita de novo até a conferência terminar.';
+const DISCARD_UNCONFIRMED_MESSAGE =
+  'Descarte não feito: o governo informou que o número desta nota já foi usado, mas a consulta não mostrou a nota. Confira no portal do governo e tente de novo mais tarde.';
 
 type AuthorizedResult = Pick<
   FiscalIssueResult,
@@ -308,6 +320,9 @@ export class NfseWorkflowService {
     const neverSent = renumbers > 0 || invoice.status === 'queued';
     // While the portal is paused the job waits (PortalUnavailableError) without spending attempts.
     await this.breaker?.assertAvailable(invoice.environment);
+    // The government already said the number became a note: only ask for it, never send again.
+    if (this.isRegistrationUnconfirmed(invoice))
+      return this.confirmRegistration(invoice, data, uncertainSince);
     let payload: IIssuePayload;
     try {
       payload = await this.payload(invoice);
@@ -435,6 +450,13 @@ export class NfseWorkflowService {
       );
       return;
     }
+    const numberUsed = result.errorCode === DPS_NUMBER_ALREADY_USED;
+    // Only the first send proves the number belongs to another note. After any earlier send the
+    // note the government has may be this one, so it is looked up instead of rejected.
+    if (numberUsed && (!neverSent || result.requiresReconciliation)) {
+      await this.breaker?.recordSuccess(invoice.environment);
+      return this.confirmRegistration(invoice, data, uncertainSince);
+    }
     if (result.requiresReconciliation)
       await this.breaker?.recordFailure(
         invoice.environment,
@@ -446,8 +468,14 @@ export class NfseWorkflowService {
       this.logReconciliation('log', invoice, 'authorized', {
         attempt: data.attemptCount ?? 0,
       });
-      await this.authorize(invoice, result, () =>
-        this.renumberAndRetry(invoice, data, renumbers),
+      // After an earlier send with an unknown result the number is never changed on its own: a
+      // note that is not ours goes to manual review.
+      await this.authorize(
+        invoice,
+        result,
+        neverSent
+          ? () => this.renumberAndRetry(invoice, data, renumbers)
+          : undefined,
       );
     } else if (result.requiresReconciliation) {
       const attempt = data.attemptCount ?? 0;
@@ -472,8 +500,7 @@ export class NfseWorkflowService {
       else await this.schedule(invoice, attempts + 1, uncertainSince);
     } else if (
       // Known codes first: a repeated DPS number is never read as a missing procuração.
-      neverSent &&
-      result.errorCode === 'DPS_NUMBER_ALREADY_USED' &&
+      numberUsed &&
       (await this.renumberAndRetry(invoice, data, renumbers))
     ) {
       return;
@@ -506,6 +533,74 @@ export class NfseWorkflowService {
         errorMessage: result.errorMessage,
       });
     }
+  }
+
+  private isRegistrationUnconfirmed(invoice: Invoice): boolean {
+    return invoice.toSnapshot().lastErrorCode === DPS_REGISTRATION_UNCONFIRMED;
+  }
+
+  /**
+   * The government said the number of a DPS that may have been sent before is already used. QUERY
+   * ONLY: the note is looked up by the DPS id. Ours is authorized, someone else's goes to manual
+   * review, and while the lookup shows nothing (or fails) it is asked again and then left to a person.
+   */
+  private async confirmRegistration(
+    invoice: Invoice,
+    data: FiscalJobData,
+    uncertainSince: Date,
+  ): Promise<void> {
+    invoice.setRejected(
+      DPS_REGISTRATION_UNCONFIRMED,
+      DPS_REGISTRATION_UNCONFIRMED_MESSAGE,
+    );
+    const attempt = data.attemptCount ?? 0;
+    let found: FiscalQueryResult | undefined;
+    try {
+      found = await this.queryStoredDps(invoice);
+    } catch (error: unknown) {
+      if (isPortalOutage(error))
+        await this.breaker?.recordOutage(
+          error,
+          invoice.environment,
+          invoice.tenantId,
+        );
+      this.logReconciliation('warn', invoice, failureKind(error), {
+        attempt,
+        source: 'number_used',
+        errorName: error instanceof Error ? error.name : undefined,
+        reason: safeReason(error instanceof Error ? error.message : undefined),
+        portalBody: portalBodyOf(error) || undefined,
+      });
+    }
+    if (found) {
+      await this.breaker?.recordSuccess(invoice.environment);
+      const authorized = found.status === 'authorized';
+      this.logReconciliation(
+        authorized ? 'log' : 'warn',
+        invoice,
+        found.status,
+        {
+          attempt,
+          source: 'number_used',
+        },
+      );
+      if (authorized) return this.authorize(invoice, found);
+    }
+    if (invoice.status === 'processing')
+      await this.lifecycle.transition(
+        invoice,
+        invoice.transitionTo(
+          'reconciliation_required',
+          DPS_REGISTRATION_UNCONFIRMED_MESSAGE,
+        ),
+      );
+    else
+      await this.invoices.save(invoice, invoice.tenantId, {
+        preserveCancellationRequest: true,
+      });
+    if (attempt >= 5)
+      await this.toManualReview(invoice, DPS_REGISTRATION_UNCONFIRMED_MESSAGE);
+    else await this.schedule(invoice, attempt + 1, uncertainSince);
   }
 
   /**
@@ -1067,7 +1162,11 @@ export class NfseWorkflowService {
     this.logReconciliation('log', invoice, found.status, {
       source: 'manual_review_sweep',
     });
-    if (autoDiscard && found.status === 'not_found')
+    if (
+      autoDiscard &&
+      found.status === 'not_found' &&
+      !this.isRegistrationUnconfirmed(invoice)
+    )
       await this.rejectNeverRegistered(
         invoice,
         'O governo confirmou que a nota não existe; crédito devolvido',
@@ -1091,6 +1190,9 @@ export class NfseWorkflowService {
         invoice,
         'Discard not confirmed: the portal did not say whether this DPS exists',
       );
+    // "Not found" is no proof here: the government also said the number became a note.
+    if (this.isRegistrationUnconfirmed(invoice))
+      return this.keepInReview(invoice, DISCARD_UNCONFIRMED_MESSAGE);
     await this.rejectNeverRegistered(
       invoice,
       'Discarded in manual review: the fiscal portal confirmed this DPS was never registered',
@@ -1231,6 +1333,8 @@ export class NfseWorkflowService {
       invoice.toSnapshot().lastErrorCode === PORTAL_DPS_QUERY_REJECTED
     )
       return;
+    // A refused lookup must not erase that the government said the number became a note.
+    if (this.isRegistrationUnconfirmed(invoice)) return;
     const detail = portalBodyOf(error);
     const reason = detail
       ? `${PORTAL_DPS_QUERY_REJECTED_MESSAGE} Detalhe do portal: ${detail}`
