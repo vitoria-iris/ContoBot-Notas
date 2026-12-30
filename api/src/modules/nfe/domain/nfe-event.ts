@@ -51,5 +51,13 @@ export interface NfeInutilization {
   updatedAt: Date;
 }
 
+/**
+ * `cStat` is the SEFAZ's own code (three digits). A refusal of ours, such as an unusable certificate,
+ * has none: only its text is stored.
+ */
+export function sefazCStat(code: string | null): string | null {
+  return code !== null && /^\d{1,10}$/.test(code) ? code : null;
+}
+
 export const CANCEL_TP_EVENTO = '110111';
 export const CORRECTION_TP_EVENTO = '110110';

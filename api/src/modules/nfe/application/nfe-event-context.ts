@@ -14,6 +14,8 @@ import { NfeSefazAccess } from './nfe-sefaz-access';
 /** Not written as `code:` literals: the web catalogue scans the API source for those. */
 export const CERTIFICATE_NOT_FOUND = 'CERTIFICATE_NOT_FOUND';
 export const CERTIFICATE_UNUSABLE = 'CERTIFICATE_UNUSABLE';
+/** The server tried several times and could not open it. The certificate itself was not refused. */
+export const CERTIFICATE_NOT_OPENED = 'CERTIFICATE_NOT_OPENED';
 
 export interface CertificateProblem {
   code: string;

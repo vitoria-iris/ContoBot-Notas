@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { runWithTenant } from '@/infra/persistence/typeorm/tenant-context.storage';
 import { requireTenantId } from '@/infra/persistence/typeorm/tenant-scope';
 import { TypeOrmRepositoryHelper } from '@/infra/persistence/typeorm/typeorm-repository.helper';
-import type { NfeFiscalEvent } from '../domain/nfe-event';
+import { sefazCStat, type NfeFiscalEvent } from '../domain/nfe-event';
 import type { NfeEventStatus } from '../domain/nfe-event-status';
 import { NfeDocumentEventOrmEntity } from './nfe-document-event.orm-entity';
 
@@ -135,7 +135,12 @@ export class TypeormNfeEvents {
       const result = await this.rows
         .createQueryBuilder()
         .update()
-        .set({ status: to, ...patch, updatedAt: () => 'now()' })
+        .set({
+          status: to,
+          ...patch,
+          ...(patch.cStat && { cStat: sefazCStat(patch.cStat) }),
+          updatedAt: () => 'now()',
+        })
         .where('id = :id AND tenant_id = :tenantId AND status IN (:...from)', {
           id,
           tenantId,

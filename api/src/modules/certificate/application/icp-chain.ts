@@ -2,7 +2,10 @@
 import { X509Certificate } from 'node:crypto';
 import * as forge from 'node-forge';
 import { ICP_BRASIL_CA } from '@/infra/external/nfe/sefaz/certificate-loader';
-import { readCertificate } from '@/infra/certificate-reader/certificate-reader';
+import {
+  readCertificate,
+  type CertificateSource,
+} from '@/infra/certificate-reader/certificate-reader';
 import { limitKeyDerivation } from '@/infra/certificate-reader/key-derivation';
 import { asCertificateInvalid } from '../domain/certificate-parser.service';
 import { CertificateInvalidError } from '../domain/errors';
@@ -32,9 +35,10 @@ function trustAnchors(): X509Certificate[] {
 export async function checkIcpBrasilChain(
   p12Buffer: Buffer,
   password: string,
+  source: CertificateSource,
 ): Promise<void> {
   try {
-    await readCertificate('check-chain', p12Buffer, password, 'upload');
+    await readCertificate('check-chain', p12Buffer, password, source);
   } catch (error) {
     throw asCertificateInvalid(error);
   }

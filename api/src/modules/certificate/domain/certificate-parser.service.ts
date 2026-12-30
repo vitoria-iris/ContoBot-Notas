@@ -38,7 +38,7 @@ export class CertificateParserService {
   async readP12(
     p12Buffer: Buffer,
     password: string,
-    source: CertificateSource = 'upload',
+    source: CertificateSource,
   ): Promise<ParsedP12> {
     try {
       return {

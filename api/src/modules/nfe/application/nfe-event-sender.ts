@@ -1,3 +1,4 @@
+import { CertificateReadUnavailableError } from '@/infra/certificate-reader/certificate-reader';
 import { endpointTpEmis } from '@/infra/external/nfe/sefaz/endpoints';
 import { Inject, Injectable } from '@nestjs/common';
 import type { SignedNfe } from '@/infra/external/nfe/sefaz/signed-nfe';
@@ -13,7 +14,11 @@ import type { ExecutionEnvironment } from '@/shared/domain/execution-environment
 import { INfeDocumentRepository } from '../domain/nfe-document.repository';
 import { CANCEL_TP_EVENTO } from '../domain/nfe-event';
 import { TypeormNfeEvents } from '../infra/typeorm-nfe-events';
-import { NfeEventContext, certificateProblemOf } from './nfe-event-context';
+import {
+  CERTIFICATE_NOT_OPENED,
+  NfeEventContext,
+  certificateProblemOf,
+} from './nfe-event-context';
 import {
   NfeEventOutcomeService,
   isDuplicateCancel,
@@ -58,6 +63,7 @@ export class NfeEventSender {
     tenantId: string,
     environment: ExecutionEnvironment,
     attempt = 0,
+    lastTry = false,
   ): Promise<void> {
     this.context.assertEnvironment(environment);
     const event = await this.events.find(eventId, tenantId);
@@ -85,6 +91,14 @@ export class NfeEventSender {
         environment,
       );
     } catch (error) {
+      // Delivered again while there are tries left. After that the request ends, and can be made again.
+      if (error instanceof CertificateReadUnavailableError && lastTry)
+        return this.outcomes.rejected(
+          event,
+          doc,
+          CERTIFICATE_NOT_OPENED,
+          'Não conseguimos abrir o certificado digital agora, por uma falha nossa. Nada foi enviado à SEFAZ; peça de novo.',
+        );
       const problem = certificateProblemOf(error);
       return this.outcomes.rejected(event, doc, problem.code, problem.message);
     }

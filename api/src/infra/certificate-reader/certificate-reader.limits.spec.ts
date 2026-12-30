@@ -4,12 +4,14 @@ import type { WorkerOptions } from 'node:worker_threads';
 /** Threads that never answer on their own: the test decides. */
 class FakeWorker extends EventEmitter {
   static readonly all: FakeWorker[] = [];
+  static noRoom = false;
   readonly terminate = jest.fn(() => Promise.resolve(0));
   constructor(
     readonly file: string,
     readonly options: WorkerOptions,
   ) {
     super();
+    if (FakeWorker.noRoom) throw new Error('no room for a thread');
     FakeWorker.all.push(this);
   }
 }
@@ -21,17 +23,34 @@ import {
 } from './certificate-reader';
 
 const pfx = Buffer.from('arquivo-ficticio');
-const read = (source: 'upload' | 'stored') => {
-  const result = readCertificate('describe', pfx, 'senha-ficticia', source);
+let workspaces = 0;
+/** `upload` comes from a workspace of its own; any other name is the workspace that sends. */
+const read = (from: string) => {
+  const result = readCertificate(
+    'describe',
+    pfx,
+    'senha-ficticia',
+    from === 'stored'
+      ? 'stored'
+      : { uploadedBy: from === 'upload' ? `w-${++workspaces}` : from },
+  );
   result.catch(() => undefined);
   return result;
 };
 const settle = () => jest.advanceTimersByTimeAsync(0);
+/** Lets every read end, so nothing is left in line for the next test. */
+const drain = () => jest.advanceTimersByTimeAsync(120_000);
+const outcomeOf = (result: Promise<unknown>) =>
+  result.then(
+    () => 'ok',
+    (error: Error) => error.name,
+  );
 
 describe('limits of the certificate reader', () => {
   beforeEach(() => {
     jest.useFakeTimers();
     FakeWorker.all.length = 0;
+    FakeWorker.noRoom = false;
   });
   afterEach(() => jest.useRealTimers());
 
@@ -107,6 +126,82 @@ describe('limits of the certificate reader', () => {
     await settle();
     FakeWorker.all[0].emit('error', new Error('senha-ficticia'));
     await expect(result).rejects.toThrow('the file could not be opened');
+  });
+
+  it('takes one file of each workspace at a time, so another workspace always finds a place', async () => {
+    const many = Array.from({ length: 6 }, () => read('escritorio-a'));
+    await settle();
+    expect(FakeWorker.all).toHaveLength(1);
+    const other = read('escritorio-b');
+    await settle();
+    expect(FakeWorker.all).toHaveLength(2);
+    FakeWorker.all[1].emit('message', { ok: true, value: 'b' });
+    await expect(other).resolves.toBe('b');
+    for (let i = 0; i < many.length; i++) {
+      (i === 0 ? FakeWorker.all[0] : FakeWorker.all.at(-1))?.emit('message', {
+        ok: true,
+        value: i,
+      });
+      await expect(many[i]).resolves.toBe(i);
+      await settle();
+    }
+  });
+
+  it('answers at once when the part of a workspace in the line is full', async () => {
+    const accepted = Array.from({ length: 6 }, () => read('escritorio-a'));
+    await expect(outcomeOf(read('escritorio-a'))).resolves.toBe(
+      'CertificateReadUnavailableError',
+    );
+    const other = outcomeOf(read('escritorio-b'));
+    await settle();
+    expect(FakeWorker.all).toHaveLength(2);
+    await drain();
+    await Promise.allSettled(accepted);
+    await expect(other).resolves.toBe('CertificateReadTimeoutError');
+  });
+
+  it('answers at once when the whole line is full, and never makes the stored ones wait', async () => {
+    const line = Array.from({ length: 22 }, () => read('upload'));
+    await expect(outcomeOf(read('upload'))).resolves.toBe(
+      'CertificateReadUnavailableError',
+    );
+    const stored = read('stored');
+    await settle();
+    FakeWorker.all.at(-1)?.emit('message', { ok: true, value: 'stored' });
+    await expect(stored).resolves.toBe('stored');
+    await drain();
+    await Promise.allSettled(line);
+  });
+
+  it('tells a thread that ended without an answer from a refused stored certificate', async () => {
+    for (const event of ['error', 'exit']) {
+      const result = outcomeOf(read('stored'));
+      await settle();
+      FakeWorker.all.at(-1)?.emit(event, new Error('out of memory'));
+      await expect(result).resolves.toBe('CertificateReadUnavailableError');
+    }
+    const refused = outcomeOf(read('stored'));
+    await settle();
+    FakeWorker.all.at(-1)?.emit('message', {
+      ok: false,
+      name: 'CertificateLoadError',
+      message: 'invalid PFX or wrong password',
+    });
+    await expect(refused).resolves.toBe('CertificateLoadError');
+  });
+
+  it('refuses no file, sent or stored, when the server has no room for a thread', async () => {
+    FakeWorker.noRoom = true;
+    for (const from of ['upload', 'stored'])
+      await expect(outcomeOf(read(from))).resolves.toBe(
+        'CertificateReadUnavailableError',
+      );
+    // The places are given back.
+    FakeWorker.noRoom = false;
+    const after = read('upload');
+    await settle();
+    FakeWorker.all[0].emit('message', { ok: true, value: 'after' });
+    await expect(after).resolves.toBe('after');
   });
 
   it('passes the password in memory only: not in arguments or environment', async () => {

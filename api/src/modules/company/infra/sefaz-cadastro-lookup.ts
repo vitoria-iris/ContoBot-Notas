@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { CertificateReadUnavailableError } from '@/infra/certificate-reader/certificate-reader';
 import { lookupCadastro } from '@/infra/external/nfe/sefaz/cadastro';
 import { openCertificate } from '@/infra/external/nfe/sefaz/certificate-loader';
 import { SefazSoapClient } from '@/infra/external/nfe/sefaz/soap-client';
@@ -50,7 +51,9 @@ export class SefazCadastroLookup extends ICadastroLookup {
         'nfe.cadastro',
       );
       certificate = await openCertificate(pfxBuffer, password);
-    } catch {
+    } catch (error) {
+      // The server could not open it now: that is not the same as having no certificate.
+      if (error instanceof CertificateReadUnavailableError) throw error;
       return { kind: 'no_certificate' };
     }
     try {

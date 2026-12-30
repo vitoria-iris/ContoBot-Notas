@@ -125,6 +125,7 @@ function build(fakeAudit: FakeAccountAudit) {
   const deps: unknown[] = Array.from({ length: McpService.length }, () => ({}));
   deps[10] = { findByTaxId: jest.fn().mockResolvedValue(company) };
   deps[21] = certificates;
+  deps[deps.length - 1] = undefined; // The optional rate limiter.
   deps[membershipSlot()] = {
     findByAuthUserAndTenant: () =>
       Promise.resolve({ role: 'admin', isActive: true }),

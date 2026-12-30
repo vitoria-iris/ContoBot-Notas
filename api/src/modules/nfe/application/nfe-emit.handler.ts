@@ -1,4 +1,6 @@
 import { CertificateReadUnavailableError } from '@/infra/certificate-reader/certificate-reader';
+import { CERTIFICATE_NOT_OPENED } from './nfe-event-context';
+import { isLastTry } from '@/modules/invoice/application/outbox-last-try';
 import { Inject, Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { endpointTpEmis } from '@/infra/external/nfe/sefaz/endpoints';
@@ -96,13 +98,19 @@ export class NfeEmitHandler implements OutboxHandler, OnModuleInit {
   async handle(message: OutboxMessage): Promise<void> {
     const { documentId, tenantId } =
       message.payload as unknown as NfeMessagePayload;
-    await this.process(documentId, tenantId, message.environment);
+    await this.process(
+      documentId,
+      tenantId,
+      message.environment,
+      isLastTry(message, this.config),
+    );
   }
 
   async process(
     documentId: string,
     tenantId: string,
     environment: ExecutionEnvironment,
+    lastTry = false,
   ): Promise<void> {
     if (environment === 'live' && !this.access.productionEnabled())
       throw new Error('NF-e em produção ainda não liberada');
@@ -147,8 +155,11 @@ export class NfeEmitHandler implements OutboxHandler, OnModuleInit {
         model,
       );
     } catch (error) {
-      // Nothing was sent yet: the message is delivered again.
-      if (error instanceof CertificateReadUnavailableError) throw error;
+      // This try sent nothing: the message is delivered again, while there are tries left.
+      if (error instanceof CertificateReadUnavailableError) {
+        if (!lastTry) throw error;
+        return this.stopWaitingForCertificate(doc);
+      }
       return this.failConfiguration(doc, error);
     }
 
@@ -390,6 +401,27 @@ export class NfeEmitHandler implements OutboxHandler, OnModuleInit {
       'NF-e left processing by a lost worker; reconciling by key',
     );
     await this.toReconciliation(doc, NO_ANSWER_CODE);
+  }
+
+  /**
+   * The tries are over and the server never opened the certificate. A note that never left ends
+   * `rejected` and can be sent again. One that may have reached the SEFAZ is looked up by its key.
+   */
+  private async stopWaitingForCertificate(doc: NfeDocument): Promise<void> {
+    await this.transitions.apply(keyOf(doc), 'processing', {
+      from: ['queued', 'retry_pending', 'contingency_pending'],
+    });
+    if (doc.status !== 'queued' && doc.toSnapshot().transmittedAt)
+      return this.toReconciliation(doc, NO_ANSWER_CODE);
+    await this.transitions.apply(keyOf(doc), 'rejected', {
+      change: (d) =>
+        d.recordError({
+          type: 'communication',
+          code: CERTIFICATE_NOT_OPENED,
+          message:
+            'Não conseguimos abrir o certificado digital agora, por uma falha nossa. A nota não foi enviada; envie de novo.',
+        }),
+    });
   }
 
   /** No usable certificate: the document ends `rejected` with a `configuration` error (credit refunded). */

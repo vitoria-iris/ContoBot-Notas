@@ -3,6 +3,7 @@ import { Worker } from 'node:worker_threads';
 import type { A1Certificate } from 'open-nfse';
 import type { ParsedP12 } from '@/modules/certificate/domain/certificate';
 import type { LoadedCertificate } from '@/modules/fiscal-core/domain/ports/xml.port';
+import { ReadLane } from './read-lane';
 
 export interface CertificateReadResults {
   /** Holder, validity and the other facts shown to the customer. */
@@ -41,8 +42,9 @@ export class CertificateReadTimeoutError extends CertificateReadError {
 }
 
 /**
- * The server could not open the file now (busy, or out of time with a stored certificate that
- * already opened once). It says nothing about the certificate: try again, never refuse a note for it.
+ * The server could not open the file now: busy, no thread available, or a stored certificate, which
+ * already opened once, without an answer. It says nothing about the certificate: try again, never
+ * refuse a note for it.
  */
 export class CertificateReadUnavailableError extends Error {
   constructor() {
@@ -51,27 +53,33 @@ export class CertificateReadUnavailableError extends Error {
   }
 }
 
-/** Files being sent and stored certificates wait in separate lines: sending never delays issuing. */
-interface Lane {
-  readonly timeoutMs: number;
-  readonly concurrency: number;
-  readonly maxWaitMs: number;
-  running: number;
-  readonly waiting: Array<() => void>;
+/** The thread ended, or never started, without an answer about the file. */
+class CertificateReadNoAnswerError extends CertificateReadError {
+  constructor() {
+    super('CertificateReadError', 'the file could not be opened');
+  }
 }
-const lane = (
-  timeoutMs: number,
-  concurrency: number,
-  maxWaitMs: number,
-): Lane => ({ timeoutMs, concurrency, maxWaitMs, running: 0, waiting: [] });
 
+/** A file someone is sending now, never opened before, or a certificate that was accepted before. */
+export type CertificateSource = { readonly uploadedBy: string } | 'stored';
+
+/** Files being sent and stored certificates wait in separate lines: sending never delays issuing. */
 const LANES = {
-  /** A file someone is sending now, never opened before. */
-  upload: lane(10_000, 2, 20_000),
-  /** A certificate that was accepted before. Generous: it only stops a read that hangs. */
-  stored: lane(60_000, 4, 60_000),
+  /** One workspace opens one file at a time and holds part of the line: there is room for the others. */
+  upload: new ReadLane({
+    timeoutMs: 10_000,
+    concurrency: 2,
+    maxWaitMs: 20_000,
+    maxWaiting: 20,
+    perOwner: { concurrency: 1, maxWaiting: 5 },
+  }),
+  /** Generous: it only stops a read that hangs. */
+  stored: new ReadLane({
+    timeoutMs: 60_000,
+    concurrency: 4,
+    maxWaitMs: 60_000,
+  }),
 };
-export type CertificateSource = keyof typeof LANES;
 
 const MAX_HEAP_MB = 128;
 /** Compiled, the worker is a sibling .js file. Under ts-node or Jest it is TypeScript. */
@@ -100,46 +108,28 @@ export async function readCertificate<T extends CertificateReadTask>(
   password: string,
   source: CertificateSource,
 ): Promise<CertificateReadResults[T]> {
-  const line = LANES[source];
-  await enter(line);
+  const stored = source === 'stored';
+  const lane = stored ? LANES.stored : LANES.upload;
+  const leave = await lane.enter(stored ? '' : source.uploadedBy);
+  if (!leave) throw new CertificateReadUnavailableError();
   try {
     return (await runWorker(
       // A copy: a small Buffer is a slice of a pool shared with unrelated data.
       { task, pfx: new Uint8Array(pfx), password },
-      line.timeoutMs,
+      lane.timeoutMs,
     )) as CertificateReadResults[T];
   } catch (error) {
-    if (source === 'stored' && error instanceof CertificateReadTimeoutError)
+    // Only an answer of the thread says something about a certificate that already opened once.
+    if (
+      stored &&
+      (error instanceof CertificateReadTimeoutError ||
+        error instanceof CertificateReadNoAnswerError)
+    )
       throw new CertificateReadUnavailableError();
     throw error;
   } finally {
-    leave(line);
+    leave();
   }
-}
-
-function enter(line: Lane): Promise<void> {
-  if (line.running < line.concurrency) {
-    line.running++;
-    return Promise.resolve();
-  }
-  return new Promise((resolve, reject) => {
-    const proceed = () => {
-      clearTimeout(timer);
-      resolve();
-    };
-    const timer = setTimeout(() => {
-      line.waiting.splice(line.waiting.indexOf(proceed), 1);
-      reject(new CertificateReadUnavailableError());
-    }, line.maxWaitMs);
-    line.waiting.push(proceed);
-  });
-}
-
-/** Hands the place to the next in line, or frees it. */
-function leave(line: Lane): void {
-  const next = line.waiting.shift();
-  if (next) next();
-  else line.running--;
 }
 
 function runWorker(
@@ -147,14 +137,21 @@ function runWorker(
   timeoutMs: number,
 ): Promise<unknown> {
   return new Promise((resolve, reject) => {
-    const worker = new Worker(WORKER_FILE, {
-      name: 'certificate-reader',
-      workerData: request,
-      // Nothing of the process leaks into the thread: no secrets, no preloaded instrumentation.
-      env: {},
-      execArgv: COMPILED ? [] : TYPESCRIPT_LOADERS,
-      resourceLimits: COMPILED ? { maxOldGenerationSizeMb: MAX_HEAP_MB } : {},
-    });
+    let worker: Worker;
+    try {
+      worker = new Worker(WORKER_FILE, {
+        name: 'certificate-reader',
+        workerData: request,
+        // Nothing of the process leaks into the thread: no secrets, no preloaded instrumentation.
+        env: {},
+        execArgv: COMPILED ? [] : TYPESCRIPT_LOADERS,
+        resourceLimits: COMPILED ? { maxOldGenerationSizeMb: MAX_HEAP_MB } : {},
+      });
+    } catch {
+      // The server has no room for another thread: the file was not even looked at.
+      reject(new CertificateReadUnavailableError());
+      return;
+    }
     let finished = false;
     const finish = (settle: () => void) => {
       if (finished) return;
@@ -175,15 +172,7 @@ function runWorker(
       ),
     );
     // The thread died without an answer (out of memory, for instance). Its message is not repeated.
-    const died = () =>
-      finish(() =>
-        reject(
-          new CertificateReadError(
-            'CertificateReadError',
-            'the file could not be opened',
-          ),
-        ),
-      );
+    const died = () => finish(() => reject(new CertificateReadNoAnswerError()));
     worker.once('error', died);
     worker.once('exit', died);
   });

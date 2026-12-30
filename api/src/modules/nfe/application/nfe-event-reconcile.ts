@@ -1,3 +1,4 @@
+import { CertificateReadUnavailableError } from '@/infra/certificate-reader/certificate-reader';
 import { endpointTpEmis } from '@/infra/external/nfe/sefaz/endpoints';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import type {
@@ -100,6 +101,9 @@ export class NfeEventReconcile {
         environment,
       );
     } catch (error) {
+      // The server could not open it now: it counts as one of the looks, so they have an end.
+      if (error instanceof CertificateReadUnavailableError)
+        return this.lookAgain(event, doc, look);
       const problem = certificateProblemOf(error);
       return this.outcomes.rejected(event, doc, problem.code, problem.message);
     }

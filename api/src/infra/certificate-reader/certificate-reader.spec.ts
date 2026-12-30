@@ -20,6 +20,7 @@ jest.setTimeout(60_000);
 
 const PASSWORD = 'senha-ficticia-do-teste';
 const CNPJ = '11222333000181';
+const UPLOAD = { uploadedBy: 'escritorio-ficticio' };
 const parser = new CertificateParserService();
 const plain = makeTestA1({ cnpj: CNPJ, password: PASSWORD }).pfx;
 
@@ -124,7 +125,7 @@ async function whileCountingTurns<T>(work: () => Promise<T>) {
 describe('readCertificate', () => {
   it('opens a usual A1 the same way for every use', async () => {
     const [described, sefaz, nfse] = await Promise.all([
-      parser.readP12(plain, PASSWORD),
+      parser.readP12(plain, PASSWORD, UPLOAD),
       openCertificate(plain, PASSWORD),
       readCertificate('nfse', plain, PASSWORD, 'stored'),
     ]);
@@ -146,7 +147,7 @@ describe('readCertificate', () => {
       { algorithm: 'aes256', count: 600_000 },
     );
     const { outcome, turns } = await whileCountingTurns(() =>
-      parser.readP12(encode(p12), PASSWORD),
+      parser.readP12(encode(p12), PASSWORD, UPLOAD),
     );
     expect(outcome).toMatchObject({ taxId: CNPJ });
     expect(turns).toBeGreaterThan(20);
@@ -169,9 +170,9 @@ describe('readCertificate', () => {
         /iteration count is greater than the maximum/,
       );
       expect(performance.now() - start).toBeLessThan(1_000);
-      await expect(parser.readP12(file, PASSWORD)).rejects.toBeInstanceOf(
-        CertificateInvalidError,
-      );
+      await expect(
+        parser.readP12(file, PASSWORD, UPLOAD),
+      ).rejects.toBeInstanceOf(CertificateInvalidError);
       await expect(openCertificate(file, PASSWORD)).rejects.toBeInstanceOf(
         CertificateLoadError,
       );
@@ -216,7 +217,7 @@ describe('readCertificate', () => {
     );
     const start = performance.now();
     const { outcome, turns } = await whileCountingTurns(() =>
-      parser.readP12(file, PASSWORD),
+      parser.readP12(file, PASSWORD, UPLOAD),
     );
     expect(outcome).toBeInstanceOf(CertificateInvalidError);
     expect((outcome as Error).message).toContain('took too long');
@@ -228,11 +229,12 @@ describe('readCertificate', () => {
     const wrong = 'outra-senha-ficticia';
     const errors = await Promise.all(
       [
-        () => parser.readP12(plain, wrong),
+        () => parser.readP12(plain, wrong, UPLOAD),
         () => openCertificate(plain, wrong),
-        () => checkIcpBrasilChain(plain, wrong),
+        () => checkIcpBrasilChain(plain, wrong, UPLOAD),
         () => readCertificate('nfse', plain, wrong, 'stored'),
-        () => parser.readP12(Buffer.from('nao-e-um-certificado'), wrong),
+        () =>
+          parser.readP12(Buffer.from('nao-e-um-certificado'), wrong, UPLOAD),
       ].map((read) =>
         read().then(
           () => {
@@ -257,7 +259,7 @@ describe('readCertificate', () => {
   });
 
   it('checks the ICP-Brasil chain in the thread too', async () => {
-    await expect(checkIcpBrasilChain(plain, PASSWORD)).rejects.toThrow(
+    await expect(checkIcpBrasilChain(plain, PASSWORD, UPLOAD)).rejects.toThrow(
       /not issued by an ICP-Brasil authority/,
     );
   });

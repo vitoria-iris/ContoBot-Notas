@@ -1,3 +1,5 @@
+import type { LoadedCertificate } from '@/modules/fiscal-core/domain/ports/xml.port';
+import { CertificateReadUnavailableError } from '@/infra/certificate-reader/certificate-reader';
 import { Inject, Injectable } from '@nestjs/common';
 import type {
   NfeConsultResult,
@@ -123,11 +125,22 @@ export class NfeConsultService {
       }
     }
 
-    const certificate = await this.access.certificate(
-      doc.companyId,
-      tenantId,
-      environment,
-    );
+    let certificate: LoadedCertificate;
+    try {
+      certificate = await this.access.certificate(
+        doc.companyId,
+        tenantId,
+        environment,
+      );
+    } catch (error) {
+      // The server could not open it now: it counts as one of the looks, so they have an end.
+      if (
+        mode === 'automatic' &&
+        error instanceof CertificateReadUnavailableError
+      )
+        return this.later(doc, undefined, true, mode);
+      throw error;
+    }
     const ctx = this.access.context(
       uf,
       environment,

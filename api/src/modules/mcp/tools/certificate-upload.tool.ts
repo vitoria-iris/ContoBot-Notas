@@ -1,4 +1,5 @@
 import { HttpException } from '@nestjs/common';
+import { CertificateReadUnavailableError } from '@/infra/certificate-reader/certificate-reader';
 import { formatCnpj } from '@/shared/fiscal/cnpj';
 import { plainToInstance } from 'class-transformer';
 import { IsNotEmpty, IsOptional, IsString, validate } from 'class-validator';
@@ -97,6 +98,10 @@ export function toSafeError(error: unknown): Error {
   if (error instanceof CertificateInvalidError) {
     return new Error('Senha errada ou arquivo inválido.');
   }
+  if (error instanceof CertificateReadUnavailableError)
+    return new Error(
+      'O servidor está ocupado agora e o arquivo não chegou a ser aberto. Tente de novo em alguns segundos.',
+    );
   if (error instanceof CertificateExpiredError) {
     return new Error(`Certificado vencido em ${formatDate(error.validUntil)}.`);
   }

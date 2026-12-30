@@ -1,3 +1,4 @@
+import { CertificateReadUnavailableError } from '@/infra/certificate-reader/certificate-reader';
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import type { SignedNfe } from '@/infra/external/nfe/sefaz/signed-nfe';
 import { runWithTenant } from '@/infra/persistence/typeorm/tenant-context.storage';
@@ -102,6 +103,13 @@ export class NfeInutilizeHandler implements OutboxHandler, OnModuleInit {
         environment,
       );
     } catch (error) {
+      // The server could not open it now: it counts as one of the tries, so they have an end.
+      if (error instanceof CertificateReadUnavailableError)
+        return this.again(
+          inut,
+          attempt,
+          new Date(Date.now() + reconciliationDelayMs(attempt + 1)),
+        );
       const problem = certificateProblemOf(error);
       return this.finish(inut, 'rejected', {
         cStat: problem.code,

@@ -135,6 +135,7 @@ export function createNfeStack(
   const config = new ConfigService({
     NFE_TEST_PROVIDER: 'fake',
     NFE_PRODUCTION_ENABLED: options.production ?? false,
+    outbox: { maxAttempts: 10 },
     fiscalPortal: {
       breakerThreshold: 2,
       breakerMinTenants: 1,
@@ -398,8 +399,8 @@ export function createNfeStack(
     transitions,
     events,
   );
-  const cancelHandler = new NfeCancelHandler(handlers, sender);
-  const correctHandler = new NfeCorrectHandler(handlers, sender);
+  const cancelHandler = new NfeCancelHandler(handlers, sender, config);
+  const correctHandler = new NfeCorrectHandler(handlers, sender, config);
   const inutilizeService = new NfeInutilizeService(
     eventContext,
     access,

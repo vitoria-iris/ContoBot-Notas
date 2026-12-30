@@ -266,7 +266,9 @@ describe('CertificateService', () => {
 
       expect(result.companyId).toBe(companyId);
       expect(result.status).toBe('active');
-      expect(mockParser.readP12).toHaveBeenCalledWith(p12Buffer, 'password');
+      expect(mockParser.readP12).toHaveBeenCalledWith(p12Buffer, 'password', {
+        uploadedBy: tenantId,
+      });
       expect(mockEncryptor.encrypt).toHaveBeenCalled();
       expect(mockRepo.save).toHaveBeenCalled();
     });
