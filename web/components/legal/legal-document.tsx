@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { ContoBotWordmark } from "@/components/ui/contobot-logo";
+import { withCompany } from "@/lib/company";
 import { pageMetadata } from "@/lib/seo";
 
 type LegalNamespace = "Terms" | "Privacy" | "Dpa";
@@ -28,7 +29,7 @@ export async function legalMetadata(
     locale,
     path: `/${slug}`,
     title: t("title"),
-    description: t("description"),
+    description: withCompany(t.raw("description") as string),
   });
 }
 
@@ -59,7 +60,7 @@ export async function LegalDocument({
         </span>
         <h1 className="text-[32px] font-semibold tracking-[-0.03em] mb-2">{t("title")}</h1>
         <p className="text-[15px] text-text-3 mb-3">{t("effectiveDate")}</p>
-        <p className="text-[14.5px] text-text-2 leading-[1.65] mb-6">{t("description")}</p>
+        <p className="text-[14.5px] text-text-2 leading-[1.65] mb-6">{withCompany(t.raw("description") as string)}</p>
         <nav aria-label={legal("navigation")} className="flex flex-wrap gap-x-5 gap-y-2 text-[13px] mb-10">
           {documents.map((document) => (
             <Link
@@ -78,8 +79,8 @@ export async function LegalDocument({
         <div className="flex flex-col gap-8">
           {Object.entries(sections).map(([key, section]) => (
             <section key={key} aria-labelledby={`section-${key}`}>
-              <h2 id={`section-${key}`} className="text-[15px] font-semibold mb-2">{section.title}</h2>
-              <p className="text-[14.5px] text-text-2 leading-[1.65]">{section.content}</p>
+              <h2 id={`section-${key}`} className="text-[15px] font-semibold mb-2">{withCompany(section.title)}</h2>
+              <p className="text-[14.5px] text-text-2 leading-[1.65]">{withCompany(section.content)}</p>
             </section>
           ))}
         </div>
