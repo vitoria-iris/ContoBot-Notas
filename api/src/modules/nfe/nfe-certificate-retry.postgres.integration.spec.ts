@@ -1,6 +1,9 @@
 import { CertificateReadUnavailableError } from '@/infra/certificate-reader/certificate-reader';
 import { CertificateLoadError } from '@/infra/external/nfe/sefaz/certificate-loader';
+import { CertificateNotFoundError } from '@/modules/certificate/domain/errors';
+import { certificateUploaded } from '@/shared/events/certificate-uploaded.events';
 import type { OutboxMessage } from '@/modules/invoice/domain/outbox-message';
+import { makeTestA1 } from '../../../test/fixtures/nfe/test-a1';
 import { MAX_EVENT_LOOKS } from './application/nfe-event-reconcile';
 import { NfeSefazAccess } from './application/nfe-sefaz-access';
 import {
@@ -13,6 +16,20 @@ import { createNfeStack, type NfeStack } from './testing/nfe-stack';
 const REASON = 'Cancelamento por erro na digitação do pedido';
 /** The `outbox.maxAttempts` of the stack: the relay does not deliver a message again after it. */
 const MAX_ATTEMPTS = 10;
+
+/** Only the clock is replaced: PostgreSQL needs the real timers. */
+const REAL_TIMERS = [
+  'hrtime',
+  'nextTick',
+  'performance',
+  'queueMicrotask',
+  'setImmediate',
+  'clearImmediate',
+  'setInterval',
+  'clearInterval',
+  'setTimeout',
+  'clearTimeout',
+] as const;
 
 function deferred<T>() {
   let resolve!: (value: T) => void;
@@ -267,11 +284,129 @@ describePostgres('NF-e and NFC-e when a certificate cannot be opened', () => {
       expect(await s.messages('nfe.emit', id)).toHaveLength(1);
     });
 
-    it('still refuses at once a certificate that is really unusable', async () => {
-      const id = await offline();
-      certificate.mockRejectedValue(new CertificateLoadError('expired'));
-      await s.emit.handle(await newest('nfe.emit', id));
-      expect((await s.row(id)).status).toBe('rejected');
+    describe('without a valid certificate', () => {
+      const uploaded = () =>
+        s.certificateResume.handle(
+          certificateUploaded(h.tenantId, h.companyId, 'test'),
+        );
+      const toAuthorized = () =>
+        s.deliveries.filter((d) => d.eventType === 'nfce.document.authorized');
+
+      it.each([
+        ['is expired', new CertificateLoadError('expired'), 'UNUSABLE'],
+        ['is missing', new CertificateNotFoundError('none'), 'NOT_FOUND'],
+      ])(
+        'waits when the certificate %s, says why, and sends the same note when a new one arrives',
+        async (_, error, code) => {
+          const id = await offline();
+          const { access_key: key, signed_xml: xml } = await s.row(id);
+          certificate.mockRejectedValue(error);
+          await s.emit.handle(await newest('nfe.emit', id));
+          expect(await s.row(id)).toMatchObject({
+            status: 'contingency_pending',
+            last_error_type: 'configuration',
+            last_error_code: `CERTIFICATE_${code}`,
+          });
+
+          certificate.mockRestore();
+          await uploaded();
+          const resumed = await newest('nfe.emit', id);
+          expect(resumed.availableAt.getTime()).toBeLessThanOrEqual(Date.now());
+          const sent: string[] = [];
+          s.hooks.beforeIssue = (d) => void sent.push(d.signedXml);
+          const before = toAuthorized().length;
+          await s.dispatch('nfe.emit', id);
+          expect(sent).toEqual([xml]);
+          expect(await s.row(id)).toMatchObject({
+            status: 'authorized',
+            access_key: key,
+            last_error_code: null,
+          });
+          expect(toAuthorized()).toHaveLength(before + 1);
+        },
+      );
+
+      it('looks again by itself, in a single line, and never gives the note up', async () => {
+        const start = Date.now();
+        const id = await offline();
+        certificate.mockRejectedValue(new CertificateLoadError('expired'));
+        const first = await newest('nfe.emit', id);
+        jest.useFakeTimers({ now: start, doNotFake: [...REAL_TIMERS] });
+        try {
+          await s.emit.handle(first);
+          for (let look = 2; Date.now() - start < 9 * 24 * HOUR; look++) {
+            // Delivered again, or resumed too early: no second line of looks.
+            await s.emit.handle(first);
+            expect(await s.messages('nfe.emit', id)).toHaveLength(look);
+            const next = await newest('nfe.emit', id);
+            expect(next.availableAt.getTime()).toBeGreaterThan(Date.now());
+            jest.setSystemTime(next.availableAt);
+            await s.emit.handle(next);
+          }
+          expect((await s.row(id)).status).toBe('contingency_pending');
+          expect((await s.messages('nfe.emit', id)).length).toBeLessThan(150);
+          certificate.mockRestore();
+          const last = await newest('nfe.emit', id);
+          jest.setSystemTime(last.availableAt);
+          await s.emit.handle(last);
+          expect((await s.row(id)).status).toBe('authorized');
+        } finally {
+          jest.useRealTimers();
+        }
+      }, 60_000);
+
+      it('still warns about the deadline', async () => {
+        const id = await offline(21);
+        certificate.mockRejectedValue(new CertificateLoadError('expired'));
+        await s.emit.handle(await newest('nfe.emit', id));
+        await s.alertHandler.process(id, h.tenantId, 'test');
+        expect(
+          s.deliveries.filter(
+            (d) =>
+              d.eventType === 'nfce.contingency.deadline_near' &&
+              d.data.documentId === id,
+          ),
+        ).toHaveLength(1);
+      });
+
+      it('asks the account for the certificate, for a live note', async () => {
+        const live = createNfeStack(h, {
+          production: true,
+          certificate: makeTestA1({
+            cnpj: '11222333000181',
+            password: 'senha-ficticia',
+          }),
+        });
+        const id = await live.issueNfceOffline('FAKE-100', 'live');
+        certificate.mockRejectedValue(new CertificateLoadError('expired'));
+        await live.emit.process(id, h.tenantId, 'live');
+        expect((await live.row(id)).status).toBe('contingency_pending');
+        expect(live.noticeSpy).toHaveBeenCalledWith(
+          expect.objectContaining({
+            tenantId: h.tenantId,
+            notice: {
+              kind: 'certificate-needed',
+              companyId: h.liveCompanyId,
+              companyName: 'Empresa Teste',
+            },
+          }),
+        );
+        expect(s.noticeSpy).not.toHaveBeenCalled();
+      });
+
+      it('resumes only what waits for a certificate, of that company and environment', async () => {
+        const other = await offline();
+        const id = await offline();
+        certificate.mockRejectedValue(new CertificateLoadError('expired'));
+        await s.emit.handle(await newest('nfe.emit', id));
+        await s.certificateResume.handle(
+          certificateUploaded(h.tenantId, h.liveCompanyId, 'live'),
+        );
+        expect(await s.messages('nfe.emit', id)).toHaveLength(2);
+        await uploaded();
+        expect(await s.messages('nfe.emit', id)).toHaveLength(3);
+        expect(await s.messages('nfe.emit', other)).toHaveLength(1);
+      });
     });
   });
 

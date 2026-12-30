@@ -19,6 +19,7 @@ import {
   accountantPackageTooLargeEmail,
   apiKeyCreatedEmail,
   certificateExpiringEmail,
+  certificateNeededEmail,
   integrationSaleNeedsAttentionEmail,
   integrationSalesDigestEmail,
   invoiceBlockedOnPortalEmail,
@@ -397,8 +398,20 @@ export class AccountNoticeListener {
           number: notice.number,
           deadline: `${notice.deadlineAt.toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })} (Brasília)`,
           documentUrl: this.page(`nfe/${notice.documentId}`),
+          needsCertificate: notice.needsCertificate,
         });
         to = await this.recipients.ownerEmailsFor(tenantId);
+        break;
+      }
+      case 'certificate-needed': {
+        // Every note that waits asks again: one e-mail for the company, and a reminder some days later.
+        const key = `certificate-needed:${notice.companyId}`;
+        if (!(await this.once(key, 3 * DAY_MS, held))) return;
+        message = certificateNeededEmail({
+          companyName: notice.companyName,
+          certificateUrl: this.page(`companies/${notice.companyId}`),
+        });
+        to = await this.recipients.emailsFor(tenantId);
         break;
       }
       case 'invoice-blocked-on-portal': {

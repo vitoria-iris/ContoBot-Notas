@@ -118,6 +118,10 @@ Antes de liberar em produção, na homologação de SP:
 5. **Alerta de 20 h.** O webhook `nfce.contingency.deadline_near` sai uma vez, 20 h depois do `dhCont`, só
    para nota que ainda não foi transmitida. O e-mail ao dono da conta sai só em produção.
 
+6. **Sem certificado válido.** A nota off-line continua `contingency_pending`, com `lastError` do tipo
+   `configuration`, e o e-mail pedindo o certificado sai na hora (só em produção). Cadastrar o certificado
+   novo transmite o mesmo XML; sem isso, a Corvo continua tentando sozinha, com intervalo maior.
+
 Quem decide ligar a opção automática é a empresa (painel, "Emitir em contingência off-line automaticamente"):
 a nota já está com o consumidor e pode ser rejeitada depois.
 

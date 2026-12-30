@@ -1,6 +1,12 @@
 import { CertificateReadUnavailableError } from '@/infra/certificate-reader/certificate-reader';
 import { isLastTry } from '@/modules/invoice/application/outbox-last-try';
-import { Inject, Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import {
+  Inject,
+  Injectable,
+  Logger,
+  OnModuleInit,
+  Optional,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { endpointTpEmis } from '@/infra/external/nfe/sefaz/endpoints';
 import { nfceUrlsFor } from '@/infra/external/nfe/sefaz/nfce-urls';
@@ -10,6 +16,9 @@ import type {
   SignedNfe,
 } from '@/infra/external/nfe/sefaz/signed-nfe';
 import type { GatewayOutcome } from '@/modules/fiscal-core/domain/gateway-outcome';
+import type { Company } from '@/modules/company/domain/company';
+import { accountNotice } from '@/shared/events/account-notice.events';
+import { ApplicationEventBus } from '@/shared/events/application-event-bus';
 import { CompanyService } from '@/modules/company/application/company.service';
 import { ICompanyNfeSettingsRepository } from '@/modules/company/domain/company-nfe-settings.repository';
 import { FiscalDocumentRegistry } from '@/modules/fiscal-core/application/fiscal-document.registry';
@@ -45,6 +54,8 @@ import {
   CERTIFICATE_NOT_OPENED,
   certificateProblemOf,
   isCertificateProblem,
+  offlineCertificateRetryAt,
+  type CertificateProblem,
 } from './nfe-event-context';
 import { nfeIssuerOf, nfeRespTec, nfeVerProc } from './nfe-issuer';
 import { emitRetryMessage, reconcileMessage } from './nfe-messages';
@@ -59,6 +70,8 @@ import { NfeTransitionService, gatewayTypeOf } from './nfe-transition.service';
 
 /** After this long without an answer from an open breaker, the job waits instead of failing. */
 const RETRY_DELAY_MS = 60_000;
+/** A note that waits for a certificate for longer than this no longer reminds the account. */
+const CERTIFICATE_REMINDERS_MS = 30 * 24 * 3_600_000;
 
 /**
  * Emits one NF-e or NFC-e (outbox `nfe.emit`; the model is the document's).
@@ -97,6 +110,7 @@ export class NfeEmitHandler implements OutboxHandler, OnModuleInit {
     private readonly breaker: FiscalPortalBreaker,
     private readonly config: ConfigService,
     private readonly contingency: TypeormNfeContingencyStates,
+    @Optional() private readonly eventBus?: ApplicationEventBus,
   ) {}
 
   onModuleInit(): void {
@@ -163,7 +177,7 @@ export class NfeEmitHandler implements OutboxHandler, OnModuleInit {
         model,
       );
     } catch (error) {
-      // An off-line NFC-e is with the consumer: only a problem of the certificate itself refuses it.
+      // An off-line NFC-e is with the consumer: it waits, whoever has to solve the problem.
       const offline = doc.toSnapshot().tpEmis === 9;
       if (
         error instanceof CertificateReadUnavailableError ||
@@ -180,10 +194,16 @@ export class NfeEmitHandler implements OutboxHandler, OnModuleInit {
                 'Não conseguimos abrir o certificado digital agora, por uma falha nossa. A nota não foi enviada; envie de novo.',
             });
       }
+      const problem = certificateProblemOf(error);
+      if (offline) {
+        this.askForCertificate(doc, company);
+        if (doc.toSnapshot().transmittedAt === null)
+          return this.waitForCertificate(doc, problem);
+      }
       // No usable certificate: the customer has to fix the company (the credit is refunded).
       return this.endWithoutSending(doc, {
         type: 'configuration',
-        ...certificateProblemOf(error),
+        ...problem,
       });
     }
 
@@ -451,6 +471,54 @@ export class NfeEmitHandler implements OutboxHandler, OnModuleInit {
     await this.transitions.apply(keyOf(doc), 'rejected', {
       from: ['processing'],
       change: (d) => d.recordError(error),
+    });
+  }
+
+  /** Tells the account that a note waits for a certificate. The listener does not repeat itself. */
+  private askForCertificate(doc: NfeDocument, company: Company): void {
+    // E-mails are for live activity only, like every other account notice.
+    if (doc.environment !== 'live') return;
+    const { contingencyAt, createdAt } = doc.toSnapshot();
+    const waited = Date.now() - (contingencyAt ?? createdAt).getTime();
+    if (waited >= CERTIFICATE_REMINDERS_MS) return;
+    this.eventBus?.publishBestEffort(
+      accountNotice(doc.tenantId, {
+        kind: 'certificate-needed',
+        companyId: doc.companyId,
+        companyName: company.tradeName ?? company.legalName,
+      }),
+    );
+  }
+
+  /**
+   * An off-line NFC-e that was never sent and has no certificate to be sent with: it stays
+   * `contingency_pending`, with the reason, until there is one (`NfeCertificateResumeListener`).
+   */
+  private async waitForCertificate(
+    doc: NfeDocument,
+    problem: CertificateProblem,
+  ): Promise<void> {
+    const s = doc.toSnapshot();
+    const now = new Date();
+    const at = offlineCertificateRetryAt(s.contingencyAt ?? s.createdAt, now);
+    // Filled under the lock: a note that moved on meanwhile gets no other send.
+    const messages: NewOutboxMessage[] = [];
+    await this.transitions.touch(keyOf(doc), {
+      change: (locked) => {
+        if (locked.status !== 'contingency_pending') return;
+        locked.recordError({
+          type: 'configuration',
+          code: problem.code,
+          message:
+            'A nota já está com o consumidor e ainda não foi enviada à SEFAZ: falta um certificado digital válido da empresa. Envie o certificado e a nota será transmitida.',
+        });
+        // Another message is already due later: one line of looks is enough.
+        const due = locked.toSnapshot().nextCheckAt;
+        if (due && due > now) return;
+        locked.scheduleCheck(at);
+        messages.push(emitRetryMessage(locked, at));
+      },
+      messages,
     });
   }
 

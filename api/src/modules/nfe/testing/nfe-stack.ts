@@ -57,6 +57,7 @@ import { NfeInutilizeHandler } from '../application/nfe-inutilize.handler';
 import { NfeInutilizeService } from '../application/nfe-inutilize.service';
 import { NfeTimelineService } from '../application/nfe-timeline.service';
 import { NfeEmitHandler } from '../application/nfe-emit.handler';
+import { NfeCertificateResumeListener } from '../application/nfe-certificate-resume.listener';
 import { NfeIntakeService } from '../application/nfe-intake.service';
 import { NfeOutcomeService } from '../application/nfe-outcome.service';
 import { NfePreparation } from '../application/nfe-preparation.service';
@@ -342,6 +343,7 @@ export function createNfeStack(
     breaker,
     config,
     contingencyStates,
+    { publishBestEffort: noticeSpy } as never,
   );
   const consult = new NfeConsultService(
     documents,
@@ -417,6 +419,11 @@ export function createNfeStack(
     access,
     breaker,
     publisher,
+    outbox,
+    h.unitOfWork,
+  );
+  const certificateResume = new NfeCertificateResumeListener(
+    documents,
     outbox,
     h.unitOfWork,
   );
@@ -684,13 +691,14 @@ export function createNfeStack(
     correctHandler,
     inutilizeService,
     inutilizeHandler,
+    certificateResume,
     timeline,
     consult,
     intake,
     nfceIntake,
     nfceOffline,
     alertHandler,
-    /** The account notices the alert handler published (e-mail to the owner). */
+    /** The account notices the handlers published (e-mails to the account). */
     noticeSpy,
     situation,
     nfcePreparation,

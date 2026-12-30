@@ -1,5 +1,6 @@
 import type { NewOutboxMessage } from '@/modules/invoice/domain/outbox-message';
 import type { NfeDocument } from '../domain/nfe-document';
+import type { NfeQueueRef } from '../domain/nfe-document.repository';
 import {
   NFCE_CONTINGENCY_ALERT,
   NFE_CANCEL,
@@ -36,7 +37,7 @@ export function cancellationHint(
 }
 
 function base(
-  doc: NfeDocument,
+  doc: Omit<NfeQueueRef, 'attempt'>,
   type: string,
   dedupeKey: string,
   availableAt?: Date,
@@ -91,7 +92,7 @@ export function contingencyAlertMessage(
 
 /** The same attempt again, once the authority answers (never a new key: nothing was sent). */
 export function emitRetryMessage(
-  doc: NfeDocument,
+  doc: NfeQueueRef,
   availableAt: Date,
 ): NewOutboxMessage {
   return base(

@@ -15,6 +15,7 @@ import type { NfeDocument, NfeHistoryEntry } from '../domain/nfe-document';
 import {
   INfeDocumentRepository,
   type ListNfeFilters,
+  type NfeQueueRef,
   type NfeReviewRef,
 } from '../domain/nfe-document.repository';
 import type { NfeStatus } from '../domain/nfe-status';
@@ -239,6 +240,32 @@ export class TypeOrmNfeDocumentRepository implements INfeDocumentRepository {
           .limit(limit)
           .getRawMany<NfeReviewRef>()
       );
+    });
+  }
+
+  async findOfflineWaiting(
+    companyId: string,
+    tenantId: string,
+    environment: ExecutionEnvironment,
+    errorCodes: string[],
+  ): Promise<NfeQueueRef[]> {
+    return runWithTenant(tenantId, async () => {
+      requireTenantId(tenantId);
+      return this.documents
+        .createQueryBuilder('doc')
+        .select('doc.id', 'id')
+        .addSelect('doc.tenant_id', 'tenantId')
+        .addSelect('doc.company_id', 'companyId')
+        .addSelect('doc.environment', 'environment')
+        .addSelect('doc.attempt', 'attempt')
+        .where(
+          `doc.tenant_id = :tenantId AND doc.company_id = :companyId
+           AND doc.environment = :environment AND doc.status = 'contingency_pending'
+           AND doc.last_error_code IN (:...errorCodes)`,
+          { tenantId, companyId, environment, errorCodes },
+        )
+        .orderBy('doc.created_at', 'ASC')
+        .getRawMany<NfeQueueRef>();
     });
   }
 

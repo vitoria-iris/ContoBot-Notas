@@ -22,6 +22,12 @@ export interface NfeReviewRef {
   reviewSince: Date | null;
 }
 
+/** What a message to the worker needs to know about a document. */
+export type NfeQueueRef = Pick<
+  NfeDocument,
+  'id' | 'tenantId' | 'companyId' | 'environment' | 'attempt'
+>;
+
 export abstract class INfeDocumentRepository {
   abstract insert(document: NfeDocument): Promise<void>;
   /** Writes the document row (items are immutable once inserted). */
@@ -60,6 +66,13 @@ export abstract class INfeDocumentRepository {
     limit: number,
     age?: 'recent' | 'old',
   ): Promise<NfeReviewRef[]>;
+  /** NFC-e of the company issued off-line, not sent yet, whose last error is one of `errorCodes`. */
+  abstract findOfflineWaiting(
+    companyId: string,
+    tenantId: string,
+    environment: ExecutionEnvironment,
+    errorCodes: string[],
+  ): Promise<NfeQueueRef[]>;
   abstract appendHistory(entry: NfeHistoryEntry): Promise<void>;
   abstract history(
     documentId: string,

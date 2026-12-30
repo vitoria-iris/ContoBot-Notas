@@ -76,6 +76,23 @@ export function certificateRetryAt(
   return new Date(now.getTime() + pause);
 }
 
+const HOUR_MS = 60 * MINUTE_MS;
+
+/**
+ * When to look again for a certificate to send an off-line NFC-e, which waits for as long as it
+ * takes: the consumer already has it. A new certificate sends it at once; this only covers the case
+ * where that notice is lost, so after the first day the looks are far apart.
+ */
+export function offlineCertificateRetryAt(
+  since: Date,
+  now: Date = new Date(),
+): Date {
+  const waited = now.getTime() - since.getTime();
+  const longest = waited < 24 * HOUR_MS ? 30 * MINUTE_MS : 3 * HOUR_MS;
+  const pause = Math.min(longest, Math.max(2 * MINUTE_MS, waited));
+  return new Date(now.getTime() + pause);
+}
+
 /**
  * What every fiscal event needs about the company: the issuer data (CNPJ, UF), the certificate
  * (decrypted in memory for one operation, never logged or queued) and the homologation-only gate.
