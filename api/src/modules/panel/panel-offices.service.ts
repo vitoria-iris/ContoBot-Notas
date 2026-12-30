@@ -29,7 +29,9 @@ export class PanelOfficesService {
 
   async list() {
     const month = panelMonth();
-    return (await this.offices.list()).map((row) => this.present(row, month));
+    return (await this.offices.list(month)).map((row) =>
+      this.present(row, month),
+    );
   }
 
   private present(row: PanelOfficeSummary, month: string) {

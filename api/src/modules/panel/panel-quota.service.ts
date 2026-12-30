@@ -35,8 +35,15 @@ export class PanelQuotaService {
     );
   }
 
-  /** The month under way, or the one that starts later when `month` (YYYY-MM) says so. */
-  async status(tenantId: string, month = panelMonth()): Promise<PanelStatus> {
+  /**
+   * The month under way, or a later one when `month` says so (both YYYY-MM). The clock is read once:
+   * the limit and the count are always of the same month, even if it turns in between.
+   */
+  async status(
+    tenantId: string,
+    thisMonth = panelMonth(),
+    month = thisMonth,
+  ): Promise<PanelStatus> {
     const office = await this.offices.find(tenantId);
     const quota = panelQuota(office, month);
     if (quota.limit === null)
@@ -48,9 +55,9 @@ export class PanelQuotaService {
         warning: null,
       };
     const used =
-      month > panelMonth()
+      month > thisMonth
         ? await this.offices.usedAhead(tenantId, month)
-        : await this.offices.used(tenantId);
+        : await this.offices.used(tenantId, thisMonth);
     return {
       ...quota,
       planName: office?.planName ?? null,

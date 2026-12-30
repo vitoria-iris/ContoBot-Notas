@@ -15,8 +15,9 @@ const WARNING_DELAY_MS = 3_000;
  * once cannot both take the last place. Nothing else asks: reading, downloading and cancelling
  * never stop. A workspace no panel manages is unlimited, as before.
  *
- * A note scheduled for a later month takes a place in that month, not in this one. It is asked only
- * once, when accepted: a note already scheduled is never refused later because of the limit.
+ * A note with a release date in a later month takes a place in that month, not in this one. It is
+ * asked only once, when accepted. This is not what SCHEDULE and RECURRING do: they save a schedule,
+ * which does not pass here, and each run brings a note of its own day.
  */
 @Injectable()
 export class PanelBillingUsageService extends NoopBillingUsageService {
@@ -36,10 +37,12 @@ export class PanelBillingUsageService extends NoopBillingUsageService {
     scheduledFor?: Date | null,
   ): Promise<string | null> {
     if (!tenantId) throw new Error('reserve needs the tenant');
+    // Read once, with the lock already held: the limit and the count below use this same month.
     const thisMonth = panelMonth();
-    const month = scheduledFor ? panelMonth(scheduledFor) : thisMonth;
-    const ahead = month > thisMonth;
-    const status = await this.quota.status(tenantId, ahead ? month : thisMonth);
+    const scheduled = scheduledFor ? panelMonth(scheduledFor) : thisMonth;
+    const ahead = scheduled > thisMonth;
+    const month = ahead ? scheduled : thisMonth;
+    const status = await this.quota.status(tenantId, thisMonth, month);
     if (status.limit === null) return null;
     if (status.access === 'paused')
       throw new BillingRuleError(

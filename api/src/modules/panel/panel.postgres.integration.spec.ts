@@ -143,7 +143,7 @@ describePostgres('panel quota on PostgreSQL', () => {
     await product('authorized', 65);
     await product('rejected', 55);
     await note({ tenantId: other });
-    expect(await offices.used(h.tenantId)).toEqual({
+    expect(await offices.used(h.tenantId, panelMonth())).toEqual({
       authorized: 4,
       pending: 2,
     });
@@ -158,23 +158,23 @@ describePostgres('panel quota on PostgreSQL', () => {
       );
     await note({ status: 'manual_review', authorizedAt: null });
     await product('manual_review', 55);
-    expect((await offices.used(h.tenantId)).pending).toBe(2);
+    expect((await offices.used(h.tenantId, panelMonth())).pending).toBe(2);
     await expect(reserve()).rejects.toMatchObject({
       code: 'monthly_limit_exceeded',
     });
     await old('nfse_invoices', 'manual_review');
     await old('nfe_documents', 'manual_review');
-    expect((await offices.used(h.tenantId)).pending).toBe(0);
+    expect((await offices.used(h.tenantId, panelMonth())).pending).toBe(0);
     await expect(reserve()).resolves.toBeNull();
     // Created long ago but scheduled for this month: it was sent this month.
     await h.admin.query(
       `UPDATE "${h.schema}".nfse_invoices SET scheduled_for = now()`,
     );
-    expect((await offices.used(h.tenantId)).pending).toBe(1);
+    expect((await offices.used(h.tenantId, panelMonth())).pending).toBe(1);
     // Still being processed: the government may authorize it at any time, so it keeps its place.
     await note({ status: 'processing', authorizedAt: null });
     await old('nfse_invoices', 'processing');
-    expect((await offices.used(h.tenantId)).pending).toBe(2);
+    expect((await offices.used(h.tenantId, panelMonth())).pending).toBe(2);
   });
 
   it('gives the place back when a note is refused', async () => {
@@ -200,7 +200,77 @@ describePostgres('panel quota on PostgreSQL', () => {
       });
     const results = await Promise.allSettled([issue(), issue(), issue()]);
     expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
-    expect((await offices.used(h.tenantId)).pending).toBe(1);
+    expect((await offices.used(h.tenantId, panelMonth())).pending).toBe(1);
+  });
+
+  describe('when the month turns during a request', () => {
+    const limitReached = { code: 'monthly_limit_exceeded' };
+    /** Only `Date` moves. PostgreSQL stays in the month in which the transaction started. */
+    const turnTheMonth = () =>
+      jest.useFakeTimers({
+        now: inMonth(1),
+        doNotFake: [
+          'hrtime',
+          'nextTick',
+          'performance',
+          'queueMicrotask',
+          'setImmediate',
+          'clearImmediate',
+          'setInterval',
+          'clearInterval',
+          'setTimeout',
+          'clearTimeout',
+        ],
+      });
+    const fillNextMonth = async () => {
+      await plan(2);
+      await accept(inMonth(1));
+      await accept(inMonth(1));
+    };
+    afterEach(() => {
+      jest.useRealTimers();
+      jest.restoreAllMocks();
+    });
+
+    it('counts the new month for a request that waited for its turn across midnight', async () => {
+      await fillNextMonth();
+      const scheduledFor = inMonth(1);
+      let release = () => {};
+      let locked = () => {};
+      const holding = new Promise<void>((done) => (locked = done));
+      const first = billing.locked(h.tenantId, async () => {
+        locked();
+        await new Promise<void>((done) => (release = done));
+      });
+      await holding;
+      const waiting = Promise.allSettled([accept(), accept(scheduledFor)]);
+      await new Promise((done) => setTimeout(done, 300));
+      turnTheMonth();
+      release();
+      await first;
+      for (const result of await waiting)
+        expect(result).toMatchObject({
+          status: 'rejected',
+          reason: limitReached,
+        });
+    });
+
+    it('keeps one month for the limit and the count when it turns between them', async () => {
+      await fillNextMonth();
+      const scheduledFor = inMonth(1);
+      const reader = new PanelOfficesRepository(h.helper);
+      jest.spyOn(offices, 'find').mockImplementation(async (tenantId) => {
+        const office = await reader.find(tenantId);
+        turnTheMonth();
+        return office;
+      });
+      await expect(reserve(h.tenantId, scheduledFor)).rejects.toMatchObject(
+        limitReached,
+      );
+      jest.useRealTimers();
+      // Accepted while this month was still under way, and this month has room.
+      await expect(reserve()).resolves.toBeNull();
+    });
   });
 
   describe('notes scheduled for the next month', () => {
@@ -215,7 +285,7 @@ describePostgres('panel quota on PostgreSQL', () => {
         message: `As 2 notas de ${panelMonth(inMonth(1)).split('-').reverse().join('/')} já foram agendadas.`,
       });
       // This month is still whole, and so is the one after.
-      expect(await offices.used(h.tenantId)).toEqual({
+      expect(await offices.used(h.tenantId, panelMonth())).toEqual({
         authorized: 0,
         pending: 0,
       });
@@ -247,11 +317,11 @@ describePostgres('panel quota on PostgreSQL', () => {
       await plan(1);
       const lastMinute = new Date(inMonth(1, 1, 3).getTime() - 60_000); // 23:59 of the last day
       await accept(lastMinute);
-      expect((await offices.used(h.tenantId)).pending).toBe(1);
+      expect((await offices.used(h.tenantId, panelMonth())).pending).toBe(1);
       await expect(accept()).rejects.toMatchObject(limitReached);
       await accept(inMonth(1, 1, 3)); // 00:00 of day 1
       await expect(accept(inMonth(1))).rejects.toMatchObject(limitReached);
-      expect((await offices.used(h.tenantId)).pending).toBe(1);
+      expect((await offices.used(h.tenantId, panelMonth())).pending).toBe(1);
     });
 
     it('gives the place back when the scheduled note is cancelled or refused', async () => {
@@ -434,7 +504,7 @@ describePostgres('panel quota on PostgreSQL', () => {
     await plan(5);
     await note();
     await note({ tenantId: other });
-    const rows = await offices.list();
+    const rows = await offices.list(panelMonth());
     expect(rows).toHaveLength(2);
     expect(rows.find((r) => r.id === h.tenantId)).toMatchObject({
       authorized: 1,
