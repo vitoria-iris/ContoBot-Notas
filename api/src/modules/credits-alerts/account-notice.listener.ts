@@ -25,6 +25,7 @@ import {
   invoiceCancelledOnPortalEmail,
   invoiceRejectedByTakerEmail,
   nfceContingencyDeadlineEmail,
+  nfeEventUnconfirmedEmail,
   creditsAddedEmail,
   planActivatedEmail,
   creditsExhaustedEmail,
@@ -359,6 +360,19 @@ export class AccountNoticeListener {
           companyUrl: this.page(`companies/${notice.companyId}`),
         });
         to = await this.recipients.ownerEmailsFor(tenantId);
+        break;
+      }
+      case 'nfe-event-unconfirmed': {
+        // The looks go on and ask again each time: one e-mail for each request.
+        const key = `nfe:event-unconfirmed:${notice.eventId}`;
+        if (!(await this.once(key, 40 * DAY_MS, held))) return;
+        message = nfeEventUnconfirmedEmail({
+          model: notice.model,
+          number: notice.number,
+          request: notice.request,
+          documentUrl: this.page(`nfe/${notice.documentId}`),
+        });
+        to = await this.recipients.emailsFor(tenantId);
         break;
       }
       case 'invoice-cancelled-on-portal': {

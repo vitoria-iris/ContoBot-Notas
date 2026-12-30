@@ -99,6 +99,17 @@ describe("NF-e detail", () => {
     await screen.findByText(/We asked the SEFAZ to check/);
   });
 
+  it("offers to check a request without an answer only when the API says it can be checked", async () => {
+    const letter = { kind: "event", at: "2026-11-26T12:10:00.000Z", status: "pending_check", from: null, tpEvento: "110110", sequence: 1, eventId: "e1", cStat: null, xMotivo: null };
+    mocks.events.mockResolvedValue([letter]);
+    await renderPage();
+    expect(button("Check with the SEFAZ")).toBeNull();
+    cleanup();
+    mocks.events.mockResolvedValue([{ ...letter, canSync: true }]);
+    await renderPage();
+    expect(button("Check with the SEFAZ")).toBeTruthy();
+  });
+
   it("cancel asks for 15 to 255 characters before sending", async () => {
     mocks.cancel.mockResolvedValue(nfe({ status: "cancelling" }));
     await renderPage();

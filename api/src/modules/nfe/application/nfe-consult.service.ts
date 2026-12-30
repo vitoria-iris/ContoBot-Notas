@@ -21,6 +21,7 @@ import { INfeDocumentRepository } from '../domain/nfe-document.repository';
 import type { NfeStatus } from '../domain/nfe-status';
 import { nfeInvalidState, nfeNotFound } from './nfe-errors';
 import { endpointTpEmis } from '@/infra/external/nfe/sefaz/endpoints';
+import { NfeEventReconcile } from './nfe-event-reconcile';
 import { nfeIssuerOf } from './nfe-issuer';
 import { reconcileMessage } from './nfe-messages';
 import {
@@ -72,6 +73,7 @@ export class NfeConsultService {
     private readonly transitions: NfeTransitionService,
     private readonly outcomes: NfeOutcomeService,
     private readonly breaker: FiscalPortalBreaker,
+    private readonly eventReconcile: NfeEventReconcile,
   ) {}
 
   async sync(
@@ -83,12 +85,22 @@ export class NfeConsultService {
     const doc = await this.documents.findById(id, tenantId, environment);
     if (!doc) throw nfeNotFound();
     const status = doc.status;
+    if (
+      mode === 'manual' &&
+      (status === 'cancelling' || status === 'authorized')
+    )
+      await this.checkEvents(doc);
     // A note that went back to authorized after a refused cancellation: has the SEFAZ cancelled it?
     if (status === 'authorized' && mode === 'manual')
       return this.recheckCancelled(doc, tenantId, environment);
     if (status !== 'reconciliation_required' && status !== 'manual_review') {
       // Asked by hand about a note that is already settled: the answer is the note itself.
-      if (mode === 'automatic' || SETTLED.includes(status)) return doc;
+      if (mode === 'automatic') return doc;
+      if (status === 'cancelling')
+        return (
+          (await this.documents.findById(id, tenantId, environment)) ?? doc
+        );
+      if (SETTLED.includes(status)) return doc;
       throw nfeInvalidState(status, 'synchronized');
     }
     const snapshot = doc.toSnapshot();
@@ -293,6 +305,12 @@ export class NfeConsultService {
     )
       return this.discardAbsent(doc, found);
     return doc;
+  }
+
+  /** A cancellation or correction letter without an answer: looks for it at the SEFAZ now. */
+  private async checkEvents(doc: NfeDocument): Promise<void> {
+    if (doc.environment === 'live' && !this.access.productionEnabled()) return;
+    await this.eventReconcile.checkNow(doc);
   }
 
   /** The SEFAZ never had the key: rejected (the credit comes back) and then discarded, once. */

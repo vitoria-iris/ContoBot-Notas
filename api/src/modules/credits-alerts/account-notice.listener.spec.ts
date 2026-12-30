@@ -377,6 +377,35 @@ describe('AccountNoticeListener', () => {
     }
   });
 
+  it.each([
+    ['cancellation', 55, 'o cancelamento', 'da NF-e 7'],
+    ['correction', 55, 'a carta de correção', 'da NF-e 7'],
+    ['cancellation', 65, 'o cancelamento', 'da NFC-e 7'],
+  ] as const)(
+    'tells the account once that the SEFAZ did not confirm a %s (model %s)',
+    async (request, model, what, note) => {
+      const notice = {
+        kind: 'nfe-event-unconfirmed',
+        documentId: 'n1',
+        eventId: 'e1',
+        number: 7,
+        model,
+        request,
+      } as const;
+      const first = build();
+      await first.listener.handle(accountNotice('t1', notice));
+      const sent = first.email.enqueueNotice.mock.calls as unknown as Array<
+        [unknown, { subject: string; html: string }]
+      >;
+      expect(sent[0][1].subject).toBe(`A SEFAZ ainda não confirmou ${what}`);
+      expect(sent[0][1].html).toContain(`${what} ${note}`);
+      expect(sent[0][1].html).toContain('nfe/n1');
+      const again = build({ first: false });
+      await again.listener.handle(accountNotice('t1', notice));
+      expect(again.email.enqueueNotice).not.toHaveBeenCalled();
+    },
+  );
+
   it('warns the owner once that an off-line NFC-e is close to its deadline', async () => {
     const notice = {
       kind: 'nfce-contingency-deadline',

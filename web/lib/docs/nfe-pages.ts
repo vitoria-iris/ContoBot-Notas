@@ -249,7 +249,7 @@ function issue(locale: DocsLocale): DocSection {
           ["`retry_pending`", l("The SEFAZ was unavailable. ContoBot tries again by itself.", "A SEFAZ estava fora do ar. A ContoBot tenta de novo sozinha.")],
           ["`reconciliation_required`", l("No answer from the SEFAZ. ContoBot checks by the access key, without issuing again.", "Sem resposta da SEFAZ. A ContoBot confere pela chave de acesso, sem emitir de novo.")],
           ["`manual_review`", l("The check could not confirm. Ask again with `POST /v1/invoices/:id/sync`.", "A conferência não conseguiu confirmar. Pergunte de novo com `POST /v1/invoices/:id/sync`.")],
-          ["`cancelling`, `cancelled`", l("Cancellation requested, then registered.", "Cancelamento pedido, depois registrado.")],
+          ["`cancelling`, `cancelled`", l("Cancellation requested, then registered. If the SEFAZ takes long to confirm, ContoBot keeps checking; you can ask again with `POST /v1/invoices/:id/sync`.", "Cancelamento pedido, depois registrado. Se a SEFAZ demorar a confirmar, a ContoBot continua consultando; você pode pedir uma nova consulta com `POST /v1/invoices/:id/sync`.")],
           ["`discarded`", l("A rejected note that was given up (final). Its number needs an inutilization.", "Uma nota rejeitada de que se desistiu (final). O número dela precisa ser inutilizado.")],
         ],
       },

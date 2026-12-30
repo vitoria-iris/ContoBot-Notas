@@ -48,6 +48,9 @@ export class NfeDocumentEventOrmEntity {
   @Column({ name: 'x_motivo', type: 'text', nullable: true })
   xMotivo!: string | null;
 
+  @Column({ name: 'tracked_at', type: 'timestamptz', nullable: true })
+  trackedAt!: Date | null;
+
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt!: Date;
 

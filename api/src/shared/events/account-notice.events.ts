@@ -107,6 +107,15 @@ export type AccountNotice =
       stage: 30 | 7 | 0;
       validUntil: Date;
     }
+  // The SEFAZ did not confirm a cancellation or a correction letter for a long time.
+  | {
+      kind: 'nfe-event-unconfirmed';
+      documentId: string;
+      eventId: string;
+      model: 55 | 65;
+      number: number | null;
+      request: 'cancellation' | 'correction';
+    }
   // What the national portal registered about an invoice after it was authorized.
   | {
       kind: 'invoice-cancelled-on-portal';

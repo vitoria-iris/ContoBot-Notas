@@ -561,7 +561,7 @@ export const PUBLIC_OPERATIONS: Record<string, PublicOperation> = {
     tag: 'Invoices',
     summary: 'Ask the SEFAZ about the NF-e by its key',
     description:
-      'For an NF-e in `reconciliation_required` or `manual_review`: asks the SEFAZ what it has for the key and adopts it (authorized, denied or cancelled). If the SEFAZ still does not know the key after the waiting window, the **same** signed XML is sent again: the number and the key never change. An NF-e that is already settled is returned as it is; one still `queued`, `processing` or `retry_pending` answers `409 NFE_INVALID_STATE`.',
+      'For an NF-e in `reconciliation_required` or `manual_review`: asks the SEFAZ what it has for the key and adopts it (authorized, denied or cancelled). If the SEFAZ still does not know the key after the waiting window, the **same** signed XML is sent again: the number and the key never change. For a cancellation or a correction letter without an answer (entry with `canSync` in `GET /invoices/{id}/events`), asks the SEFAZ about it now; without a clear answer nothing changes. An NF-e that is already settled is returned as it is; one still `queued`, `processing` or `retry_pending` answers `409 NFE_INVALID_STATE`.',
     bodyOptional: true,
     ok: { 200: data(ref('Nfe')) },
     errors: [409, 422],

@@ -411,14 +411,18 @@ describePostgres('NF-e and NFC-e when a certificate cannot be opened', () => {
       },
     );
 
-    it('stops looking for an event after some days, and leaves it pending', async () => {
+    it('looks for an event from time to time after some days, and leaves it pending', async () => {
       const id = await askToCancel(`${REASON} FAKE-EVT-TIMEOUT`);
       await s.cancelHandler.handle(await newest('nfe.cancel', id));
       unavailable();
       await age('nfe_document_events', 'document_id', id);
       const before = await s.messages('nfe.reconcile', id);
       await s.reconcile.handle(before.at(-1)!);
-      expect(await s.messages('nfe.reconcile', id)).toHaveLength(before.length);
+      const looks = await s.messages('nfe.reconcile', id);
+      expect(looks).toHaveLength(before.length + 1);
+      expect(looks.at(-1)!.availableAt.getTime()).toBeGreaterThan(
+        Date.now() + 2 * 3_600_000,
+      );
       expect((await eventOf(id)).status).toBe('pending_check');
     });
 

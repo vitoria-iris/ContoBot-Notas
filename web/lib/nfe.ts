@@ -56,7 +56,7 @@ export interface NfeDocument {
 }
 export interface NfeAccepted { type: NfeKind; id: string; status: NfeStatus; replayed?: true }
 /** One line of the timeline: a state the note went through, or a fiscal event (cancellation, correction letter). */
-export interface NfeTimelineEntry { kind: "status" | "event"; at: string; status: string; from: string | null; tpEvento: string | null; sequence: number | null; eventId: string | null; text?: string | null; cStat: string | null; xMotivo: string | null }
+export interface NfeTimelineEntry { kind: "status" | "event"; at: string; status: string; from: string | null; tpEvento: string | null; sequence: number | null; eventId: string | null; text?: string | null; cStat: string | null; xMotivo: string | null; /** The request waits for an answer: `sync` asks the SEFAZ about it now. */ canSync?: true }
 export interface NfeFiscalEvent { id: string; documentId: string; type: "cancellation" | "correction"; sequence: number; status: string; text: string; protocol: string | null; cStat: string | null; xMotivo: string | null }
 export interface NfeInutilization { id: string; companyId: string; series: number; start: number; end: number; justification: string; status: "pending" | "homologada" | "rejected"; protocol: string | null; cStat: string | null; xMotivo: string | null; createdAt: string; replayed?: true }
 export interface NfeNumberGap { companyId: string; series: number; start: number; end: number }
@@ -145,11 +145,11 @@ export const NFE_PENDING: readonly NfeStatus[] = ["queued", "contingency_pending
 export const isNfePending = (status: NfeStatus) => NFE_PENDING.includes(status);
 
 /** What each action needs. The API checks again; this only keeps the buttons honest. */
-export const nfeActions = (doc: Pick<NfeDocument, "status" | "documentsReady"> & { type?: NfeKind }, can: (permission: string) => boolean) => {
+export const nfeActions = (doc: Pick<NfeDocument, "status" | "documentsReady"> & { type?: NfeKind }, can: (permission: string) => boolean, timeline: readonly Pick<NfeTimelineEntry, "canSync">[] = []) => {
   const manage = can("nfe.documents.manage");
   const issue = can("nfe.documents.issue");
   return {
-    sync: manage && (doc.status === "reconciliation_required" || doc.status === "manual_review"),
+    sync: manage && (doc.status === "reconciliation_required" || doc.status === "manual_review" || timeline.some((entry) => entry.canSync)),
     cancel: manage && doc.status === "authorized",
     // The NFC-e has no correction letter.
     correct: manage && doc.status === "authorized" && doc.type !== "nfce",

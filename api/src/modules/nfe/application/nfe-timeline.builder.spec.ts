@@ -37,6 +37,7 @@ const event = (over: Partial<NfeFiscalEvent>): NfeFiscalEvent => ({
   xmlPath: null,
   cStat: '135',
   xMotivo: 'Evento registrado e vinculado a NF-e',
+  trackedAt: null,
   createdAt: at(3935),
   updatedAt: at(4500),
   ...over,
@@ -95,6 +96,25 @@ describe('buildNfeTimeline', () => {
       cStat: '135',
       xMotivo: 'Evento registrado e vinculado a NF-e',
     });
+  });
+
+  it.each([
+    ['tracked', at(4000), true],
+    ['that had stopped before it was tracked', null, undefined],
+  ])('says when a request %s can be checked', (_, trackedAt, canSync) => {
+    const waiting = { status: 'pending_check', trackedAt } as const;
+    const timeline = buildNfeTimeline(
+      [...base, row(3943, 'authorized', 'cancelling')],
+      [
+        event(waiting),
+        event({ ...waiting, id: 'e2', tpEvento: '110110', createdAt: at(1) }),
+      ],
+    );
+    expect(timeline.find((e) => e.status === 'cancelling')?.canSync).toBe(
+      canSync,
+    );
+    expect(timeline.find((e) => e.eventId === 'e2')?.canSync).toBe(canSync);
+    expect(timeline.filter((e) => e.canSync)).toHaveLength(canSync ? 2 : 0);
   });
 
   it('keeps the correction letters as their own rows, between the status rows', () => {

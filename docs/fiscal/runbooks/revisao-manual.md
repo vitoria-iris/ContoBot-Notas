@@ -55,3 +55,14 @@
 **O que continua igual.** Uma recusa clara no primeiro envio, ou um pedido que com certeza não foi registrado (certificado indisponível, sem conexão, limite de chamadas), devolve a nota a `authorized` com o motivo, e o cancelamento pode ser pedido de novo.
 
 **O que fazer.** Consulte a nota no portal do governo pela chave de acesso. Não emita outra nota para a mesma venda enquanto o cancelamento não for confirmado. Uma nota que tem outro evento no portal (recusa E0840) continua em `cancelling` até o cancelamento aparecer lá.
+
+## Cancelamento ou carta de correção de NF-e/NFC-e sem confirmação (`pending_check`)
+
+A SEFAZ não respondeu ao envio, ou a resposta não deixou claro se o pedido foi registrado. O sistema consulta a nota pela chave:
+- primeiro 5 vezes, na primeira hora; depois a cada 3 horas até completar um dia; depois uma vez por dia, até 30 dias;
+- depois de um dia, a conta recebe um e-mail, um por pedido, só em produção;
+- "Conferir na SEFAZ" (`POST /v1/invoices/{id}/sync`) consulta na hora, inclusive depois dos 30 dias.
+
+Só uma resposta clara muda alguma coisa: o evento aparece na nota (`registered`), a carta naquela sequência é outra (`rejected`) ou a SEFAZ conhece a nota e não tem o evento (o mesmo pedido assinado é enviado de novo). Quando a SEFAZ já respondeu que o pedido é repetido, ele não é reenviado.
+
+**Pedidos anteriores.** A coluna `nfe_document_events.tracked_at` marca os pedidos acompanhados assim. Um pedido que já estava parado quando ela foi criada fica com `tracked_at` nulo: não é consultado sozinho, não gera e-mail e "Conferir na SEFAZ" não mexe nele. Uma pessoa decide o que fazer com ele. Um pedido que ainda tinha consulta marcada na publicação continua normalmente e ganha a marca na consulta seguinte.

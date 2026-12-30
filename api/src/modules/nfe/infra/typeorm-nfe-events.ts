@@ -29,6 +29,7 @@ function toEvent(row: NfeDocumentEventOrmEntity): NfeFiscalEvent {
     xmlPath: row.xmlPath,
     cStat: row.cStat,
     xMotivo: row.xMotivo,
+    trackedAt: row.trackedAt,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
   };
@@ -121,7 +122,8 @@ export class TypeormNfeEvents {
 
   /**
    * Moves the event to `to` only if it is still in one of `from` (a redelivered message or a racing
-   * reconciliation finds it moved and changes nothing). True when this call moved it.
+   * reconciliation finds it moved and changes nothing). With `unchangedSince`, only if nobody touched
+   * it after it was read. True when this call moved it.
    */
   settle(
     id: string,
@@ -129,14 +131,18 @@ export class TypeormNfeEvents {
     from: NfeEventStatus[],
     to: NfeEventStatus,
     patch: NfeEventPatch = {},
+    unchangedSince?: Date,
   ): Promise<boolean> {
     return runWithTenant(tenantId, async () => {
       requireTenantId(tenantId);
-      const result = await this.rows
+      const update = this.rows
         .createQueryBuilder()
         .update()
         .set({
           status: to,
+          ...(to === 'pending_check' && {
+            trackedAt: () => 'COALESCE(tracked_at, now())',
+          }),
           ...patch,
           ...(patch.cStat && { cStat: sefazCStat(patch.cStat) }),
           updatedAt: () => 'now()',
@@ -145,9 +151,34 @@ export class TypeormNfeEvents {
           id,
           tenantId,
           from,
-        })
-        .execute();
+        });
+      // The clock of the database has microseconds, the date that was read has not.
+      if (unchangedSince)
+        update.andWhere(
+          "date_trunc('milliseconds', updated_at) = :unchangedSince",
+          { unchangedSince },
+        );
+      const result = await update.execute();
       return (result.affected ?? 0) > 0;
+    });
+  }
+
+  /**
+   * Marks an event that a look found waiting. `updated_at` stays: it tells one send from another
+   * (`eventReconcileMessage`).
+   */
+  track(id: string, tenantId: string): Promise<void> {
+    return runWithTenant(tenantId, async () => {
+      requireTenantId(tenantId);
+      await this.rows
+        .createQueryBuilder()
+        .update()
+        .set({ trackedAt: () => 'now()', updatedAt: () => 'updated_at' })
+        .where(
+          "id = :id AND tenant_id = :tenantId AND status = 'pending_check' AND tracked_at IS NULL",
+          { id, tenantId },
+        )
+        .execute();
     });
   }
 
@@ -187,6 +218,7 @@ export class TypeormNfeEvents {
           procXml: null,
           cStat: null,
           xMotivo: null,
+          trackedAt: null,
           updatedAt: () => 'now()',
         })
         .where('id = :id AND tenant_id = :tenantId', { id, tenantId })

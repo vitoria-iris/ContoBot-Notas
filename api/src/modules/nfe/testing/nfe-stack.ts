@@ -343,16 +343,6 @@ export function createNfeStack(
     config,
     contingencyStates,
   );
-  const consult = new NfeConsultService(
-    documents,
-    companies,
-    settingsRepository,
-    registry,
-    access,
-    transitions,
-    outcomes,
-    breaker,
-  );
   const events = new TypeormNfeEvents(h.helper);
   const inutilizations = new TypeormNfeInutilizations(h.helper);
   const gaps = new NfeNumberGapsQuery(h.helper);
@@ -383,6 +373,18 @@ export function createNfeStack(
     access,
     breaker,
     eventOutcomes,
+    { publishBestEffort: noticeSpy } as never,
+  );
+  const consult = new NfeConsultService(
+    documents,
+    companies,
+    settingsRepository,
+    registry,
+    access,
+    transitions,
+    outcomes,
+    breaker,
+    eventReconcile,
   );
   const reconcile = new NfeReconcileHandler(handlers, consult, eventReconcile);
   const cancelService = new NfeCancelService(
