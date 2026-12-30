@@ -20,7 +20,9 @@ jest.setTimeout(60_000);
 
 const PASSWORD = 'senha-ficticia-do-teste';
 const CNPJ = '11222333000181';
-const UPLOAD = { uploadedBy: 'escritorio-ficticio' };
+const WORKSPACE = 'escritorio-ficticio';
+const UPLOAD = { uploadedBy: WORKSPACE };
+const STORED = { storedOf: WORKSPACE };
 const parser = new CertificateParserService();
 const plain = makeTestA1({ cnpj: CNPJ, password: PASSWORD }).pfx;
 
@@ -126,8 +128,8 @@ describe('readCertificate', () => {
   it('opens a usual A1 the same way for every use', async () => {
     const [described, sefaz, nfse] = await Promise.all([
       parser.readP12(plain, PASSWORD, UPLOAD),
-      openCertificate(plain, PASSWORD),
-      readCertificate('nfse', plain, PASSWORD, 'stored'),
+      openCertificate(plain, PASSWORD, WORKSPACE),
+      readCertificate('nfse', plain, PASSWORD, STORED),
     ]);
     expect(described).toEqual(parser.parseP12(plain, PASSWORD));
     expect(described.p12Buffer).toBe(plain);
@@ -138,7 +140,11 @@ describe('readCertificate', () => {
   });
 
   it('opens a file with the repetition count Firefox writes, and keeps answering meanwhile', async () => {
-    const { keyPem, certPem } = await openCertificate(plain, PASSWORD);
+    const { keyPem, certPem } = await openCertificate(
+      plain,
+      PASSWORD,
+      WORKSPACE,
+    );
     useNativePbkdf2(); // Only to write the file sooner: the thread that reads it has its own.
     const p12 = forge.pkcs12.toPkcs12Asn1(
       forge.pki.privateKeyFromPem(keyPem),
@@ -173,11 +179,11 @@ describe('readCertificate', () => {
       await expect(
         parser.readP12(file, PASSWORD, UPLOAD),
       ).rejects.toBeInstanceOf(CertificateInvalidError);
-      await expect(openCertificate(file, PASSWORD)).rejects.toBeInstanceOf(
-        CertificateLoadError,
-      );
       await expect(
-        readCertificate('nfse', file, PASSWORD, 'stored'),
+        openCertificate(file, PASSWORD, WORKSPACE),
+      ).rejects.toBeInstanceOf(CertificateLoadError);
+      await expect(
+        readCertificate('nfse', file, PASSWORD, STORED),
       ).rejects.toThrow();
     },
   );
@@ -189,7 +195,7 @@ describe('readCertificate', () => {
   });
 
   it('stops a file whose parts add up to too much work, and keeps answering meanwhile', async () => {
-    const { keyPem } = await openCertificate(plain, PASSWORD);
+    const { keyPem } = await openCertificate(plain, PASSWORD, WORKSPACE);
     const heavy = (forge.pki as any).encryptPrivateKeyInfo(
       forge.pki.wrapRsaPrivateKey(
         forge.pki.privateKeyToAsn1(forge.pki.privateKeyFromPem(keyPem)),
@@ -230,9 +236,9 @@ describe('readCertificate', () => {
     const errors = await Promise.all(
       [
         () => parser.readP12(plain, wrong, UPLOAD),
-        () => openCertificate(plain, wrong),
+        () => openCertificate(plain, wrong, WORKSPACE),
         () => checkIcpBrasilChain(plain, wrong, UPLOAD),
-        () => readCertificate('nfse', plain, wrong, 'stored'),
+        () => readCertificate('nfse', plain, wrong, STORED),
         () =>
           parser.readP12(Buffer.from('nao-e-um-certificado'), wrong, UPLOAD),
       ].map((read) =>

@@ -60,8 +60,12 @@ class CertificateReadNoAnswerError extends CertificateReadError {
   }
 }
 
-/** A file someone is sending now, never opened before, or a certificate that was accepted before. */
-export type CertificateSource = { readonly uploadedBy: string } | 'stored';
+/**
+ * A file someone is sending now, never opened before, or a certificate that was accepted before.
+ * Either way it says the workspace it is for, so each one has its part of the line.
+ */
+export type CertificateSource =
+  { readonly uploadedBy: string } | { readonly storedOf: string };
 
 /** Files being sent and stored certificates wait in separate lines: sending never delays issuing. */
 const LANES = {
@@ -73,11 +77,17 @@ const LANES = {
     maxWaiting: 20,
     perOwner: { concurrency: 1, maxWaiting: 5 },
   }),
-  /** Generous: it only stops a read that hangs. */
+  /**
+   * Generous with time: it only stops a read that hangs. The part of a workspace in the line is wider
+   * than what the worker opens at once, so background work waits and only a flood of requests is told
+   * to try again. The whole line stays below the requests one process takes (`MAX_CONCURRENT_REQUESTS`).
+   */
   stored: new ReadLane({
     timeoutMs: 60_000,
     concurrency: 4,
     maxWaitMs: 60_000,
+    maxWaiting: 120,
+    perOwner: { concurrency: 2, maxWaiting: 30 },
   }),
 };
 
@@ -108,9 +118,9 @@ export async function readCertificate<T extends CertificateReadTask>(
   password: string,
   source: CertificateSource,
 ): Promise<CertificateReadResults[T]> {
-  const stored = source === 'stored';
+  const stored = 'storedOf' in source;
   const lane = stored ? LANES.stored : LANES.upload;
-  const leave = await lane.enter(stored ? '' : source.uploadedBy);
+  const leave = await lane.enter(stored ? source.storedOf : source.uploadedBy);
   if (!leave) throw new CertificateReadUnavailableError();
   try {
     return (await runWorker(

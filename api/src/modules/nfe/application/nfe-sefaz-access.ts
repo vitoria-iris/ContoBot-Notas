@@ -112,7 +112,7 @@ export class NfeSefazAccess {
       environment,
       model === 65 ? 'nfce' : 'nfe',
     );
-    return openCertificate(pfxBuffer, password);
+    return openCertificate(pfxBuffer, password, tenantId);
   }
 
   /** `referenceTag` is the signed element: `infNFe` (the default), `infEvento` or `infInut`. */

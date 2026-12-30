@@ -50,7 +50,7 @@ export class SefazCadastroLookup extends ICadastroLookup {
         environment,
         'nfe.cadastro',
       );
-      certificate = await openCertificate(pfxBuffer, password);
+      certificate = await openCertificate(pfxBuffer, password, tenantId);
     } catch (error) {
       // The server could not open it now: that is not the same as having no certificate.
       if (error instanceof CertificateReadUnavailableError) throw error;
