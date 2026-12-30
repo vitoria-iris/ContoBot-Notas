@@ -3,12 +3,17 @@ import { EmissionRouterService } from './emission-router.service';
 
 const TENANT = 't';
 const auth = {} as never;
-function build() {
+const WARNING = { code: 'SCHEDULE_MONTH_FULL', message: 'full' };
+function build(warnings: unknown[] = []) {
   const invoice = { id: 'inv' };
   const schedule = { props: { id: 'sch' } };
   const invoices = { emit: jest.fn().mockResolvedValue(invoice) };
   const schedules = {
     createFromEmission: jest.fn().mockResolvedValue(schedule),
+    createNfeFromEmission: jest.fn().mockResolvedValue(schedule),
+  };
+  const scheduleWarnings = {
+    warningsFor: jest.fn().mockResolvedValue(warnings),
   };
   const meiLimit = {};
   return {
@@ -16,6 +21,7 @@ function build() {
       invoices as never,
       schedules as never,
       meiLimit as never,
+      scheduleWarnings as never,
     ),
     invoices,
     schedules,
@@ -62,6 +68,24 @@ describe('EmissionRouterService', () => {
       expect(invoices.emit).not.toHaveBeenCalled();
     },
   );
+
+  it('brings the warnings of the saved schedule, for an NFS-e and an NF-e', async () => {
+    const { router, schedule } = build([WARNING]);
+    expect(await router.emit(dto({ type: 'SCHEDULE' }), TENANT, auth)).toEqual({
+      kind: 'schedule',
+      schedule,
+      warnings: [WARNING],
+    });
+    expect(await router.scheduleNfe({}, TENANT, auth, 'key-1')).toEqual({
+      schedule,
+      warnings: [WARNING],
+    });
+  });
+
+  it('leaves the field out when there is nothing to warn about', async () => {
+    const { router, schedule } = build();
+    expect(await router.scheduleNfe({}, TENANT, auth)).toEqual({ schedule });
+  });
 
   it('refuses a recurrence on an immediate emission', async () => {
     const { router, invoices } = build();

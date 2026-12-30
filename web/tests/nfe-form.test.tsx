@@ -298,6 +298,18 @@ describe("NF-e form: schedule and repeat", () => {
     expect(mocks.push).toHaveBeenCalledWith("/app/schedules/sch1");
   });
 
+  it("shows why the note may not go out and only then opens the schedule", async () => {
+    mocks.schedule.mockResolvedValue({ id: "sch1", type: "nfe", warnings: [{ code: "SCHEDULE_MONTH_FULL", message: "full" }] });
+    renderForm();
+    fireEvent.click(screen.getByLabelText("Schedule for a date"));
+    fireEvent.change(screen.getByLabelText(/Date of the first issue/), { target: { value: "2099-01-05" } });
+    fireEvent.click(screen.getByRole("button", { name: "Schedule NF-e" }));
+    await screen.findByText(messages.Schedules.warning.monthFull);
+    expect(mocks.push).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: messages.Schedules.warning.confirm }));
+    expect(mocks.push).toHaveBeenCalledWith("/app/schedules/sch1");
+  });
+
   it("repeating sends the frequency and the last day", async () => {
     renderForm();
     fireEvent.click(screen.getByLabelText("Repeat"));

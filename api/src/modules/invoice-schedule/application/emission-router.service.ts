@@ -10,12 +10,20 @@ import {
   InvoiceSchedule,
   ScheduleValidationError,
 } from '../domain/invoice-schedule';
+import type { ScheduleWarning } from '../domain/schedule-warning';
 import { ScheduleService } from './schedule.service';
+import { ScheduleWarningService } from './schedule-warning.service';
+
+/** `warnings`: the note may not go out on the day (the schedule is saved anyway). */
+export interface ScheduledEmission {
+  schedule: InvoiceSchedule;
+  warnings?: ScheduleWarning[];
+}
 
 export type EmissionResult =
   /** `warnings`: the MEI limit would be passed with this note (it is issued anyway). */
   | { kind: 'invoice'; invoice: Invoice; warnings?: MeiWarning[] }
-  | { kind: 'schedule'; schedule: InvoiceSchedule };
+  | ({ kind: 'schedule' } & ScheduledEmission);
 
 /**
  * One entry point for `POST /invoices` and the MCP tool: IMMEDIATE issues a note as always,
@@ -27,22 +35,32 @@ export class EmissionRouterService {
     private readonly invoices: InvoiceService,
     private readonly schedules: ScheduleService,
     private readonly meiLimit: MeiLimitService,
+    private readonly scheduleWarnings: ScheduleWarningService,
   ) {}
 
   /** `type: "nfe"` with SCHEDULE or RECURRING: a schedule that issues an NF-e on each run. */
-  scheduleNfe(
+  async scheduleNfe(
     body: Record<string, unknown>,
     tenantId: string,
     authContext: AuthContext,
     idempotencyKey?: string,
-  ): Promise<InvoiceSchedule> {
-    return this.schedules.createNfeFromEmission(
-      body,
-      tenantId,
-      authContext,
-      undefined,
-      idempotencyKey,
+  ): Promise<ScheduledEmission> {
+    return this.withWarnings(
+      await this.schedules.createNfeFromEmission(
+        body,
+        tenantId,
+        authContext,
+        undefined,
+        idempotencyKey,
+      ),
     );
+  }
+
+  private async withWarnings(
+    schedule: InvoiceSchedule,
+  ): Promise<ScheduledEmission> {
+    const warnings = await this.scheduleWarnings.warningsFor(schedule);
+    return { schedule, ...(warnings.length > 0 && { warnings }) };
   }
 
   async emit(
@@ -55,13 +73,15 @@ export class EmissionRouterService {
     if (options?.type === 'SCHEDULE' || options?.type === 'RECURRING')
       return {
         kind: 'schedule',
-        schedule: await this.schedules.createFromEmission(
-          dto,
-          tenantId,
-          authContext,
-          undefined,
-          idempotencyKey,
-        ),
+        ...(await this.withWarnings(
+          await this.schedules.createFromEmission(
+            dto,
+            tenantId,
+            authContext,
+            undefined,
+            idempotencyKey,
+          ),
+        )),
       };
     if (options?.recurrence)
       throw new ScheduleValidationError(

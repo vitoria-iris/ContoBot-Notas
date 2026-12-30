@@ -211,13 +211,13 @@ export class InvoiceController {
           throw invoiceOperationNotSupported(
             'A NFC-e é venda presencial e não pode ser agendada nem recorrente: emita no momento da venda',
           );
-        const schedule = await this.emissionRouter.scheduleNfe(
+        const scheduled = await this.emissionRouter.scheduleNfe(
           body,
           req.authContext!.activeTenantId,
           req.authContext!,
           idempotencyKey,
         );
-        return data(toScheduleResponse(schedule));
+        return data(toScheduleResponse(scheduled.schedule, scheduled.warnings));
       }
       return routes.create(dto, idempotencyKey, call, res!);
     }
@@ -231,7 +231,7 @@ export class InvoiceController {
     );
     // SCHEDULE and RECURRING issue nothing yet: the answer is the schedule, not an invoice.
     if (emitted.kind !== 'invoice')
-      return data(toScheduleResponse(emitted.schedule));
+      return data(toScheduleResponse(emitted.schedule, emitted.warnings));
     // The MEI limit warning rides along; the note is issued all the same.
     return emitted.warnings?.length
       ? { ...emitted.invoice.toJSON(), warnings: emitted.warnings }

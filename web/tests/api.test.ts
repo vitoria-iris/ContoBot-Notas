@@ -249,6 +249,10 @@ describe("schedules", () => {
     expect(String(fetchMock.mock.calls[0][0])).toBe("/api/proxy/v1/invoices");
     expect(JSON.parse(String(fetchMock.mock.calls[0][1]?.body)).options).toEqual({ type: "RECURRING", recurrence: { frequency: "WEEKLY" } });
     expect(created.id).toBe("s1");
+    expect(created).not.toHaveProperty("warnings");
+    const warnings = [{ code: "SCHEDULE_MONTH_FULL", message: "full" }];
+    fetchMock.mockResolvedValue(reply({ data: { ...wire, warnings } }, 202));
+    expect((await schedules.create({ companyId: "c1", amount: 100, competenceDate: "2026-11-09", options: { type: "SCHEDULE" } })).warnings).toEqual(warnings);
   });
 });
 

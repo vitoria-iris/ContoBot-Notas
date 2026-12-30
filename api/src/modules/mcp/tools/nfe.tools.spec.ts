@@ -297,7 +297,9 @@ describe('nfse_issue com type nfe e agendamento', () => {
 
   it('RECURRING cria o agendamento da NF-e, nao emite, e devolve o schedule_id', async () => {
     const { nfe, routes } = build();
-    const scheduler = { scheduleNfe: jest.fn().mockResolvedValue(schedule) };
+    const scheduler = {
+      scheduleNfe: jest.fn().mockResolvedValue({ schedule }),
+    };
     const out = await createNfeIssueHandler(nfe, 'nfe', scheduler)(base, ctx);
     expect(out).toEqual({
       type: 'nfe',
@@ -320,6 +322,17 @@ describe('nfse_issue com type nfe e agendamento', () => {
       'k1',
     );
     expect(routes.create).not.toHaveBeenCalled();
+  });
+
+  it('devolve os avisos do agendamento quando houver', async () => {
+    const { nfe } = build();
+    const warnings = [{ code: 'SCHEDULE_MONTH_FULL', message: 'cheio' }];
+    const scheduler = {
+      scheduleNfe: jest.fn().mockResolvedValue({ schedule, warnings }),
+    };
+    expect(
+      await createNfeIssueHandler(nfe, 'nfe', scheduler)(base, ctx),
+    ).toMatchObject({ schedule_id: 'sched-1', warnings });
   });
 
   it('exige a data da primeira emissao e a frequencia', async () => {

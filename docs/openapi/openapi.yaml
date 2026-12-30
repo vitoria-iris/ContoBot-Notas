@@ -55,7 +55,7 @@ info:
     name: AGPL-3.0-only
     url: https://www.gnu.org/licenses/agpl-3.0.html
   title: Corvo API
-  version: 0.7.0
+  version: 0.8.0
 servers:
   - description: Production (notas.contobot.com.br)
     url: https://api-notas.contobot.com.br/v1
@@ -5466,7 +5466,9 @@ paths:
         Issues an NFS-e for a company. Issuing is asynchronous: the answer is 202 with the invoice
         `queued`, and the final result comes by webhook or by polling `GET /invoices/{id}`. In
         `live`, each accepted invoice reserves one credit. With `options.type` `SCHEDULE` or
-        `RECURRING` nothing is issued now: the answer is the schedule (see Schedules). Send
+        `RECURRING` nothing is issued now: the answer is the schedule (see Schedules), with
+        `warnings` when its note may not go out on the day (the plan is full in that month, or the
+        account is paused or has no plan); the schedule is saved all the same. Send
         `Idempotency-Key` to make retries safe. A test key issues on the restricted-production
         environment, with no fiscal value. With a `customer` that has a CPF/CNPJ, `customer.name` is
         required (`422`) unless that CPF/CNPJ was saved from an earlier invoice; a saved customer
@@ -14818,6 +14820,13 @@ components:
             - nfse
             - nfe
           type: string
+        warnings:
+          description: >-
+            Only in the answer that creates the schedule (`POST /invoices`), and only when its note
+            may not go out on the day. The schedule is saved all the same.
+          items:
+            $ref: '#/components/schemas/ScheduleWarning'
+          type: array
       required:
         - id
         - type
@@ -14874,6 +14883,26 @@ components:
         - error_code
         - error_message
         - created_at
+      type: object
+    ScheduleWarning:
+      properties:
+        code:
+          description: >-
+            `SCHEDULE_MONTH_FULL`: the plan has no notes left for everything issued and scheduled in
+            the month the note goes out. `SCHEDULE_ACCOUNT_PAUSED`: issuing new notes is paused for
+            the account. `SCHEDULE_NO_PLAN`: the account has no plan to issue real notes. New codes
+            may be added.
+          enum:
+            - SCHEDULE_MONTH_FULL
+            - SCHEDULE_ACCOUNT_PAUSED
+            - SCHEDULE_NO_PLAN
+          type: string
+        message:
+          description: Plain text in Portuguese and English.
+          type: string
+      required:
+        - code
+        - message
       type: object
     SendAccountantPackage:
       properties:

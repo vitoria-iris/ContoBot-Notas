@@ -1084,6 +1084,7 @@ console.log(data.status, data.netReceivableAmount); // "ready" "50.00"`,
           ["`SCHEDULE` ou `RECURRING` além do limite", "`422` com `schedule_horizon_exceeded`."],
           ["`RECURRING` sem `options.recurrence.frequency`", "`422` com `required`. `recurrence` com `SCHEDULE` ou `IMMEDIATE` dá `422` com `not_allowed`."],
           ["`options.recurrence.endsOn` igual ou anterior à primeira data", "`422` com `ends_before_start`."],
+          ["A nota pode não sair no dia: o plano está cheio no mês em que ela sairia, ou a conta está pausada ou sem plano", "`202` com a agenda e o campo `warnings` (`code` e `message`). A agenda é salva do mesmo jeito."],
           ["Mais de 200 agendas ativas na conta", "`422` com `ERROR_SCHEDULE_LIMIT`."],
         ] },
         { kind: "code", label: "Criar uma recorrência mensal", language: "bash", code: `curl -X POST "$BASE_URL/invoices" \\
@@ -1118,6 +1119,14 @@ console.log(data.status, data.netReceivableAmount); // "ready" "50.00"`,
 }` },
         { kind: "callout", tone: "warn", body: "Mudança de contrato: `SCHEDULE` antes devolvia a nota (com `scheduledFor`); agora devolve a agenda. O `id` da resposta é o da agenda, e a nota aparece em `GET /v1/invoices` quando a agenda roda. O crédito deixa de ser reservado no cadastro: é consumido na execução. Notas agendadas antes da mudança continuam sendo emitidas normalmente. Agendas não são aceitas em lote (`POST /v1/invoices/batches`)." },
         { kind: "callout", tone: "accent", body: "As execuções acontecem às 09:00 de `America/Sao_Paulo`, de segunda a sexta. Uma data de sábado ou domingo roda na segunda-feira. A nota leva a competência do dia em que roda e usa os dados da agenda daquele momento. Se a execução não conseguir emitir (por exemplo, sem notas disponíveis), ela tenta de novo no dia útil seguinte e você recebe um e-mail; depois de 3 tentativas sem sucesso a agenda é pausada e você recebe outro e-mail. `POST /v1/schedules/:id/resume` retoma a partir da próxima data, sem recuperar o que passou." },
+        { kind: "heading", level: 3, body: "Aviso ao agendar" },
+        { kind: "text", body: "A resposta que cria a agenda (NFS-e ou NF-e, única ou recorrente) traz `warnings` quando a nota pode não sair no dia. É só um aviso: a agenda fica ativa, nada é reservado, e o que vale é a situação da conta na hora de emitir. Sem aviso, o campo não vem. Ele também não aparece em `GET /v1/schedules`. No MCP, `nfse_issue` devolve o mesmo campo." },
+        { kind: "table", head: ["`code`", "Quando"], rows: [
+          ["`SCHEDULE_MONTH_FULL`", "As notas já emitidas ou em andamento, somadas a todas as que as agendas ativas ainda emitem naquele mês (incluindo a nova), passam das notas do plano. O mês é o do dia em que a nota sai de verdade, no horário de Brasília: uma data de sábado ou domingo conta na segunda-feira. Numa recorrência, vale o mês da próxima nota."],
+          ["`SCHEDULE_ACCOUNT_PAUSED`", "A emissão de notas novas está pausada na conta."],
+          ["`SCHEDULE_NO_PLAN`", "A conta está sem plano para emitir notas reais."],
+        ] },
+        { kind: "text", body: "Agendas de teste nunca trazem aviso, porque o plano só limita notas reais. Novos códigos podem surgir: trate um código desconhecido pelo `message`." },
         { kind: "heading", level: 3, body: "Gerenciar agendas" },
         { kind: "table", head: ["Método", "Rota", "Descrição", "Status"], rows: [
           ["GET", "`/v1/schedules`", "Listar agendas (filtros `status` e `companyId`)", "200"],
@@ -3226,7 +3235,7 @@ curl -X POST "$BASE_URL/v1/integrations/connections/$CONNECTION_ID/activate" -H 
               "`nfse_issue`",
               "`nfse:write`",
               "`company_tax_id` (CNPJ) ou `company_id`, `amount` (ou `services [{description, quantity, unit_price}]`), `customer? {tax_id, name?, email?, address? {street, number, complement?, district, city, city_code (IBGE, 7 dígitos), state, zip}}` (com ISS retido o endereço completo é obrigatório) ou `customer {name, foreign {tax_id | no_tax_id_reason, country, postal_code, city, region, street, number, district}}` para cliente no exterior (`tax_id` obrigatório quando o tomador é do Brasil), que também exige `foreign_trade {service_mode, relationship, currency, amount_in_currency, support_mechanism_provider, support_mechanism_taker, temporary_goods_movement, import_declaration_number?, export_registration_number?, invoice_number?, exchange_contract_number?, send_to_mdic?, result_country?}` (sem ele `422`, E0330 da Sefin; vale também em `nfse_issue_batch` e `nfse_calculate`), `description?`, `discount?`, `deduction?` (dedução da base do ISS declarada pelo emitente), `purchase_order?` (nº do pedido, até 60 caracteres), `notes?` (texto livre impresso na nota), `competence_date?` (padrão: hoje), `emission_type?` (`IMMEDIATE`/`SCHEDULE`/`RECURRING`), `recurrence_frequency?` (`WEEKLY`/`BIWEEKLY`/`MONTHLY`, obrigatório com `RECURRING`), `recurrence_ends_on?`, `send_email?`, `service_code?`, `external_id?`, `idempotency_key?`",
-              "`{ invoice_id, access_key, status }`; com `SCHEDULE` ou `RECURRING`, `{ schedule_id, kind, frequency, status, next_run_on, ends_on }`"
+              "`{ invoice_id, access_key, status }`; com `SCHEDULE` ou `RECURRING`, `{ schedule_id, kind, frequency, status, next_run_on, ends_on, warnings? }`"
             ],
             [
               "`schedule_list`",

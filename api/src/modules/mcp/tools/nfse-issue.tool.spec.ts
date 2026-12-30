@@ -471,6 +471,19 @@ describe('nfse_issue scheduling', () => {
     });
   });
 
+  it('answers with the warnings of the schedule when there are any', async () => {
+    const { emit, handler } = setup();
+    const warnings = [{ code: 'SCHEDULE_ACCOUNT_PAUSED', message: 'paused' }];
+    emit.mockResolvedValue({
+      kind: 'schedule',
+      schedule: scheduleOf(),
+      warnings,
+    });
+    expect(
+      await handler({ ...base, emission_type: 'SCHEDULE' }, context),
+    ).toMatchObject({ schedule_id: 'sch-1', warnings });
+  });
+
   it('SCHEDULE needs no frequency', async () => {
     const { emit, handler } = setup();
     await handler({ ...base, emission_type: 'SCHEDULE' }, context);

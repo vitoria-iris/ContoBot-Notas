@@ -3,13 +3,14 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { schedules as schedulesApi, type CreateScheduleInput, type UpdateScheduleInput } from "@/lib/api";
-import type { InvoiceSchedule, ScheduleFrequency } from "@/lib/types";
+import type { InvoiceSchedule, ScheduleFrequency, ScheduleWarning } from "@/lib/types";
 import { apiErrorMessage } from "@/lib/api-errors";
 import { cleanTaxId, maskTaxId } from "@/lib/masks";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/input";
 import { Modal } from "@/components/ui/modal";
 import { Select } from "@/components/ui/select";
+import { ScheduleWarningDialog } from "@/components/schedules/schedule-warning-dialog";
 
 export interface ScheduleCompanyOption { id: string; name: string }
 interface Props {
@@ -57,6 +58,7 @@ export function ScheduleForm({ open, onClose, companies, schedule, onSaved }: Pr
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [apiError, setApiError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [warnings, setWarnings] = useState<ScheduleWarning[]>([]);
   const required = t("form.required");
   const recurring = kind === "recurring";
 
@@ -128,11 +130,17 @@ export function ScheduleForm({ open, onClose, companies, schedule, onSaved }: Pr
       return;
     }
     setSaving(true);
-    try { onSaved(await schedulesApi.create(createPayload())); onClose(); }
+    try {
+      const created = await schedulesApi.create(createPayload());
+      onSaved(created);
+      if (created.warnings?.length) setWarnings(created.warnings);
+      else onClose();
+    }
     catch (cause) { setApiError(apiErrorMessage(cause, te.has, te, t("form.failed"))); }
     finally { setSaving(false); }
   };
 
+  if (warnings.length > 0) return <ScheduleWarningDialog warnings={warnings} onClose={onClose} />;
   return (
     <Modal open={open} onClose={onClose} title={editing ? t("form.titleEdit") : t("form.titleNew")} wide>
       <form className="flex flex-col gap-5" onSubmit={(e) => void submit(e)} noValidate>

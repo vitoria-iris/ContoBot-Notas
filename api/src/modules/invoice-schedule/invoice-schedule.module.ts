@@ -20,6 +20,7 @@ import {
   ScheduleNfeAdapter,
 } from './application/schedule-nfe.adapter';
 import { EmissionRouterService } from './application/emission-router.service';
+import { ScheduleWarningService } from './application/schedule-warning.service';
 import { ScheduleController } from './http/schedule.controller';
 import { ScheduleRunner } from './application/schedule-runner.service';
 import { CertificateUploadedListener } from './application/certificate-uploaded.listener';
@@ -65,6 +66,7 @@ import {
     ScheduleNfeAdapter,
     { provide: SCHEDULE_NFE_PORT, useExisting: ScheduleNfeAdapter },
     ScheduleService,
+    ScheduleWarningService,
     EmissionRouterService,
     ScheduleRunner,
     ScheduleCron,

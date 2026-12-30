@@ -360,7 +360,8 @@ describe('InvoiceController: POST /invoices of an NF-e or NFC-e with options.typ
     const routes = { create: jest.fn().mockResolvedValue({ data: {} }) };
     const types = { forType: jest.fn().mockReturnValue(routes) };
     const emissionRouter = {
-      scheduleNfe: jest.fn().mockResolvedValue(schedule),
+      scheduleNfe: jest.fn().mockResolvedValue({ schedule }),
+      emit: jest.fn(),
     };
     const controller = new InvoiceController(
       {} as never,
@@ -389,6 +390,36 @@ describe('InvoiceController: POST /invoices of an NF-e or NFC-e with options.typ
       'key-1',
     );
     expect(routes.create).not.toHaveBeenCalled();
+  });
+
+  it('the answer brings the warnings of the schedule, only when there are any', async () => {
+    const { controller, emissionRouter } = build();
+    const warnings = [{ code: 'SCHEDULE_ACCOUNT_PAUSED', message: 'paused' }];
+    const options = { type: 'RECURRING' };
+    expect(await emit(controller, { type: 'nfe', options })).not.toHaveProperty(
+      'data.warnings',
+    );
+    emissionRouter.scheduleNfe.mockResolvedValue({ schedule, warnings });
+    expect(await emit(controller, { type: 'nfe', options })).toHaveProperty(
+      'data.warnings',
+      warnings,
+    );
+    emissionRouter.emit.mockResolvedValue({
+      kind: 'schedule',
+      schedule,
+      warnings,
+    });
+    const nfse = new InvoiceController(
+      {} as never,
+      {} as never,
+      {} as never,
+      emissionRouter as never,
+      {} as never,
+    );
+    expect(await emit(nfse, { options })).toHaveProperty(
+      'data.warnings',
+      warnings,
+    );
   });
 
   it('a NFC-e cannot be scheduled: 422 INVOICE_OPERATION_NOT_SUPPORTED', async () => {

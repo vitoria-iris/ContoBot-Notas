@@ -75,3 +75,21 @@ export function tomorrowInSaoPaulo(now: Date = new Date()): string {
 export function isBusinessDay(date: string): boolean {
   return parse(date).weekday <= 5;
 }
+
+/** The day itself from Monday to Friday; a weekend day moves to Monday. */
+export function nextBusinessDay(date: string): string {
+  let day = parse(date);
+  while (day.weekday > 5) day = day.plus({ days: 1 });
+  return day.toISODate()!;
+}
+
+/** Hour of the day (São Paulo) at which the schedules run. */
+export const SCHEDULE_RUN_HOUR = 9;
+
+/** The first day the schedules can still run: today before the daily run, otherwise the next business day. */
+export function nextRunDay(now: Date = new Date()): string {
+  const local = DateTime.fromJSDate(now, { zone: SCHEDULE_ZONE });
+  return nextBusinessDay(
+    local.plus({ days: local.hour < SCHEDULE_RUN_HOUR ? 0 : 1 }).toISODate()!,
+  );
+}
