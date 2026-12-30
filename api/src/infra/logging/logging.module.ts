@@ -82,6 +82,7 @@ type HttpErrorLogObject = Record<string, unknown> & { err?: unknown };
 type SerializedHttpRequest = Record<string, unknown> & {
   url?: unknown;
   originalUrl?: unknown;
+  params?: unknown;
 };
 
 const SENSITIVE_QUERY_PARAMETER_PATTERN = new RegExp(
@@ -89,21 +90,50 @@ const SENSITIVE_QUERY_PARAMETER_PATTERN = new RegExp(
   'gi',
 );
 
-/** The permanent download link of an invoice e-mail carries its secret in the path: `/d/<token>[/pdf|/xml]`. */
-const DOWNLOAD_TOKEN_PATH_PATTERN = /(^|\/)d\/[A-Za-z0-9_-]{43}(?=[/?#]|$)/g;
+const SLASH = '(?:/|%2F)+';
+/** Where a value ends in an address, a sentence or a JSON string. */
+const VALUE = '[^/?#&%"\\\\\\s]+';
+/**
+ * Secrets that open a file without login, wherever their address shows up in a line: the permanent
+ * link of an invoice e-mail (`/d/<token>[/pdf|/xml]`), the month package link
+ * (`/v1/invoice-package-links/<token>`) and the signature of the storage address both lead to.
+ */
+const DOWNLOAD_LINK_PATTERNS = [
+  new RegExp(`((?:^|/|%2F)d${SLASH})[A-Za-z0-9_-]{43}(?![A-Za-z0-9_-])`, 'gi'),
+  new RegExp(`(invoice-package-links${SLASH})(?!:)${VALUE}`, 'gi'),
+  new RegExp(
+    `(X-Amz-(?:Signature|Security-Token)(?:=|%3D))(?:${VALUE}|%(?!26|23))+`,
+    'gi',
+  ),
+];
+/** The same address as the path of a request: whatever comes after it, however it is written. */
+const DOWNLOAD_PATH_PATTERN =
+  /^((?:\/+[^/?#]+)?\/+(?:d|invoice-package-links)\/+)[^/?#]+/i;
+
+/** Also the last step of every log line, so no field, error message or stack can carry a link. */
+export function redactDownloadLinks(text: string): string {
+  return DOWNLOAD_LINK_PATTERNS.reduce(
+    (line, pattern) => line.replace(pattern, '$1[REDACTED]'),
+    text,
+  );
+}
 
 export function sanitizeRequestUrl(value: unknown): unknown {
   if (typeof value !== 'string') return value;
-  return value
-    .replace(SENSITIVE_QUERY_PARAMETER_PATTERN, '$1[REDACTED]')
-    .replace(DOWNLOAD_TOKEN_PATH_PATTERN, '$1d/[REDACTED]');
+  return redactDownloadLinks(
+    value
+      .replace(SENSITIVE_QUERY_PARAMETER_PATTERN, '$1[REDACTED]')
+      .replace(DOWNLOAD_PATH_PATTERN, '$1[REDACTED]'),
+  );
 }
 
+/** `params` stays out: it is the address again, in pieces that no pattern would recognise. */
 export function sanitizeHttpRequest(
   request: SerializedHttpRequest,
 ): SerializedHttpRequest {
+  const { params: _params, ...rest } = request;
   return {
-    ...request,
+    ...rest,
     ...(request.url === undefined
       ? {}
       : { url: sanitizeRequestUrl(request.url) }),
@@ -166,6 +196,7 @@ function escapeRegExp(value: string): string {
             serializers: {
               req: sanitizeHttpRequest,
             },
+            hooks: { streamWrite: redactDownloadLinks },
             customProps: () => {
               const spanContext = trace.getActiveSpan()?.spanContext();
 
