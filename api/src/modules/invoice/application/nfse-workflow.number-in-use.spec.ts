@@ -11,6 +11,7 @@ import { fiscalSnapshotFor } from '../domain/fiscal/__fixtures__/fiscal-snapshot
 import { portalNfseXml } from '../domain/fiscal/__fixtures__/portal-nfse-xml';
 import { DpsBuilder } from '../domain/fiscal/dps/dps-builder';
 import { DpsNumberingService } from './dps-numbering.service';
+import { TypeOrmInvoiceRepository } from '../infra/typeorm-invoice.repository';
 import { InvoiceWebhookPublisher } from './invoice-webhook.publisher';
 import {
   DPS_REGISTRATION_UNCONFIRMED,
@@ -228,12 +229,26 @@ class Database {
     this.statuses.push(invoice.status);
     return true;
   };
+  /** The real repository writes the columns; only its WHERE is evaluated here. */
   saveDpsInfo = (invoice: Invoice, replaces: number | null) => {
-    const { dpsId, dpsSeries, dpsNumber } = invoice.toSnapshot();
-    if (this.settled() || this.row.dpsNumber !== replaces)
-      return Promise.resolve(false);
-    this.row = { ...this.row, dpsId, dpsSeries, dpsNumber };
-    return Promise.resolve(true);
+    let columns = {};
+    const builder = {
+      update: () => builder,
+      set: (values: object) => {
+        columns = values;
+        return builder;
+      },
+      where: () => builder,
+      execute: () => {
+        if (this.settled() || this.row.dpsNumber !== replaces)
+          return Promise.resolve({ affected: 0 });
+        this.row = { ...this.row, ...columns };
+        return Promise.resolve({ affected: 1 });
+      },
+    };
+    return new TypeOrmInvoiceRepository({
+      repository: () => ({ createQueryBuilder: () => builder }),
+    } as never).saveDpsInfo(invoice, replaces);
   };
   private settled = () => ['authorized', 'rejected'].includes(this.row.status);
   /** The condition of the provider's UPDATE; the real one runs in the fiscal PostgreSQL test. */
@@ -545,6 +560,51 @@ describe('NfseWorkflowService with the real provider: the government says the DP
     // A person asks to try again: the portal confirms it is another note and the new number is sent.
     await run({ review: 'renumber' });
     expect(portal.sent).toEqual([7, 8]);
+    expect(db.row).toMatchObject({ status: 'authorized', dpsNumber: 8 });
+  });
+
+  describe('new number asked in manual review, and the send does not reach the portal', () => {
+    beforeEach(async () => {
+      portal.nextSends.push('lose-request');
+      await run();
+      portal.register(7, '49.90');
+      await runNextJob();
+      expect(db.row.lastErrorCode).toBe('DPS_NUMBER_USED_BY_OTHER_NFSE');
+      portal.nextSends.push('lose-request');
+      await run({ review: 'renumber' });
+      expect(db.row).toMatchObject({ dpsNumber: 8, lastErrorCode: null });
+    });
+
+    it('is sent again with the new number', async () => {
+      await runNextJob();
+
+      expect(portal.sent).toEqual([7, 8, 8]);
+      expect(db.row).toMatchObject({ status: 'authorized', dpsNumber: 8 });
+    });
+
+    it('can be discarded 1 hour after the last send', async () => {
+      portal.nextSends.push(...Array<'lose-request'>(5).fill('lose-request'));
+      await drain();
+      expect(db.row).toMatchObject({ status: 'manual_review', dpsNumber: 8 });
+
+      ageLastSend(NOT_FOUND_PROOF_DELAY_MS);
+      await run({ review: 'discard' });
+      expect(db.row.status).toBe('rejected');
+    });
+  });
+
+  it('first send: another number is taken and its send does not reach the portal, so it is sent again', async () => {
+    portal.register(7, '49.90');
+    portal.nextSends.push('answer', 'lose-request');
+    await run();
+    expect(db.row).toMatchObject({
+      status: 'reconciliation_required',
+      dpsNumber: 8,
+      lastErrorCode: null,
+    });
+    await runNextJob();
+
+    expect(portal.sent).toEqual([7, 8, 8]);
     expect(db.row).toMatchObject({ status: 'authorized', dpsNumber: 8 });
   });
 

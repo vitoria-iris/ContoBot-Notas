@@ -795,6 +795,29 @@ describe('Ready DPS emission through OpenNfseProvider (preparedDps)', () => {
       expect((await load()).dpsNumber).toBe(8);
     });
 
+    it('a new DPS number drops the error of the old one, and the same number keeps it', async () => {
+      const error = { lastErrorCode: 'CODE', lastErrorMessage: 'message' };
+      await update(
+        "dps_number = 7, dps_series = '1', last_error_code = 'CODE', last_error_message = 'message'",
+      );
+      const invoice = await load();
+      await expect(repository().saveDpsInfo(invoice, 7)).resolves.toBe(true);
+      expect((await load()).toSnapshot()).toMatchObject(error);
+
+      invoice.setDpsInfo('1', 8);
+      // Not the stored number: nothing is written, the error included.
+      await expect(repository().saveDpsInfo(invoice, 6)).resolves.toBe(false);
+      expect((await load()).toSnapshot()).toMatchObject(error);
+
+      await expect(repository().saveDpsInfo(invoice, 7)).resolves.toBe(true);
+      expect((await load()).toSnapshot()).toMatchObject({
+        dpsNumber: 8,
+        lastErrorCode: null,
+        lastErrorMessage: null,
+        lastErrorProvider: null,
+      });
+    });
+
     it('the last error is written without touching the status of another attempt', async () => {
       await update("status = 'manual_review', dps_number = 7");
       const copy = await load();

@@ -448,12 +448,31 @@ export class TypeOrmInvoiceRepository implements IInvoiceRepository {
     return runWithTenant(snapshot.tenantId, async () => {
       requireTenantId(snapshot.tenantId);
       const set: Partial<
-        Pick<InvoiceOrmEntity, 'dpsId' | 'dpsSeries' | 'dpsNumber'>
+        Pick<
+          InvoiceOrmEntity,
+          | 'dpsId'
+          | 'dpsSeries'
+          | 'dpsNumber'
+          | 'lastErrorCode'
+          | 'lastErrorMessage'
+          | 'lastErrorProvider'
+        >
       > = {};
       if (snapshot.dpsId != null) set.dpsId = snapshot.dpsId;
       if (snapshot.dpsSeries != null) set.dpsSeries = snapshot.dpsSeries;
       if (snapshot.dpsNumber != null) set.dpsNumber = snapshot.dpsNumber;
       if (Object.keys(set).length === 0) return true;
+      // The last error is about the old number. Writing the same number again keeps it: it may say
+      // that the government already has the note.
+      if (
+        replaces !== null &&
+        snapshot.dpsNumber != null &&
+        snapshot.dpsNumber !== replaces
+      ) {
+        set.lastErrorCode = null;
+        set.lastErrorMessage = null;
+        set.lastErrorProvider = null;
+      }
       const result = await this.repo
         .createQueryBuilder()
         .update()
