@@ -15,6 +15,6 @@
     "^open-nfse/testing$": "<rootDir>/test/support/open-nfse-testing-native.ts"
   },
   "transformIgnorePatterns": [
-    "node_modules/(?!(@nestjs/bullmq|@nestjs/bull-shared|jose)/)"
+    "node_modules/(?!(@nestjs/bullmq|@nestjs/bull-shared|@nestjs/schedule|jose|nanoid)/)"
   ]
 }

@@ -1,5 +1,7 @@
-import { SCHEDULE_CRON_OPTIONS } from '@nestjs/schedule/dist/schedule.constants';
 import { ScheduleCron } from './schedule.cron';
+
+/** Metadata key written by `@Cron`; the package no longer lets internal files be imported. */
+const SCHEDULE_CRON_OPTIONS = 'SCHEDULE_CRON_OPTIONS';
 
 describe('ScheduleCron', () => {
   it('runs at 09:00 São Paulo, Monday to Friday, without overlapping itself', () => {

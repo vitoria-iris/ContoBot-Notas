@@ -21,6 +21,6 @@
     "^@/(.*)$": "<rootDir>/src/$1"
   },
   "transformIgnorePatterns": [
-    "node_modules/(?!(@nestjs/bullmq|@nestjs/bull-shared|jose)/)"
+    "node_modules/(?!(@nestjs/bullmq|@nestjs/bull-shared|@nestjs/schedule|jose|nanoid)/)"
   ]
 }
