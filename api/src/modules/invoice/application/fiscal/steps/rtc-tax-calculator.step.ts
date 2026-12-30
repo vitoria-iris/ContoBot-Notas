@@ -14,6 +14,11 @@ import type {
 } from '@/modules/invoice/domain/fiscal/fiscal-step';
 import type { Decimal } from '@/modules/invoice/domain/fiscal/money';
 import { toDecimal } from '@/modules/invoice/domain/fiscal/money';
+import {
+  generalRatesRefusal,
+  ibsCbsRefusalText,
+  type IbsCbsRefusalReason,
+} from '@/modules/invoice/domain/fiscal/policies/ibs-cbs-rate-scope';
 import type { TaxTransitionPolicy } from '@/modules/invoice/domain/fiscal/policies/tax-transition.policy';
 import {
   RtcCalculatorPort,
@@ -27,6 +32,9 @@ import { IBS_CBS_TOLERATED_WARNING_CODE } from '@/modules/invoice/domain/fiscal/
 export type IbsCbsUnavailableMode = 'block' | 'warn';
 
 const STEP_NAME = 'RtcTaxCalculator';
+
+/** Last competence date for which the engine has rates of its own; later ones are told by us. */
+const ENGINE_OWN_RATES_UNTIL = '2026-12-31';
 
 const isRequired = (obligation: Obligation): boolean =>
   obligation.status === 'REQUIRED';
@@ -50,6 +58,18 @@ const isUnconfiguredAdapterError = (error: FiscalError): boolean =>
   error.code === 'TAX_CALCULATION_UNAVAILABLE' &&
   error.retryable === false &&
   error.details.reason === 'adapter_not_configured';
+
+const refusal = (reason: IbsCbsRefusalReason, date: string): FiscalError => {
+  const noRate = reason === 'nominal_rates_unavailable';
+  return fiscalError({
+    code: noRate ? 'TAX_RATE_NOT_FOUND' : 'TAX_CALCULATION_UNSUPPORTED',
+    message: ibsCbsRefusalText(reason),
+    category: noRate ? 'CONFIGURATION' : 'UNSUPPORTED',
+    step: STEP_NAME,
+    details: { reason, date },
+    retryable: false,
+  });
+};
 
 const inconsistentResult = (detail: string, message: string): FiscalError =>
   fiscalError({
@@ -126,7 +146,10 @@ export function assertRtcResultConsistent(
 
 /**
  * Calls the RTC engine for invoices with a REQUIRED IBS/CBS obligation. The
- * engine produces the rates and amounts; this step never fabricates them.
+ * engine produces the amounts; this step never fabricates them. For 2026 the
+ * engine also has the rates. From 2027 on they come from the dated official
+ * rule (`ibscbs.nominal-rates`), only for the operations under the general
+ * rates: anything else, or a date without a rule, is refused with the reason.
  * With the adapter unconfigured, D1 decides: `block` propagates
  * TAX_CALCULATION_UNAVAILABLE (non retryable); `warn` continues with the
  * IBS_CBS_NOT_DECLARED_TOLERATED warning while the Sefin tolerance window
@@ -222,8 +245,21 @@ export class RtcTaxCalculatorStep implements FiscalStep {
       );
     }
 
+    const date = context.invoice.competenceDate;
+    const ratesRule =
+      date > ENGINE_OWN_RATES_UNTIL ? this.policy.nominalRates(date) : null;
+    if (date > ENGINE_OWN_RATES_UNTIL) {
+      if (ratesRule === null)
+        return err(refusal('nominal_rates_unavailable', date));
+      const outOfScope = generalRatesRefusal({
+        classification,
+        customer: context.invoice.customer,
+      });
+      if (outOfScope !== null) return err(refusal(outOfScope, date));
+    }
+
     const input: RtcCalculationInput = {
-      competenceDate: context.invoice.competenceDate,
+      competenceDate: date,
       grossAmount: context.invoice.grossAmount,
       discountAmount: context.invoice.discountAmount,
       issAmount: context.legacyTaxes?.iss?.amount ?? null,
@@ -239,6 +275,7 @@ export class RtcTaxCalculatorStep implements FiscalStep {
         context.invoice.service.municipalityCode,
       customer: context.invoice.customer,
       regime: companyProfile.taxRegime,
+      ...(ratesRule === null ? {} : { nominalRates: ratesRule.parameters }),
     };
 
     const result = await this.rtc.calculate(input);
@@ -273,7 +310,19 @@ export class RtcTaxCalculatorStep implements FiscalStep {
 
     return ok({
       status: 'applied',
-      context: { ...context, rtcTaxes: result.value },
+      context: {
+        ...context,
+        rtcTaxes:
+          ratesRule === null
+            ? result.value
+            : {
+                ...result.value,
+                legalReferences: [
+                  ...result.value.legalReferences,
+                  ratesRule.legalReference,
+                ],
+              },
+      },
     });
   }
 }

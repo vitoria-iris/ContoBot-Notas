@@ -1,3 +1,4 @@
+import { looksLikePublicBody } from '@/modules/invoice/domain/fiscal/policies/ibs-cbs-rate-scope';
 import { Inject, Injectable } from '@nestjs/common';
 import { nationalAddressOf } from '../../domain/customer-national-address';
 import type { Company } from '@/modules/company/domain/company';
@@ -102,6 +103,7 @@ export function toNormalizedInvoice(
     | 'competenceDate'
   > & {
     customer: {
+      name?: string;
       taxId?: string;
       address?: {
         street?: string;
@@ -129,6 +131,9 @@ export function toNormalizedInvoice(
           municipalityCode: input.customer?.address?.municipalityCode ?? null,
           hasNationalAddress:
             nationalAddressOf(input.customer?.address) !== null,
+          ...(looksLikePublicBody(input.customer?.name)
+            ? { publicBody: true }
+            : {}),
         };
   return {
     invoiceId,

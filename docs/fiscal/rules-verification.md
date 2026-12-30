@@ -137,12 +137,31 @@ Notes:
 
 ---
 
+## 5-A. Rule `ibscbs.nominal-rates` — 2027 general rates (added on 2026-12-30)
+
+**Source:** Ato Conjunto RFB/CGIBS nº 29, de 29 de dezembro de 2026 (DOU, extra edition of 29/12/2026): `https://www.in.gov.br/web/dou/-/ato-conjunto-rfb/cgibs-n-29-de-29-de-dezembro-de-2026-753086818`.
+
+**How it was read:** the official page refused the automated request, so the full text was read in a public copy and compared with excerpts of the official CGIBS PDF and with the joint RFB/CGIBS notice of 28/12/2026 on gov.br. **Someone should open the official page and check the numbers below.**
+
+| Item | Article | Value |
+|---|---|---|
+| CBS 2027 | arts. 2º and 3º: 10,5% minus 0,1 percentage point | `cbs: '10.4'` |
+| IBS 2027 | art. 4º: 0,05% state and 0,05% municipal | `ibsState: '0.05'`, `ibsCity: '0.05'` |
+| Period | taxable events from 01/01/2027 to 31/12/2027, with no change on 01/03/2027 | `validFrom` / `validUntil` |
+| Own rates (financial services, real estate) | art. 5º | not modeled: refused |
+| Reduction for government purchases (direct administration, autarquias, public foundations) | art. 6º | not modeled: refused |
+
+`ibscbs.test-phase` was split at 31/12/2026 so that January and February 2027 show the 2027 rates; the end of the phase (28/02/2027) did not change.
+
+---
+
 ## 6. Summary table
 
 | `ruleKey` / value | Plan value | Official value | Verdict |
 |---|---|---|---|
 | `ibscbs.test-phase.cbsNominalPercent` | `'0.9'` | 0,9% (LC 214, art. 346) | verified, no change |
 | `ibscbs.test-phase.ibsNominalPercent` | `'0.1'` | 0,1% (LC 214, art. 343) | verified, no change |
+| `ibscbs.nominal-rates` | `'10.4'`, `'0.05'`, `'0.05'` | Ato Conjunto RFB/CGIBS nº 29/2026, arts. 2º–4º; see section 5-A | **added on 2026-12-30**; official page to be checked by a person |
 | `ibscbs.test-phase.collectionWaived` | `true` | dispensa (LC 214, art. 348 § 1º, conditioned on accessory-obligation compliance) | verified, no change |
 | `ibscbs.test-phase.excludesSimplesNacional` | `true` | Simples not subject to 2026 rates (LC 214, art. 348, III, "c") | verified, no change |
 | `nfse.ibscbs-information.generalFrom` | `'2026-10-01'` | 01/10/2026 (Ato Conjunto RFB/CGIBS nº 4/2026, art. 1º, III, "d"; CGNFS-e 07/08/2026) | verified, no change |

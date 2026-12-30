@@ -1,3 +1,4 @@
+import { isIbsCbsRefusalMessagePt } from './fiscal/policies/ibs-cbs-rate-scope';
 import { isFiscalValidationMessagePt } from './fiscal/validation/fiscal-validator';
 
 /**
@@ -103,6 +104,8 @@ export function friendlyRejectionReason(
     isFiscalValidationMessagePt(message ?? '')
   )
     return message ?? GENERIC;
+  // Same for our own IBS/CBS refusals: the text says the real reason, the code alone does not.
+  if (isIbsCbsRefusalMessagePt(message ?? '')) return message ?? GENERIC;
   const known = FRIENDLY[key];
   if (known) return known;
   const text = authorityText(message ?? '');

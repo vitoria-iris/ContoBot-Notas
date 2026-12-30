@@ -6,6 +6,7 @@ import {
   InvoiceScheduleRepository,
   type NewScheduleRun,
 } from '../domain/invoice-schedule.repository';
+import { todayInSaoPaulo } from '../domain/recurrence';
 import { FakeAccountAudit } from '@/modules/account-audit/testing/fake-account-audit';
 import { ScheduleRunner } from './schedule-runner.service';
 import { captureRuntimeException } from '@/infra/observability/sentry-reporter';
@@ -27,6 +28,7 @@ function schedule(
     documentType: 'nfse' | 'nfe';
     invoiceInput: Record<string, unknown>;
   }> = {},
+  now = NOW,
 ): InvoiceSchedule {
   const kind = over.kind ?? 'recurring';
   return InvoiceSchedule.create(
@@ -45,7 +47,7 @@ function schedule(
       },
       createdBy: null,
     },
-    NOW,
+    now,
     15,
   );
 }
@@ -235,6 +237,35 @@ const key = (s: InvoiceSchedule, occurrence: string) =>
 const noCredit = [
   { ok: false, code: 'ERROR_QUOTA_EXCEEDED', message: 'no credits' },
 ];
+
+describe('ScheduleRunner at the 2027 turns, by the São Paulo clock', () => {
+  it.each([
+    ['2027-01-01T02:59:59Z', '2026-12-31'],
+    ['2027-01-01T03:00:00Z', '2027-01-01'],
+    ['2027-03-01T02:59:59Z', '2027-02-28'],
+    ['2027-03-01T03:00:00Z', '2027-03-01'],
+  ])(
+    'at %s the one-off and the recurring notes get the date %s',
+    async (instant, date) => {
+      const today = todayInSaoPaulo(new Date(instant));
+      const eve = new Date(Date.parse(instant) - 5 * 86_400_000);
+      const { runner, repo, prepare } = build();
+      await repo.insert(
+        schedule({ kind: 'once', firstOn: date, companyId: 'c-once' }, eve),
+      );
+      await repo.insert(
+        schedule({ firstOn: date, companyId: 'c-weekly' }, eve),
+      );
+      await runner.runDue(today);
+      expect(
+        prepare.mock.calls.map(([dto]) => [dto.companyId, dto.competenceDate]),
+      ).toEqual([
+        ['c-once', date],
+        ['c-weekly', date],
+      ]);
+    },
+  );
+});
 
 describe('ScheduleRunner.runDue: the happy path', () => {
   it('issues the due schedule as a note: today as competence, the occurrence key, and the run is logged', async () => {

@@ -1,5 +1,12 @@
 export type RuleStatus = 'published' | 'homologated' | 'in_production';
 
+/** Nominal IBS/CBS rates, in percent (e.g. '10.4' is 10,4%). */
+export interface IbsCbsNominalRates {
+  cbs: string;
+  ibsState: string;
+  ibsCity: string;
+}
+
 export interface TaxRuleBase {
   ruleKey: string;
   validFrom: string;
@@ -18,6 +25,10 @@ export type TaxRule =
         collectionWaived: boolean;
         excludesSimplesNacional: boolean;
       };
+    })
+  | (TaxRuleBase & {
+      ruleKey: 'ibscbs.nominal-rates';
+      parameters: IbsCbsNominalRates;
     })
   | (TaxRuleBase & {
       ruleKey: 'nfse.ibscbs-information';

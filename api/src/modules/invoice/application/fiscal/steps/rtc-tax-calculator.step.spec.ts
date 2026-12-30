@@ -322,7 +322,13 @@ describe('RtcTaxCalculatorStep', () => {
   it('warn mode does not tolerate after 2026-12-31', async () => {
     const error = errorOf(
       await stepWith(unconfiguredFake(), 'warn').execute(
-        context({ invoice: { competenceDate: '2027-01-05' } }),
+        context({
+          invoice: { competenceDate: '2027-01-05' },
+          classification: classification({
+            nbsCode: '115011000',
+            classCode: '000001',
+          }),
+        }),
       ),
     );
     expect(error).toMatchObject({
@@ -330,6 +336,123 @@ describe('RtcTaxCalculatorStep', () => {
       retryable: false,
       details: { reason: 'adapter_not_configured' },
     });
+  });
+
+  describe('official rates from 2027 on', () => {
+    const at = (
+      competenceDate: string,
+      overrides: Partial<ServiceTaxClassification> = {},
+      publicBody = false,
+    ) =>
+      context({
+        invoice: {
+          competenceDate,
+          ...(publicBody
+            ? {
+                customer: {
+                  kind: 'CNPJ' as const,
+                  taxId: '12345678000199',
+                  municipalityCode: '3550308',
+                  publicBody: true,
+                },
+              }
+            : {}),
+        },
+        classification: classification({
+          nbsCode: '115011000',
+          classCode: '000001',
+          ...overrides,
+        }),
+      });
+
+    it('informs no rate on 2026-12-31', async () => {
+      const calculator = new FakeRtcCalculator();
+      await stepWith(calculator).execute(at('2026-12-31'));
+      expect(calculator.calls).toHaveLength(1);
+      expect(calculator.calls[0]).not.toHaveProperty('nominalRates');
+    });
+
+    it.each(['2027-01-01', '2027-02-28', '2027-03-01', '2027-12-31'])(
+      'informs the official rates on %s and quotes the act',
+      async (date) => {
+        const calculator = new FakeRtcCalculator();
+        const outcome = outcomeOf(await stepWith(calculator).execute(at(date)));
+        expect(calculator.calls[0]?.nominalRates).toEqual({
+          cbs: '10.4',
+          ibsState: '0.05',
+          ibsCity: '0.05',
+        });
+        expect(outcome.context.rtcTaxes?.legalReferences).toContainEqual(
+          expect.stringContaining('29/2026'),
+        );
+      },
+    );
+
+    it('refuses 2028 without calling the engine: there is no official rate', async () => {
+      const calculator = new FakeRtcCalculator();
+      const error = errorOf(
+        await stepWith(calculator).execute(at('2028-01-01')),
+      );
+      expect(error).toMatchObject({
+        code: 'TAX_RATE_NOT_FOUND',
+        retryable: false,
+        details: { reason: 'nominal_rates_unavailable' },
+      });
+      expect(error.message).toMatch(/^IBS e CBS: .*alíquotas oficiais/);
+      expect(calculator.calls).toHaveLength(0);
+    });
+
+    it.each<
+      [string, Partial<ServiceTaxClassification>, boolean, string, string]
+    >([
+      [
+        'financial service',
+        { nbsCode: '109011000' },
+        false,
+        'financial_service',
+        'financeiro',
+      ],
+      [
+        'real estate',
+        { serviceCode: '070201' },
+        false,
+        'real_estate',
+        'imóveis',
+      ],
+      ['public body', {}, true, 'government_purchase', 'órgão público'],
+      [
+        'reduced rate',
+        { cst: '200', classCode: '200028' },
+        false,
+        'reduced_or_specific_rate',
+        'classificação',
+      ],
+    ])(
+      'refuses a %s without calling the engine, in 2027 only',
+      async (_name, overrides, publicBody, reason, words) => {
+        const calculator = new FakeRtcCalculator();
+        const error = errorOf(
+          await stepWith(calculator).execute(
+            at('2027-01-01', overrides, publicBody),
+          ),
+        );
+        expect(error).toMatchObject({
+          code: 'TAX_CALCULATION_UNSUPPORTED',
+          category: 'UNSUPPORTED',
+          retryable: false,
+          details: { reason },
+        });
+        expect(error.message).toContain(words);
+        expect(calculator.calls).toHaveLength(0);
+
+        outcomeOf(
+          await stepWith(calculator).execute(
+            at('2026-12-31', overrides, publicBody),
+          ),
+        );
+        expect(calculator.calls).toHaveLength(1);
+      },
+    );
   });
 
   it('rejects an inconsistent engine result (IBS parts do not sum to the total)', async () => {

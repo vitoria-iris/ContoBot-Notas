@@ -2,6 +2,7 @@ import type { CompanyFiscalProfile } from '@/modules/company/domain/fiscal-profi
 import type { CompanyServiceTaxProfile } from '@/modules/company/domain/service-tax-profile';
 import type { FiscalStep } from '@/modules/invoice/domain/fiscal/fiscal-step';
 import { TaxTransitionPolicy } from '@/modules/invoice/domain/fiscal/policies/tax-transition.policy';
+import type { RtcCalculatorPort } from '@/modules/invoice/domain/fiscal/rtc/rtc-calculator.port';
 import { UnconfiguredRtcCalculator } from '@/modules/invoice/infra/fiscal/unconfigured-rtc-calculator';
 import { FiscalEngineService } from '../fiscal-engine.service';
 import { CompanyFiscalProfileStep } from '../steps/company-fiscal-profile.step';
@@ -70,6 +71,7 @@ export function calculationEngine(
   profile = calculationProfile(),
   serviceProfiles: CompanyServiceTaxProfile[] = [],
   extraSteps: FiscalStep[] = [],
+  rtc: RtcCalculatorPort = new UnconfiguredRtcCalculator(),
 ): FiscalEngineService {
   const policy = new TaxTransitionPolicy();
   return new FiscalEngineService([
@@ -100,7 +102,7 @@ export function calculationEngine(
       policy,
     ),
     new LegacyTaxCalculatorStep(),
-    new RtcTaxCalculatorStep(new UnconfiguredRtcCalculator(), policy, 'block'),
+    new RtcTaxCalculatorStep(rtc, policy, 'block'),
     new FiscalValidatorStep(),
     ...extraSteps,
   ]);

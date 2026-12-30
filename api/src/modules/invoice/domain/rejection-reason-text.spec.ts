@@ -1,3 +1,4 @@
+import { ibsCbsRefusalText } from './fiscal/policies/ibs-cbs-rate-scope';
 import { friendlyRejectionReason } from './rejection-reason-text';
 
 describe('friendlyRejectionReason', () => {
@@ -21,6 +22,14 @@ describe('friendlyRejectionReason', () => {
     expect(text).toContain(expected);
     expect(text).not.toContain('mensagem técnica');
   });
+
+  it.each(['TAX_RATE_NOT_FOUND', 'TAX_CALCULATION_UNSUPPORTED'])(
+    'shows the real reason of an IBS/CBS refusal (%s), not the registration text',
+    (code) => {
+      const reason = ibsCbsRefusalText('nominal_rates_unavailable');
+      expect(friendlyRejectionReason(code, reason)).toBe(reason);
+    },
+  );
 
   it('reads the code from a lower-case value', () => {
     expect(friendlyRejectionReason('e0120', null)).toContain(
