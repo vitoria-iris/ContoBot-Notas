@@ -7,5 +7,5 @@ contact_links:
     url: https://www.corvo.tech/en/docs
     about: Endpoints, errors, webhooks and AI agents. Check it before opening an issue.
   - name: Reportar uma vulnerabilidade / Report a security vulnerability
-    url: https://github.com/corvo-technology/corvo-nfse/security/advisories/new
-    about: Reporte vulnerabilidades em privado, não numa issue pública. / Please report vulnerabilities privately, not in a public issue.
+    url: https://github.com/vitoria-iris/ContoBot-Notas/blob/main/SECURITY.md
+    about: Escreva para admin@contobot.com.br, não abra uma issue pública. / Email admin@contobot.com.br, do not open a public issue.

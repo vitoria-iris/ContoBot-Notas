@@ -1478,7 +1478,7 @@
     "disclosures": {
       "reporting": {
         "title": "Relato de vulnerabilidades",
-        "description": "Envie relatos para contato@contobot.com.br com os passos para reproduzir e o impacto observado. Não inclua senhas, certificados ou dados pessoais de terceiros."
+        "description": "Envie relatos para admin@contobot.com.br com os passos para reproduzir e o impacto observado. Não inclua senhas, certificados ou dados pessoais de terceiros."
       },
       "credentials": {
         "title": "Suspeita de acesso indevido",
