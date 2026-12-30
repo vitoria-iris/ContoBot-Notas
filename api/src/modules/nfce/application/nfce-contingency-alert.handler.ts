@@ -126,6 +126,7 @@ export class NfceContingencyAlertHandler
           documentId: s.id,
           number: s.number,
           deadlineAt,
+          needsCertificate: s.lastErrorType === 'configuration',
         }),
       );
     this.logger.warn(

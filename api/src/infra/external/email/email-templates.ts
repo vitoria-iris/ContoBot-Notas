@@ -910,6 +910,8 @@ export function nfceContingencyDeadlineEmail(input: {
   number: number | null;
   deadline: string;
   documentUrl: string;
+  /** It waits for a certificate, not for the SEFAZ. */
+  needsCertificate?: boolean;
 }): RenderedEmail {
   const label = input.number ? `A NFC-e ${input.number}` : 'Uma NFC-e';
   return emailLayout('Uma NFC-e em contingência ainda não foi enviada', [
@@ -917,9 +919,27 @@ export function nfceContingencyDeadlineEmail(input: {
       `${label} foi emitida em contingência off-line, já está com o consumidor e ainda não chegou à SEFAZ. O prazo para enviar é ${input.deadline}.`,
     ),
     paragraph(
-      'Continuamos tentando sozinhos. Se a SEFAZ continuar fora do ar perto do prazo, fale com o seu contador.',
+      input.needsCertificate
+        ? 'Falta um certificado digital válido da empresa. Envie o certificado e a nota será transmitida sozinha. Se não conseguir antes do prazo, fale com o seu contador.'
+        : 'Continuamos tentando sozinhos. Se a SEFAZ continuar fora do ar perto do prazo, fale com o seu contador.',
     ),
     button(input.documentUrl, 'Ver nota'),
+  ]);
+}
+
+/** Notes already with the consumer wait for a certificate to be sent to the SEFAZ. */
+export function certificateNeededEmail(input: {
+  companyName: string;
+  certificateUrl: string;
+}): RenderedEmail {
+  return emailLayout('Falta um certificado digital válido', [
+    paragraph(
+      `A empresa ${input.companyName} tem NFC-e emitida em contingência off-line que ainda não chegou à SEFAZ, porque não há um certificado digital válido para enviá-la.`,
+    ),
+    paragraph(
+      'Envie o certificado da empresa: o que está esperando será transmitido sozinho, sem emitir de novo.',
+    ),
+    button(input.certificateUrl, 'Enviar certificado'),
   ]);
 }
 

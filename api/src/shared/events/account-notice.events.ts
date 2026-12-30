@@ -126,7 +126,11 @@ export type AccountNotice =
       documentId: string;
       number: number | null;
       deadlineAt: Date;
+      /** The note waits for a certificate, not for the SEFAZ. */
+      needsCertificate?: boolean;
     }
+  // A note already with the consumer cannot be sent to the SEFAZ: the company has no valid certificate.
+  | { kind: 'certificate-needed'; companyId: string; companyName: string }
   | {
       kind: 'invoice-blocked-on-portal';
       invoiceId: string;

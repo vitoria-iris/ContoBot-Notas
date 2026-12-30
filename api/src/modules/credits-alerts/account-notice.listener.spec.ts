@@ -400,6 +400,42 @@ describe('AccountNoticeListener', () => {
     expect(again.email.enqueueNotice).not.toHaveBeenCalled();
   });
 
+  it('says what an off-line NFC-e waits for when it is the certificate', async () => {
+    const { listener, email } = build();
+    await listener.handle(
+      accountNotice('t1', {
+        kind: 'nfce-contingency-deadline',
+        documentId: 'n1',
+        number: 7,
+        deadlineAt: new Date('2026-11-27T13:00:00Z'),
+        needsCertificate: true,
+      }),
+    );
+    const [[, message]] = email.enqueueNotice.mock.calls as unknown as Array<
+      [unknown, { html: string }]
+    >;
+    expect(message.html).toContain('Envie o certificado');
+    expect(message.html).not.toContain('fora do ar');
+  });
+
+  it('asks once for a certificate that notes are waiting for', async () => {
+    const notice = {
+      kind: 'certificate-needed',
+      companyId: 'c1',
+      companyName: 'Loja Exemplo',
+    } as const;
+    const first = build();
+    await first.listener.handle(accountNotice('t1', notice));
+    const [[, message]] = first.email.enqueueNotice.mock
+      .calls as unknown as Array<[unknown, { subject: string; html: string }]>;
+    expect(message.subject).toBe('Falta um certificado digital válido');
+    expect(message.html).toContain('Loja Exemplo');
+    expect(message.html).toContain('companies/c1');
+    const again = build({ first: false });
+    await again.listener.handle(accountNotice('t1', notice));
+    expect(again.email.enqueueNotice).not.toHaveBeenCalled();
+  });
+
   it('does nothing when the workspace has no recipients', async () => {
     const { listener, email } = build({ admins: [] });
     await listener.handle(

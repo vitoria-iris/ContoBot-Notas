@@ -58,6 +58,7 @@ import { NfeSendEmailHandler } from './application/nfe-send-email.handler';
 import { NfeResendEmailHandler } from './application/nfe-resend-email.handler';
 import { NfeResendEmailService } from './application/nfe-resend-email.service';
 import { NfeResubmitService } from './application/nfe-resubmit.service';
+import { NfeCertificateResumeListener } from './application/nfe-certificate-resume.listener';
 import { NfeSefazAccess } from './application/nfe-sefaz-access';
 import { NfeManualReviewSweepHandler } from './application/nfe-manual-review-sweep.handler';
 import { NfeManualReviewSweepScheduler } from './jobs/nfe-manual-review-sweep.scheduler';
@@ -147,6 +148,7 @@ import { DanfeRenderer } from './infra/danfe/danfe-renderer';
     NfeResubmitService,
     NfeSefazAccess,
     NfeEmitHandler,
+    NfeCertificateResumeListener,
     NfeReconcileHandler,
     NfeManualReviewSweepHandler,
     NfeManualReviewSweepScheduler,
