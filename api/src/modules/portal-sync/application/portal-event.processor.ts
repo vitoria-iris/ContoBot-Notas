@@ -80,7 +80,12 @@ export class PortalEventProcessor {
         (await this.cancel(invoice, origin, reason, notify))
       )
         return;
-      // Already cancelled here, or being cancelled: read the status as it is now.
+      if (
+        invoice.status === 'cancelling' &&
+        (await this.confirmCancellation(invoice, origin))
+      )
+        return;
+      // Already cancelled here, or it changed meanwhile: read the status as it is now.
       const now = await this.invoices.findByIdAndTenantId(
         invoice.id,
         invoice.tenantId,
@@ -172,6 +177,30 @@ export class PortalEventProcessor {
       return true;
     } catch (error: unknown) {
       // Corvo's own cancellation got there first: the timeline entry is all that is left to add.
+      if (error instanceof ConcurrentInvoiceTransitionError) return false;
+      throw error;
+    }
+  }
+
+  /**
+   * The answer to a cancellation Corvo asked for: always told by webhook, as when the answer comes
+   * straight from the Sefin. False when the invoice was settled meanwhile.
+   */
+  private async confirmCancellation(
+    invoice: Invoice,
+    origin: { event: string; nsu: number },
+  ): Promise<boolean> {
+    try {
+      const applied = await this.lifecycle.transition(
+        invoice,
+        invoice.confirmCancellation().withPortal(origin),
+      );
+      if (!applied) return false;
+      await this.webhooks.publish(invoice, 'nfse.invoice.cancelled', {
+        reason: invoice.toSnapshot().cancellationReason,
+      });
+      return true;
+    } catch (error: unknown) {
       if (error instanceof ConcurrentInvoiceTransitionError) return false;
       throw error;
     }

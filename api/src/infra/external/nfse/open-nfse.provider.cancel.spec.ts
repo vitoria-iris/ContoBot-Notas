@@ -9,10 +9,22 @@ import {
 import { OpenNfseProvider } from './open-nfse.provider';
 import type { ICancelPayload } from './nfse-fiscal-provider';
 
+// The payload is not a real certificate: the reader answers with a fixed one.
+jest.mock('@/infra/certificate-reader/certificate-reader', () => ({
+  readCertificate: () =>
+    Promise.resolve({
+      keyPem: 'MOCK-KEY',
+      certPem: 'MOCK-CERT',
+      issuedOn: new Date('2020-01-01T00:00:00Z'),
+      expiresOn: new Date('2999-01-01T00:00:00Z'),
+      subject: 'MOCK',
+    }),
+}));
+
 const payload: ICancelPayload = {
   invoiceId: 'inv-1',
   tenantId: '11111111-1111-4111-8111-111111111111',
-  accessKey: '3'.repeat(50),
+  accessKey: '35503082211222333000181000000000000126120000000017',
   environment: 'live',
   pfxBuffer: Buffer.from('pfx'),
   p12Password: 'secret',
@@ -144,7 +156,9 @@ describe('OpenNfseProvider.cancel', () => {
   });
 
   describe('replay of a stored cancellation event', () => {
-    const stored = [{ kind: 'cancelamento_simples' } as PendingEvent];
+    const stored = [
+      { kind: 'cancelamento_simples', notRegistered: true } as never,
+    ];
 
     it('maps a permanent replay failure to rejected with code and message', async () => {
       jest

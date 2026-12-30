@@ -102,7 +102,12 @@ export class NfseCancellationService {
     if (result.status === 'cancelled') {
       if (proxy)
         await this.noteProxyStatus(invoice, credentials.certificateId, 'ok');
-      await this.lifecycle.transition(invoice, invoice.confirmCancellation());
+      const applied = await this.lifecycle.transition(
+        invoice,
+        invoice.confirmCancellation(),
+      );
+      // The portal's feed confirmed it first, and said so.
+      if (applied === false) return;
       await this.webhooks.publish(invoice, 'nfse.invoice.cancelled', {
         reason: reason.code,
       });
@@ -119,9 +124,11 @@ export class NfseCancellationService {
   }
 
   /**
-   * Every attempt failed (Sefin down, throttled or still pending). The note may well still be valid
-   * at the portal, so it goes back to `authorized` with the error, the same state a rejection
-   * leaves it in: the owner is told by webhook and can request the cancellation again.
+   * Every attempt failed. When a send may have reached the portal, the note may be cancelled there:
+   * it stays `cancelling` with the reason, and the hourly check asks again until the portal
+   * settles it. When nothing was registered for sure (never sent, never connected, throttled), it
+   * goes back to `authorized` with the error, the same state a rejection leaves it in: the owner is
+   * told by webhook and can request the cancellation again.
    */
   async handleExhausted(data: FiscalJobData, error: Error): Promise<void> {
     await runWithTenant(data.tenantId, async () => {
@@ -130,6 +137,25 @@ export class NfseCancellationService {
         data.tenantId,
       );
       if (!invoice || invoice.status !== 'cancelling') return;
+      const mayBeRegistered = await this.providers
+        .resolve(invoice.environment)
+        .cancellationMayBeRegistered?.({
+          invoiceId: invoice.id,
+          tenantId: invoice.tenantId,
+          environment: invoice.environment,
+        });
+      if (mayBeRegistered) {
+        invoice.recordUnconfirmedCancellation(
+          `O portal ainda não confirmou o cancelamento; seguimos consultando. Não emita outra nota para a mesma venda antes disso. Detalhe: ${error.message}`.slice(
+            0,
+            300,
+          ),
+        );
+        await this.invoices.save(invoice, invoice.tenantId, {
+          lastErrorOnly: true,
+        });
+        return;
+      }
       const errorCode = 'CANCELLATION_PROCESSING_FAILED';
       const errorMessage =
         `A nota ainda pode estar válida no portal; tente cancelar de novo. Detalhe: ${error.message}`.slice(

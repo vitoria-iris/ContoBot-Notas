@@ -126,6 +126,13 @@ export interface FiscalProvider {
     credentials?: IIssuePayload,
   ): Promise<Buffer>;
   cancel(payload: ICancelPayload): Promise<FiscalCancelResult>;
+  /**
+   * Whether a cancellation event sent for this invoice may be registered at the portal: false only
+   * when none was ever sent or every send is known not to have been taken. Absent: never uncertain.
+   */
+  cancellationMayBeRegistered?(
+    payload: Pick<ICancelPayload, 'invoiceId' | 'tenantId' | 'environment'>,
+  ): Promise<boolean>;
 }
 
 export const FISCAL_PROVIDER = 'FISCAL_PROVIDER';

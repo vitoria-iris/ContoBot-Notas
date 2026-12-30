@@ -3,11 +3,23 @@ import { runWithTenant } from '@/infra/persistence/typeorm/tenant-context.storag
 import { OpenNfseProvider } from './open-nfse.provider';
 import type { ICancelPayload } from './nfse-fiscal-provider';
 
+// The payload is not a real certificate: the reader answers with a fixed one.
+jest.mock('@/infra/certificate-reader/certificate-reader', () => ({
+  readCertificate: () =>
+    Promise.resolve({
+      keyPem: 'MOCK-KEY',
+      certPem: 'MOCK-CERT',
+      issuedOn: new Date('2020-01-01T00:00:00Z'),
+      expiresOn: new Date('2999-01-01T00:00:00Z'),
+      subject: 'MOCK',
+    }),
+}));
+
 const tenantId = '11111111-1111-4111-8111-111111111111';
 const payload = (environment: 'live' | 'test'): ICancelPayload => ({
   invoiceId: 'inv-1',
   tenantId,
-  accessKey: '3'.repeat(50),
+  accessKey: '35503082211222333000181000000000000126120000000017',
   environment,
   pfxBuffer: Buffer.from('pfx'),
   p12Password: 'secret',

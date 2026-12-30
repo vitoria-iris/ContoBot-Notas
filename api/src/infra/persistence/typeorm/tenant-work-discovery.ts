@@ -17,6 +17,7 @@ import { AccountAuditEventOrmEntity } from '@/modules/account-audit/infra/accoun
 import { NfeDocumentOrmEntity } from '@/modules/nfe/infra/nfe-document.orm-entity';
 import { NfeNumberSequenceOrmEntity } from '@/modules/nfe/infra/nfe-number-sequence.orm-entity';
 import { PaymentIntentOrmEntity } from '@/modules/billing/infra/payment-intent.orm-entity';
+import { CANCELLATION_UNCONFIRMED } from '@/modules/invoice/domain/cancellation-reason';
 import { previousMonth } from '@/modules/invoice/application/package/package-month';
 import { brtMonthWindow } from '@/modules/lifecycle-emails/brt-time';
 import { ImportOrmEntity } from '@/modules/import/infra/import.orm-entity';
@@ -25,6 +26,7 @@ import { TenantBillingOrmEntity } from './entities/tenant-billing.orm-entity';
 export type TenantWork =
   | 'invoice-recovery'
   | 'manual-review-sweep'
+  | 'unconfirmed-cancellation'
   | 'nfe-manual-review-sweep'
   | 'stalled-queued'
   | 'import-emitting'
@@ -75,6 +77,14 @@ export class TenantWorkDiscovery {
           .getRepository(InvoiceOrmEntity)
           .createQueryBuilder('work')
           .where("work.status = 'manual_review'");
+      } else if (kind === 'unconfirmed-cancellation') {
+        query = this.database
+          .getRepository(InvoiceOrmEntity)
+          .createQueryBuilder('work')
+          .where("work.status = 'cancelling'")
+          .andWhere('work.last_error_code = :unconfirmed', {
+            unconfirmed: CANCELLATION_UNCONFIRMED,
+          });
       } else if (kind === 'nfe-manual-review-sweep') {
         query = this.database
           .getRepository(NfeDocumentOrmEntity)

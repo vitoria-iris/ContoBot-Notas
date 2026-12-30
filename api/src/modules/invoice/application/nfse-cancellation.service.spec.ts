@@ -41,7 +41,11 @@ function build(
   simulated = false,
   companyRepo?: { recordProxyStatus: jest.Mock },
 ) {
-  const provider = { cancel: jest.fn().mockResolvedValue(result) };
+  const provider = {
+    cancel: jest.fn().mockResolvedValue(result),
+    cancellationMayBeRegistered: jest.fn().mockResolvedValue(false),
+  };
+  const save = jest.fn();
   const lifecycle = { transition: jest.fn() };
   const webhooks = { publish: jest.fn() };
   const certificates = {
@@ -55,6 +59,7 @@ function build(
     {
       findByIdAndTenantId: jest.fn().mockResolvedValue(invoice),
       saveSigningTrace: jest.fn(),
+      save,
     } as never,
     {
       findById: jest.fn().mockResolvedValue({
@@ -72,7 +77,7 @@ function build(
     webhooks as never,
     companyRepo as never,
   );
-  return { service, provider, lifecycle, webhooks, certificates };
+  return { service, provider, lifecycle, webhooks, certificates, save };
 }
 
 const job = (invoice: Invoice) => ({ invoiceId: invoice.id, tenantId });
@@ -199,7 +204,7 @@ describe('NfseCancellationService', () => {
     );
   });
 
-  it('gives the invoice back as authorized with the error and notifies when attempts run out', async () => {
+  it('gives the invoice back as authorized and notifies when attempts run out and nothing was registered', async () => {
     const invoice = cancelling();
     const ctx = build(invoice, { status: 'cancelled' });
     await ctx.service.handleExhausted(job(invoice), new Error('timeout'));
@@ -213,6 +218,36 @@ describe('NfseCancellationService', () => {
       'nfse.invoice.cancellation_rejected',
       expect.objectContaining({ errorCode: 'CANCELLATION_PROCESSING_FAILED' }),
     );
+  });
+
+  it('stays cancelling, with the reason and no notice, when attempts run out and the event may be registered', async () => {
+    const invoice = cancelling('live');
+    const ctx = build(invoice, { status: 'cancelled' });
+    ctx.provider.cancellationMayBeRegistered.mockResolvedValue(true);
+    await ctx.service.handleExhausted(job(invoice), new Error('timeout'));
+    expect(ctx.provider.cancellationMayBeRegistered).toHaveBeenCalledWith({
+      invoiceId: invoice.id,
+      tenantId,
+      environment: 'live',
+    });
+    expect(invoice.status).toBe('cancelling');
+    expect(invoice.toSnapshot()).toMatchObject({
+      lastErrorCode: 'CANCELLATION_UNCONFIRMED',
+      lastErrorMessage: expect.stringContaining('timeout') as string,
+    });
+    expect(ctx.save).toHaveBeenCalledWith(invoice, tenantId, {
+      lastErrorOnly: true,
+    });
+    expect(ctx.lifecycle.transition).not.toHaveBeenCalled();
+    expect(ctx.webhooks.publish).not.toHaveBeenCalled();
+  });
+
+  it('does not notify again a cancellation another reader already recorded', async () => {
+    const invoice = cancelling();
+    const ctx = build(invoice, { status: 'cancelled' });
+    ctx.lifecycle.transition.mockResolvedValue(false);
+    await ctx.service.process(job(invoice));
+    expect(ctx.webhooks.publish).not.toHaveBeenCalled();
   });
 
   it('ignores exhaustion for an invoice that is no longer cancelling', async () => {

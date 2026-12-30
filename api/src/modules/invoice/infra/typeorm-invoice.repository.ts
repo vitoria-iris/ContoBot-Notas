@@ -24,6 +24,7 @@ import {
   ListInvoicesFilters,
   SaveInvoiceOptions,
 } from '../domain/invoice.repository';
+import { CANCELLATION_UNCONFIRMED } from '../domain/cancellation-reason';
 import type { PortalFlag } from '../domain/portal-flag';
 import {
   ORIGIN_KEY_PREFIX,
@@ -325,6 +326,32 @@ export class TypeOrmInvoiceRepository implements IInvoiceRepository {
             { since },
           )
           // Random so a few permanently silent invoices never starve the others when the batch is small.
+          .orderBy('random()')
+          .limit(limit)
+          .getRawMany<InvoiceWorkRef>()
+      );
+    });
+  }
+
+  async findUnconfirmedCancellations(
+    tenantId: string,
+    limit: number,
+  ): Promise<InvoiceWorkRef[]> {
+    return runWithTenant(tenantId, async () => {
+      requireTenantId(tenantId);
+      return (
+        this.repo
+          .createQueryBuilder('invoice')
+          .select('invoice.id', 'id')
+          .addSelect('invoice.tenant_id', 'tenantId')
+          .addSelect('invoice.company_id', 'companyId')
+          .addSelect('invoice.environment', 'environment')
+          .where('invoice.tenant_id = :tenantId', { tenantId })
+          .andWhere("invoice.status = 'cancelling'")
+          .andWhere('invoice.last_error_code = :code', {
+            code: CANCELLATION_UNCONFIRMED,
+          })
+          // Random so a few that never get an answer do not starve the others.
           .orderBy('random()')
           .limit(limit)
           .getRawMany<InvoiceWorkRef>()

@@ -32,6 +32,29 @@ export function isConnectionFailure(error: unknown): boolean {
   return false;
 }
 
+/** Codes that can only happen before anything is sent; a reset or cut connection is not one of them. */
+const NOT_CONNECTED_CODES = new Set([
+  'ECONNREFUSED',
+  'ENOTFOUND',
+  'EHOSTUNREACH',
+  'ENETUNREACH',
+  'EAI_AGAIN',
+  'UND_ERR_CONNECT_TIMEOUT',
+]);
+
+/** True only when the connection was never opened, so the portal cannot have received the request. */
+export function neverConnected(error: unknown): boolean {
+  let current: unknown = error;
+  for (let depth = 0; depth < 4 && current; depth += 1) {
+    const e = current as Causal;
+    if (typeof e.code === 'string' && NOT_CONNECTED_CODES.has(e.code))
+      return true;
+    if (e.name === 'ConnectTimeoutError') return true;
+    current = e.cause;
+  }
+  return false;
+}
+
 /** The message to store: the real cause class when the connection failed, the error's own otherwise. */
 export function failureMessage(error: unknown, fallback?: string): string {
   if (isConnectionFailure(error)) return NO_PORTAL_CONNECTION;

@@ -126,6 +126,14 @@ export const JustificativaSubstituicao = sdk.JustificativaSubstituicao;
 export const TipoEvento = sdk.TipoEvento;
 export const StatusDistribuicao = sdk.StatusDistribuicao;
 export const parseEventoXml = sdk.parseEventoXml;
+export const InvalidXmlError = sdk.InvalidXmlError;
+export const buildCancelamentoXml = sdk.buildCancelamentoXml;
+export const signPedRegEventoXml = (xml: string, _certificate: unknown) => xml;
+export const pendingEventId = sdk.pendingEventId;
+export const defaultIsTransient = (error: Error & { codigo?: string }) =>
+  error.name === 'ReceitaRejectionError'
+    ? ['E1217', 'E1206'].includes(error.codigo ?? '')
+    : sdk.defaultIsTransient(error);
 export const HttpStatusError = sdk.HttpStatusError;
 export const NetworkError = sdk.NetworkError;
 export const ServerError = sdk.ServerError;

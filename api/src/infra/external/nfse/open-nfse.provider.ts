@@ -31,7 +31,12 @@ import {
   NotFoundError,
   HttpStatusError,
   fetchDpsStatus,
+  defaultIsTransient,
   JustificativaCancelamento,
+  InvalidXmlError,
+  buildCancelamentoXml,
+  signPedRegEventoXml,
+  pendingEventId,
   parseNfseXml,
   type PendingEvent,
   type RetryStore,
@@ -58,7 +63,7 @@ import {
   explainRejection,
   rejectionCode,
 } from './rejection-guidance';
-import { failureMessage } from './connection-failure';
+import { failureMessage, neverConnected } from './connection-failure';
 import { sefinRefusalFacts, type SefinRefusalFacts } from './sefin-refusal';
 import { GovRateLimiter } from './gov-rate-limiter';
 import { ParsedCertificateCache } from './parsed-certificate.cache';
@@ -102,6 +107,51 @@ function isClearRefusal(error: unknown, facts: SefinRefusalFacts): boolean {
     error.status !== 408 &&
     error.status !== 409
   );
+}
+
+/**
+ * The cancellation event kept on the invoice. `notRegistered` is written only when the last answer
+ * proves that no send so far reached the portal's records; without it the event may be registered.
+ */
+type StoredCancellation = Exclude<PendingEvent, { kind: 'emission' }> & {
+  notRegistered?: boolean;
+};
+
+const CANCELLATION_EVENT = '101101';
+/** The portal's own "this event is already registered for this note" (same key and type of event). */
+const EVENT_ALREADY_REGISTERED = ['E0802', 'E1805'];
+/** The note has some event that does not allow this one: it may be the very cancellation. */
+const EVENT_NOT_ALLOWED_BY_ANOTHER = 'E0840';
+/** The portal's lookup may lag behind a send: "no event" only counts this long after the last one. */
+const EVENT_LOOKUP_SAFE_AGE_MS = 3_600_000;
+
+/** What a failed send of the cancellation event proves about it. */
+type CancellationFailure =
+  /** Registered already, whoever sent it. */
+  | 'registered'
+  /** Read and refused: this send registered nothing and another would be refused too. */
+  | 'refused'
+  /** Did not get in (no connection, throttled, blocked before the portal read it): may be sent again. */
+  | 'not_registered'
+  | 'unknown';
+
+function cancellationFailure(error: unknown): CancellationFailure {
+  const facts = sefinRefusalFacts(error);
+  const codes = facts.errors.flatMap((e) =>
+    e.codigo && e.codigo !== 'UNKNOWN' ? [rejectionCode(e.codigo)] : [],
+  );
+  if (codes.some((code) => EVENT_ALREADY_REGISTERED.includes(code)))
+    return 'registered';
+  if (error instanceof ReceitaRejectionError) {
+    if (codes.length === 0) return 'unknown';
+    return defaultIsTransient(error) ? 'not_registered' : 'refused';
+  }
+  // Raised by our own checks before sending, except this one, which is the portal's answer unread.
+  if (error instanceof ValidationError)
+    return error instanceof InvalidXmlError ? 'unknown' : 'refused';
+  if (isClearRefusal(error, facts) || neverConnected(error))
+    return 'not_registered';
+  return 'unknown';
 }
 
 /** The signed DPS kept on the invoice; `resentAt` marks that it was sent again after the first send. */
@@ -255,6 +305,8 @@ export class OpenNfseProvider
                 : { pendingId: entry.id }),
             };
           }
+          // The event of a cancellation belongs to an invoice still being cancelled.
+          else where += " AND status = 'cancelling'";
           const written = await repo
             .createQueryBuilder()
             .update()
@@ -265,7 +317,7 @@ export class OpenNfseProvider
             .where(where, params)
             .setParameter('pending', JSON.stringify(entry))
             .execute();
-          if (entry.kind === 'emission' && written?.affected === 0)
+          if (written?.affected === 0)
             throw new ConcurrentInvoiceTransitionError(identity.id);
         }),
       list: async () =>
@@ -413,7 +465,11 @@ export class OpenNfseProvider
       requiresReconciliation: false,
     };
   }
-  /** Event 101101. The pending_emission slot (free once authorized) holds the signed event for replay. */
+  /**
+   * Event 101101. The pending_emission slot (free once authorized) holds the signed event from
+   * before the first send, so a send whose answer was lost is never mistaken for one not made.
+   * After such a send only the portal settles it: a refusal of a later send is not enough.
+   */
   async cancel(payload: ICancelPayload): Promise<FiscalCancelResult> {
     const store = this.store(payload);
     const client = this.client(
@@ -424,50 +480,243 @@ export class OpenNfseProvider
     );
     try {
       const [pending] = await store.list();
-      if (pending?.kind === 'cancelamento_simples') {
-        const [replayed] = await this.gov(payload.environment, 'sefin', () =>
-          client.replayPendingEvents(store),
+      if (pending?.kind === 'cancelamento_simples')
+        return await this.resendCancellation(payload, client, store, pending);
+      let sending: StoredCancellation | undefined;
+      try {
+        const event = await this.prepareCancellation(payload);
+        const result = await this.gov(
+          payload.environment,
+          'sefin',
+          async () => {
+            await store.save(event);
+            sending = event;
+            return client.cancelar({
+              ...this.cancellationParams(payload),
+              retryStore: store,
+            });
+          },
         );
-        await this.noteReplayError(payload.environment, replayed);
-        if (replayed?.status === 'success') return { status: 'cancelled' };
-        if (replayed?.status === 'failed_permanent')
-          return this.cancelRejection(replayed.error);
+        if (result.status === 'ok') return { status: 'cancelled' };
+        await this.noteReplayError(payload.environment, result);
+        if (cancellationFailure(result.error) === 'not_registered')
+          await this.markNotRegistered(store, sending!);
         return {
           status: 'pending',
-          errorMessage:
-            replayed?.status === 'still_pending'
-              ? failureMessage(replayed.error)
-              : 'Awaiting fiscal retry window',
+          errorMessage: failureMessage(result.error),
         };
+      } catch (error) {
+        if (!sending && !(error instanceof ValidationError)) throw error;
+        return await this.settleFirstSend(store, sending, error);
       }
-      const result = await this.gov(payload.environment, 'sefin', () =>
-        client.cancelar({
-          chaveAcesso: payload.accessKey,
-          autor:
-            'cpf' in payload.eventAuthor
-              ? { CPF: payload.eventAuthor.cpf }
-              : { CNPJ: payload.eventAuthor.cnpj },
-          cMotivo: CANCELLATION_REASON[payload.reason],
-          xMotivo: payload.description,
-          // The library defaults the event's tpAmb to 2: a production note's event must say 1 (E0803).
-          tpAmb: this.tpAmbFor(payload.environment),
-          retryStore: store,
-        }),
-      );
-      if (result.status !== 'ok')
-        await this.noteReplayError(payload.environment, result);
-      return result.status === 'ok'
-        ? { status: 'cancelled' }
-        : { status: 'pending', errorMessage: failureMessage(result.error) };
-    } catch (error) {
-      if (
-        error instanceof ReceitaRejectionError ||
-        error instanceof ValidationError
-      )
-        return this.cancelRejection(error);
-      throw error;
     } finally {
       await client.close();
+    }
+  }
+
+  /** Whether a cancellation event of this invoice may be registered at the portal. */
+  async cancellationMayBeRegistered(
+    payload: Pick<ICancelPayload, 'invoiceId' | 'tenantId' | 'environment'>,
+  ): Promise<boolean> {
+    const [pending] = await this.store(payload).list();
+    return (
+      pending?.kind === 'cancelamento_simples' &&
+      (pending as StoredCancellation).notRegistered !== true
+    );
+  }
+
+  private cancellationParams(payload: ICancelPayload) {
+    return {
+      chaveAcesso: payload.accessKey,
+      autor:
+        'cpf' in payload.eventAuthor
+          ? { CPF: payload.eventAuthor.cpf }
+          : { CNPJ: payload.eventAuthor.cnpj },
+      cMotivo: CANCELLATION_REASON[payload.reason],
+      xMotivo: payload.description,
+      // The library defaults the event's tpAmb to 2: a production note's event must say 1 (E0803).
+      tpAmb: this.tpAmbFor(payload.environment),
+    };
+  }
+
+  private async prepareCancellation(
+    payload: ICancelPayload,
+  ): Promise<StoredCancellation> {
+    const certificate = await this.openCertificate(payload);
+    const params = this.cancellationParams(payload);
+    const now = new Date();
+    return {
+      kind: 'cancelamento_simples',
+      id: pendingEventId(
+        payload.accessKey,
+        CANCELLATION_EVENT,
+        'cancelamento_simples',
+      ),
+      chaveNfse: payload.accessKey,
+      tipoEvento: CANCELLATION_EVENT,
+      cMotivo: params.cMotivo,
+      xMotivo: params.xMotivo,
+      xmlAssinado: signPedRegEventoXml(
+        buildCancelamentoXml(params, {
+          layout: this.xmlLayoutFor(payload.environment, now),
+        }),
+        certificate,
+      ),
+      firstAttemptAt: now,
+      lastAttemptAt: now,
+      attempts: 1,
+      lastError: {
+        message: 'Prepared before fiscal submission',
+        errorName: 'Prepared',
+        transient: true,
+      },
+    };
+  }
+
+  private openCertificate(payload: ICancelPayload) {
+    return this.certificates.get(
+      payload.tenantId,
+      payload.pfxBuffer,
+      payload.p12Password,
+    );
+  }
+
+  /** Every send so far is known not to have been registered. Keeps what the library stored (`notBefore`). */
+  private async markNotRegistered(
+    store: RetryStore,
+    sent: StoredCancellation,
+  ): Promise<void> {
+    const [current] = await store.list();
+    await store.save({
+      ...(current?.kind === 'cancelamento_simples' ? current : sent),
+      notRegistered: true,
+    } as StoredCancellation);
+  }
+
+  /** The error of a send with no unanswered one before it. */
+  private async settleFirstSend(
+    store: RetryStore,
+    sent: StoredCancellation | undefined,
+    error: unknown,
+  ): Promise<FiscalCancelResult> {
+    const failure = cancellationFailure(error);
+    if (failure === 'registered') return { status: 'cancelled' };
+    if (failure === 'refused') return this.cancelRejection(error as Error);
+    if (failure === 'not_registered' && sent)
+      await this.markNotRegistered(store, sent);
+    throw error;
+  }
+
+  private async resendCancellation(
+    payload: ICancelPayload,
+    client: NfseClient,
+    store: RetryStore,
+    pending: StoredCancellation,
+  ): Promise<FiscalCancelResult> {
+    if (pending.notBefore && pending.notBefore > new Date())
+      return {
+        status: 'pending',
+        errorMessage: 'Awaiting fiscal retry window',
+      };
+    const { notRegistered, ...event } = pending;
+    // Fails here, before anything is marked as sent, when the certificate cannot be opened.
+    await this.openCertificate(payload);
+    const [replayed] = await this.gov(
+      payload.environment,
+      'sefin',
+      async () => {
+        // From here until the answer, this send may be registered.
+        await store.save({ ...event, lastAttemptAt: new Date() });
+        return client.replayPendingEvents(store);
+      },
+    );
+    await this.noteReplayError(payload.environment, replayed);
+    if (replayed?.status === 'success') return { status: 'cancelled' };
+    if (
+      replayed?.status !== 'failed_permanent' &&
+      replayed?.status !== 'still_pending'
+    )
+      return {
+        status: 'pending',
+        errorMessage: 'Awaiting fiscal retry window',
+      };
+
+    const { error } = replayed;
+    const failure = cancellationFailure(error);
+    if (failure === 'registered') return { status: 'cancelled' };
+    if (replayed.status === 'still_pending') {
+      if (notRegistered && failure === 'not_registered')
+        await this.markNotRegistered(store, event);
+      return { status: 'pending', errorMessage: failureMessage(error) };
+    }
+    if (notRegistered) return this.settleFirstSend(store, event, error);
+    // This send was not registered, so the time that counts is still that of the unanswered one.
+    if (failure !== 'unknown') await store.save(event);
+    if (failure !== 'refused')
+      return { status: 'pending', errorMessage: failureMessage(error) };
+    return this.settleRefusalByPortal(payload, client, event, error);
+  }
+
+  /**
+   * An earlier send had no answer and this one was refused. The portal says which one holds: the
+   * event is there (cancelled) or, long enough after the unanswered send, it is not (refused).
+   */
+  private async settleRefusalByPortal(
+    payload: ICancelPayload,
+    client: NfseClient,
+    event: StoredCancellation,
+    refusal: Error,
+  ): Promise<FiscalCancelResult> {
+    const pending: FiscalCancelResult = {
+      status: 'pending',
+      errorMessage: failureMessage(refusal),
+    };
+    let registered: boolean;
+    try {
+      registered = await this.hasCancellationEvent(payload, client);
+    } catch (error) {
+      this.logger.warn(
+        { invoiceId: payload.invoiceId, reason: failureMessage(error) },
+        'Could not look up the cancellation event at the portal',
+      );
+      return pending;
+    }
+    if (registered) return { status: 'cancelled' };
+    const age = Date.now() - event.lastAttemptAt.getTime();
+    const blockedByAnother = sefinRefusalFacts(refusal).errors.some(
+      (e) =>
+        e.codigo && rejectionCode(e.codigo) === EVENT_NOT_ALLOWED_BY_ANOTHER,
+    );
+    return age < EVENT_LOOKUP_SAFE_AGE_MS || blockedByAnother
+      ? pending
+      : this.cancelRejection(refusal);
+  }
+
+  /** `GET /nfse/{key}/eventos/101101/1`. Any answer that is neither the event nor the portal's own 404 throws. */
+  private async hasCancellationEvent(
+    payload: ICancelPayload,
+    client: NfseClient,
+  ): Promise<boolean> {
+    const { sefin } = await (
+      client as unknown as {
+        ensureState(): Promise<{ sefin: { get<T>(path: string): Promise<T> } }>;
+      }
+    ).ensureState();
+    try {
+      const body = await this.gov(payload.environment, 'sefin', () =>
+        sefin.get<{ eventoXmlGZipB64?: unknown } | undefined>(
+          `/nfse/${payload.accessKey}/eventos/${CANCELLATION_EVENT}/1`,
+        ),
+      );
+      if (typeof body?.eventoXmlGZipB64 === 'string') return true;
+      throw new Error('Unexpected answer to the event lookup');
+    } catch (error) {
+      if (
+        error instanceof NotFoundError &&
+        sefinRefusalFacts(error).sefinResponse
+      )
+        return false;
+      throw error;
     }
   }
 

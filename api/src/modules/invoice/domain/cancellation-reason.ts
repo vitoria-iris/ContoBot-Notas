@@ -48,3 +48,6 @@ export function assertFiscalCancellationReason(
   )
     throw new InvalidCancellationReasonError();
 }
+
+/** Last error of a `cancelling` invoice whose cancellation the portal has not confirmed yet. */
+export const CANCELLATION_UNCONFIRMED = 'CANCELLATION_UNCONFIRMED';

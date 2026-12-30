@@ -14,6 +14,7 @@ import {
   InvoiceNotCancellableError,
 } from './errors';
 import {
+  CANCELLATION_UNCONFIRMED,
   cancellationReason,
   assertFiscalCancellationReason,
   type CancellationReason,
@@ -577,6 +578,13 @@ export class Invoice {
     const event = this.transitionTo('cancelled', 'NFS-e cancelled');
     this.props.cancelledAt = event.createdAt;
     return event;
+  }
+
+  /** Still `cancelling`: the portal has not said whether it registered the cancellation. */
+  recordUnconfirmedCancellation(errorMessage: string): void {
+    if (this.props.status !== 'cancelling')
+      throw new InvoiceNotCancellableError(this.props.status);
+    this.setRejected(CANCELLATION_UNCONFIRMED, errorMessage);
   }
 
   rejectCancellation(errorCode: string, errorMessage: string): InvoiceEvent {

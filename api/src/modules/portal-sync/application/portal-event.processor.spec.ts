@@ -178,6 +178,51 @@ describe('PortalEventProcessor', () => {
       expect(timeline.savePortalEntry).toHaveBeenCalledTimes(1);
     });
 
+    it('confirms the cancellation Corvo asked for, without a notice of a cancellation made elsewhere', async () => {
+      const { processor, lifecycle, webhooks, eventBus, timeline } = setup(
+        Invoice.reconstitute({
+          ...invoice('cancelling').toSnapshot(),
+          cancellationReason: 'issue_error',
+          lastErrorCode: 'CANCELLATION_UNCONFIRMED',
+          lastErrorMessage: 'Sem confirmação',
+        }),
+      );
+
+      await processor.process(document('CANCELAMENTO', CANCELLATION_XML), live);
+
+      const [moved, event] = lifecycle.transition.mock.calls[0] as [
+        Invoice,
+        { toSnapshot(): Record<string, unknown> },
+      ];
+      expect(moved.toSnapshot()).toMatchObject({
+        status: 'cancelled',
+        lastErrorCode: null,
+        cancellationReason: 'issue_error',
+      });
+      expect(event.toSnapshot()).toMatchObject({
+        fromStatus: 'cancelling',
+        toStatus: 'cancelled',
+        source: 'portal',
+      });
+      expect(webhooks.publish.mock.calls).toEqual([
+        [moved, 'nfse.invoice.cancelled', { reason: 'issue_error' }],
+      ]);
+      expect(eventBus.publishBestEffort).not.toHaveBeenCalled();
+      expect(timeline.savePortalEntry).not.toHaveBeenCalled();
+    });
+
+    it('only records the event when the pending cancellation was settled meanwhile', async () => {
+      const { processor, lifecycle, webhooks, timeline } = setup(
+        invoice('cancelling'),
+      );
+      lifecycle.transition.mockResolvedValue(false);
+
+      await processor.process(document('CANCELAMENTO', CANCELLATION_XML), live);
+
+      expect(webhooks.publish).not.toHaveBeenCalled();
+      expect(timeline.savePortalEntry).toHaveBeenCalledTimes(1);
+    });
+
     it('loses the race gracefully when Corvo starts cancelling at the same moment', async () => {
       const { processor, lifecycle, invoices, timeline, webhooks, eventBus } =
         setup();
