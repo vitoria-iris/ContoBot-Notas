@@ -21,6 +21,11 @@ WORKDIR /src
 # A tag pode ser movida; o build para se o commit baixado não for o fixado.
 RUN git clone --depth 1 --branch "$RTC_TAG" "$RTC_REPO" . \
  && test "$(git rev-parse HEAD)" = "$RTC_COMMIT"
+# Correção do Spring Boot dentro da mesma linha 4.1 que a Receita usa (a tag 1.7.2 vem com a 4.1.2).
+# Ao trocar RTC_TAG, veja a versão do pom.xml novo: se já for igual ou maior, apague este bloco.
+ARG SPRING_BOOT_VERSION=4.1.4
+RUN sed -i "/<artifactId>spring-boot-starter-parent</{n;s|<version>4\.1\.[0-9]*</version>|<version>$SPRING_BOOT_VERSION</version>|;}" pom.xml \
+ && grep -A1 '<artifactId>spring-boot-starter-parent<' pom.xml | grep -qF "<version>$SPRING_BOOT_VERSION</version>"
 # Gera o banco (SQLite) com as migrações do próprio repositório e empacota o jar.
 # Erro de migração ou de compilação falha na hora. Só as dependências (repositório Maven) vêm da rede, com cache do BuildKit.
 RUN --mount=type=cache,target=/root/.m2 \
