@@ -40,6 +40,7 @@ import {
   type NfseQueryResult,
   type NsuQueryResult,
 } from 'open-nfse';
+import { ConcurrentInvoiceTransitionError } from '@/modules/invoice/domain/errors';
 import { InvoiceOrmEntity } from '@/modules/invoice/infra/invoice.orm-entity';
 import type {
   FiscalProvider,
@@ -49,6 +50,7 @@ import type {
   ICancelPayload,
   FiscalCancelResult,
   FiscalCancellationReason,
+  StoredDps,
 } from './nfse-fiscal-provider';
 import { issueParams, type SefinEnvironment } from './issue-params';
 import {
@@ -85,6 +87,30 @@ function saysDpsNumberIsUsed(facts: SefinRefusalFacts): boolean {
     (e) => e.codigo && rejectionCode(e.codigo) === DPS_NUMBER_ALREADY_USED,
   );
 }
+
+/**
+ * The Sefin read this DPS and refused it, so it did not become a note. Anything else (an answer that
+ * could not be read, a conflict, a timeout) leaves the result unknown even on the first send.
+ */
+function isClearRefusal(error: unknown, facts: SefinRefusalFacts): boolean {
+  if (error instanceof ReceitaRejectionError)
+    return facts.errors.some((e) => e.codigo && e.codigo !== 'UNKNOWN');
+  return (
+    error instanceof HttpStatusError &&
+    error.status >= 400 &&
+    error.status < 500 &&
+    error.status !== 408 &&
+    error.status !== 409
+  );
+}
+
+/** The signed DPS kept on the invoice; `resentAt` marks that it was sent again after the first send. */
+type StoredEvent = PendingEvent & { resentAt?: Date };
+
+/** `first` claims the invoice for the first send of a DPS number; see `store`. */
+type InvoiceDpsStore = RetryStore & {
+  save(entry: PendingEvent, first?: boolean): Promise<void>;
+};
 
 /**
  * The stored DPS carries a number the invoice no longer has: the invoice only takes a new number
@@ -188,9 +214,19 @@ export class OpenNfseProvider
       : TipoAmbienteDps.Homologacao;
   }
 
+  /**
+   * The DPS of an invoice is written before every send, and each write is one atomic UPDATE that
+   * only lands while the invoice is unsettled and still has this number. The first one (`first`)
+   * needs the slot free of a DPS of the same number, so one attempt only is ever the first sender;
+   * the others need the very same DPS to be there. When it does not land, another attempt owns the
+   * invoice: nothing is sent.
+   */
   private store(
-    payload: Pick<IIssuePayload, 'invoiceId' | 'tenantId' | 'environment'>,
-  ): RetryStore {
+    payload: Pick<
+      IIssuePayload,
+      'invoiceId' | 'tenantId' | 'environment' | 'number'
+    >,
+  ): InvoiceDpsStore {
     const tenantId = payload.tenantId!;
     requireTenantId(tenantId);
     const repo = this.database.getRepository(InvoiceOrmEntity);
@@ -200,18 +236,37 @@ export class OpenNfseProvider
       environment: payload.environment,
     };
     return {
-      save: async (entry) =>
+      save: async (entry: PendingEvent, first = false) =>
         runWithTenant(tenantId, async () => {
-          await repo
+          let where =
+            'id = :id AND tenant_id = :tenantId AND environment = :environment';
+          let params: Record<string, unknown> = identity;
+          if (entry.kind === 'emission') {
+            where += ` AND status NOT IN ('authorized', 'rejected', 'failed', 'cancelling', 'cancelled') AND (dps_number IS NULL OR dps_number = :number) AND ${
+              first
+                ? "(pending_emission IS NULL OR pending_emission->>'nDPS' <> :nDPS OR pending_emission->>'serie' <> :serie)"
+                : "pending_emission->>'id' = :pendingId"
+            }`;
+            params = {
+              ...identity,
+              number: payload.number ?? Number(entry.nDPS),
+              ...(first
+                ? { nDPS: entry.nDPS, serie: entry.serie }
+                : { pendingId: entry.id }),
+            };
+          }
+          const written = await repo
             .createQueryBuilder()
             .update()
             .set({
               pendingEmission: () => 'CAST(:pending AS jsonb)',
               dpsId: entry.kind === 'emission' ? entry.idDps : undefined,
             })
-            .where(identity)
+            .where(where, params)
             .setParameter('pending', JSON.stringify(entry))
             .execute();
+          if (entry.kind === 'emission' && written?.affected === 0)
+            throw new ConcurrentInvoiceTransitionError(identity.id);
         }),
       list: async () =>
         runWithTenant(tenantId, async () => {
@@ -503,12 +558,13 @@ export class OpenNfseProvider
       new Date(),
       await this.routeFor(payload),
     );
+    // The DPS is stored before its first POST and kept until the invoice settles, so one found
+    // here may already have been sent (lost answer, or the process stopped in between).
+    let mayHaveBeenSent = true;
     try {
       let pending: PendingEvent | undefined = (await store.list())[0];
       if (isOfAnotherNumber(pending, payload)) pending = undefined;
-      // The DPS is stored before its first POST and kept until the invoice settles, so one found
-      // here may already have been sent (lost answer, or the process stopped in between).
-      const mayHaveBeenSent = pending !== undefined;
+      mayHaveBeenSent = pending !== undefined;
       if (pending?.kind === 'emission') {
         const { idDps } = pending;
         try {
@@ -528,7 +584,15 @@ export class OpenNfseProvider
       }
       if (!pending) {
         pending = await this.prepareEmission(client, payload);
-        await store.save(pending);
+        await store.save(pending, true);
+      } else if (!pending.notBefore || pending.notBefore <= new Date()) {
+        const now = new Date();
+        const resent: StoredEvent = {
+          ...pending,
+          lastAttemptAt: now,
+          resentAt: now,
+        };
+        await store.save(resent);
       }
       let [replayed] = await this.gov(payload.environment, 'sefin', () =>
         client.replayPendingEvents(store),
@@ -541,7 +605,16 @@ export class OpenNfseProvider
         this.logger.warn(
           `Pending DPS ${replayed.pending.idDps} was signed in layout ${replayed.versaoGuardada}; rebuilding it in ${replayed.versaoVigente}`,
         );
+        const sentId = replayed.pending.idDps;
         pending = await this.prepareEmission(client, payload);
+        // The company data changed since: another Id would be another note for the same sale.
+        if (pending.kind !== 'emission' || pending.idDps !== sentId)
+          return {
+            success: false,
+            requiresReconciliation: true,
+            errorMessage:
+              'The DPS sent before cannot be rebuilt with the same Id',
+          };
         await store.save(pending);
         [replayed] = await this.gov(payload.environment, 'sefin', () =>
           client.replayPendingEvents(store),
@@ -559,11 +632,19 @@ export class OpenNfseProvider
       if (replayed?.status === 'failed_permanent') {
         const refusal = sefinRefusalFacts(replayed.error);
         const numberUsed = saysDpsNumberIsUsed(refusal);
+        // Another attempt may have sent the same DPS while this first send waited for its answer.
+        const [stored] = (await store.list()) as StoredEvent[];
+        const contested =
+          mayHaveBeenSent ||
+          !stored ||
+          stored.resentAt !== undefined ||
+          stored.id !== replayed.id;
         return {
           success: false,
-          // On a DPS that may have been sent before, "number used" can be about this very note:
-          // it is a question for the portal, not a refusal.
-          requiresReconciliation: numberUsed && mayHaveBeenSent,
+          // Only a clear refusal of the first send says the note does not exist. After any other
+          // send, whatever this answer says, only the portal can tell.
+          requiresReconciliation:
+            contested || !isClearRefusal(replayed.error, refusal),
           errorCode: numberUsed ? DPS_NUMBER_ALREADY_USED : 'FISCAL_REJECTED',
           errorMessage: explainRejection(replayed.error.message),
           refusal,
@@ -584,7 +665,7 @@ export class OpenNfseProvider
       )
         return {
           success: false,
-          requiresReconciliation: false,
+          requiresReconciliation: mayHaveBeenSent,
           errorCode:
             error instanceof ReceitaRejectionError
               ? rejectionCode(error.codigo)
@@ -696,6 +777,18 @@ export class OpenNfseProvider
       } as never,
       idDps,
     );
+  }
+
+  async storedDps(
+    payload: Pick<
+      IIssuePayload,
+      'invoiceId' | 'tenantId' | 'environment' | 'number' | 'serie'
+    >,
+  ): Promise<StoredDps | null> {
+    const [pending] = await this.store(payload).list();
+    if (pending?.kind !== 'emission' || isOfAnotherNumber(pending, payload))
+      return null;
+    return { idDps: pending.idDps, lastSentAt: pending.lastAttemptAt };
   }
 
   async queryByDps(

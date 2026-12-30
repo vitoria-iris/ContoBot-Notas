@@ -153,7 +153,7 @@ describe('NfseWorkflowService payload — tomador opcional', () => {
       fakes.sequences,
       fakes.companies as any,
       {} as any,
-      { isSimulated: () => true } as any,
+      { isSimulated: () => true, resolve: () => ({}) } as any,
       {} as any,
       {} as any,
       {} as any,
@@ -399,6 +399,7 @@ describe('NfseWorkflowService preparedDps from the fiscal snapshot', () => {
       password: '',
     });
     fakes.providers.isSimulated.mockReturnValue(false);
+    fakes.providers.resolve.mockReturnValue({});
     fakes.lifecycle.transition.mockResolvedValue(undefined);
     fakes.queues.add.mockResolvedValue({
       id: 'job-id',
@@ -598,7 +599,8 @@ describe('NfseWorkflowService preparedDps from the fiscal snapshot', () => {
     const invoice = createInvoice(undefined, { deduction: 400 });
     fakes.invoices.findByIdAndTenantId.mockResolvedValue(invoice);
     fakes.fiscalSnapshots.findByInvoiceId.mockResolvedValue(null);
-    fakes.providers.resolve.mockReturnValue({ issue: jest.fn() });
+    const issue = jest.fn();
+    fakes.providers.resolve.mockReturnValue({ issue });
     const rejectSpy = spyOnReject();
 
     await processInvoice(invoice);
@@ -608,7 +610,7 @@ describe('NfseWorkflowService preparedDps from the fiscal snapshot', () => {
       'FISCAL_VALIDATION_FAILED',
       expect.stringContaining('tax calculation'),
     );
-    expect(fakes.providers.resolve).not.toHaveBeenCalled();
+    expect(issue).not.toHaveBeenCalled();
     expect(invoice.status).toBe('rejected');
   });
 
@@ -667,7 +669,8 @@ describe('NfseWorkflowService preparedDps from the fiscal snapshot', () => {
     const invoice = invoiceWithInfo();
     fakes.invoices.findByIdAndTenantId.mockResolvedValue(invoice);
     fakes.fiscalSnapshots.findByInvoiceId.mockResolvedValue(null);
-    fakes.providers.resolve.mockReturnValue({ issue: jest.fn() });
+    const issue = jest.fn();
+    fakes.providers.resolve.mockReturnValue({ issue });
     const rejectSpy = spyOnReject();
 
     await processInvoice(invoice);
@@ -677,7 +680,7 @@ describe('NfseWorkflowService preparedDps from the fiscal snapshot', () => {
       'FISCAL_VALIDATION_FAILED',
       expect.stringContaining('tax calculation'),
     );
-    expect(fakes.providers.resolve).not.toHaveBeenCalled();
+    expect(issue).not.toHaveBeenCalled();
   });
 
   const abroad = {
@@ -713,7 +716,8 @@ describe('NfseWorkflowService preparedDps from the fiscal snapshot', () => {
     const invoice = createInvoice(abroad);
     fakes.invoices.findByIdAndTenantId.mockResolvedValue(invoice);
     fakes.fiscalSnapshots.findByInvoiceId.mockResolvedValue(null);
-    fakes.providers.resolve.mockReturnValue({ issue: jest.fn() });
+    const issue = jest.fn();
+    fakes.providers.resolve.mockReturnValue({ issue });
     const rejectSpy = spyOnReject();
 
     await processInvoice(invoice);
@@ -723,7 +727,7 @@ describe('NfseWorkflowService preparedDps from the fiscal snapshot', () => {
       'FISCAL_VALIDATION_FAILED',
       expect.stringContaining('tax calculation'),
     );
-    expect(fakes.providers.resolve).not.toHaveBeenCalled();
+    expect(issue).not.toHaveBeenCalled();
   });
 
   const invoiceWithForeignTrade = (
@@ -775,7 +779,8 @@ describe('NfseWorkflowService preparedDps from the fiscal snapshot', () => {
     });
     fakes.invoices.findByIdAndTenantId.mockResolvedValue(invoice);
     fakes.fiscalSnapshots.findByInvoiceId.mockResolvedValue(null);
-    fakes.providers.resolve.mockReturnValue({ issue: jest.fn() });
+    const issue = jest.fn();
+    fakes.providers.resolve.mockReturnValue({ issue });
     const rejectSpy = spyOnReject();
 
     await processInvoice(invoice);
@@ -785,7 +790,7 @@ describe('NfseWorkflowService preparedDps from the fiscal snapshot', () => {
       'FISCAL_VALIDATION_FAILED',
       expect.stringContaining('tax calculation'),
     );
-    expect(fakes.providers.resolve).not.toHaveBeenCalled();
+    expect(issue).not.toHaveBeenCalled();
   });
 
   const ORIGINAL_KEY = '43144000000000000000000000000000000000000000000000';
@@ -899,7 +904,8 @@ describe('NfseWorkflowService preparedDps from the fiscal snapshot', () => {
     fakes.fiscalSnapshots.findByInvoiceId.mockResolvedValue(
       fiscalSnapshot(substitute.id),
     );
-    fakes.providers.resolve.mockReturnValue({ issue: jest.fn() });
+    const issue = jest.fn();
+    fakes.providers.resolve.mockReturnValue({ issue });
     const rejectSpy = spyOnReject();
 
     await processInvoice(substitute);
@@ -909,7 +915,7 @@ describe('NfseWorkflowService preparedDps from the fiscal snapshot', () => {
       'FISCAL_VALIDATION_FAILED',
       expect.stringContaining('no longer authorized'),
     );
-    expect(fakes.providers.resolve).not.toHaveBeenCalled();
+    expect(issue).not.toHaveBeenCalled();
   });
 
   it('hands preparedDps to the fiscal provider and enqueues the reconciliation', async () => {
@@ -1006,7 +1012,8 @@ describe('NfseWorkflowService preparedDps from the fiscal snapshot', () => {
       fiscalSnapshot(invoice.id),
     );
     fakes.config.getOrThrow.mockReturnValue({ dpsLayout: 'rtc-v1.99' });
-    fakes.providers.resolve.mockReturnValue({ issue: jest.fn() });
+    const issue = jest.fn();
+    fakes.providers.resolve.mockReturnValue({ issue });
     const rejectSpy = spyOnReject();
 
     await processInvoice(invoice);
@@ -1016,14 +1023,14 @@ describe('NfseWorkflowService preparedDps from the fiscal snapshot', () => {
       'DPS_LAYOUT_UNSUPPORTED',
       expect.any(String),
     );
-    expect(fakes.providers.resolve).not.toHaveBeenCalled();
+    expect(issue).not.toHaveBeenCalled();
     expect(fakes.lifecycle.transition).toHaveBeenCalledTimes(1);
     expect(invoice.status).toBe('rejected');
     expect(invoice.toSnapshot().lastErrorCode).toBe('DPS_LAYOUT_UNSUPPORTED');
     // The reserved number is already persisted and stays with the invoice.
     // Persisted through the column-scoped saveDpsInfo (cancellation race fix).
     expect(fakes.invoices.saveDpsInfo).toHaveBeenCalledTimes(1);
-    expect(fakes.invoices.saveDpsInfo).toHaveBeenCalledWith(invoice);
+    expect(fakes.invoices.saveDpsInfo).toHaveBeenCalledWith(invoice, null);
     expect(invoice.dpsNumber).toBe(7);
     expect(invoice.toSnapshot().dpsSeries).toBe('1');
     expect(recordDpsValidationFailure).toHaveBeenCalledWith(

@@ -635,3 +635,20 @@ describe('InvoiceLifecycleService.transition — PDF of a cancelled invoice', ()
     ).resolves.toBe(true);
   });
 });
+
+describe('InvoiceLifecycleService.transition: DPS number', () => {
+  it('refuses a copy whose DPS number is no longer the stored one', async () => {
+    const stored = invoiceIn('processing', 'live');
+    stored.setDpsInfo('1', 8);
+    const copy = Invoice.reconstitute({
+      ...stored.toSnapshot(),
+      dpsNumber: 7,
+    });
+    const { service, invoices } = build(stored, null);
+
+    await expect(
+      service.transition(copy, copy.transitionTo('rejected')),
+    ).rejects.toBeInstanceOf(ConcurrentInvoiceTransitionError);
+    expect(invoices.save).not.toHaveBeenCalled();
+  });
+});

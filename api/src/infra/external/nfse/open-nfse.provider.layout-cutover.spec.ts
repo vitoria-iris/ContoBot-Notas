@@ -169,4 +169,24 @@ describe('OpenNfseProvider.issue: a pending DPS that crosses the 01/01/2027 layo
     expect(layouts).toEqual(['v1.01']);
     expect(prepare).not.toHaveBeenCalled();
   });
+
+  it('does not send a rebuilt DPS whose Id is not the one sent before', async () => {
+    jest.useFakeTimers();
+    jest.setSystemTime(new Date('2027-01-01T00:05:00-03:00'));
+    const { provider, store, prepare, layouts } = setup();
+    await store.save(pendingIn('1.01'));
+    const otherId = ID_DPS.replace('DPS3534708', 'DPS3304557');
+    prepare.mockResolvedValue({
+      ...pendingIn('1.02'),
+      id: `emission:${otherId}`,
+      idDps: otherId,
+    } as never);
+
+    await expect(provider.issue(payload)).resolves.toMatchObject({
+      success: false,
+      requiresReconciliation: true,
+    });
+    expect(layouts).toEqual(['nt009-r1']);
+    expect((await store.list())[0]).toMatchObject({ idDps: ID_DPS });
+  });
 });

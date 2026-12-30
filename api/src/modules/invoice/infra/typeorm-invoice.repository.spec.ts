@@ -186,7 +186,7 @@ describe('TypeOrmInvoiceRepository', () => {
         }),
       } as any;
 
-      await repository.saveDpsInfo(invoice);
+      await repository.saveDpsInfo(invoice, null);
 
       expect(qb.set).toHaveBeenCalledWith({
         dpsId: 'dps-uuid',
@@ -194,8 +194,10 @@ describe('TypeOrmInvoiceRepository', () => {
         dpsNumber: 7,
       });
       expect(qb.where).toHaveBeenCalledWith(
-        'id = :id AND tenant_id = :tenantId',
-        { id: 'inv-1', tenantId },
+        expect.stringMatching(
+          /^id = :id AND tenant_id = :tenantId AND status NOT IN .* AND dps_number IS NOT DISTINCT FROM/,
+        ),
+        { id: 'inv-1', tenantId, replaces: null },
       );
     });
 
@@ -210,7 +212,7 @@ describe('TypeOrmInvoiceRepository', () => {
         }),
       } as any;
 
-      await repository.saveDpsInfo(invoice);
+      await repository.saveDpsInfo(invoice, null);
 
       expect(mockRepo.createQueryBuilder).not.toHaveBeenCalled();
     });

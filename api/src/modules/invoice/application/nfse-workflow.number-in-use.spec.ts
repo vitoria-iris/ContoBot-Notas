@@ -6,6 +6,7 @@ import type { Dispatcher } from 'undici';
 import { OpenNfseProvider } from '@/infra/external/nfse/open-nfse.provider';
 import { Invoice } from '../domain/invoice';
 import type { InvoiceEvent } from '../domain/invoice-event';
+import { ConcurrentInvoiceTransitionError } from '../domain/errors';
 import { fiscalSnapshotFor } from '../domain/fiscal/__fixtures__/fiscal-snapshot';
 import { portalNfseXml } from '../domain/fiscal/__fixtures__/portal-nfse-xml';
 import { DpsBuilder } from '../domain/fiscal/dps/dps-builder';
@@ -14,6 +15,7 @@ import { InvoiceWebhookPublisher } from './invoice-webhook.publisher';
 import {
   DPS_REGISTRATION_UNCONFIRMED,
   NfseWorkflowService,
+  NOT_FOUND_PROOF_DELAY_MS,
   type FiscalJobData,
 } from './nfse-workflow.service';
 
@@ -77,23 +79,30 @@ function testCertificate(password: string): Buffer {
   );
 }
 
+const json = (statusCode: number, body: unknown) => ({
+  statusCode,
+  data: JSON.stringify(body),
+});
+
 /** A national portal in memory: one note per DPS number, and a lookup that may lag or fail. */
 class SimulatedPortal {
   readonly agent = new MockAgent();
   /** DPS numbers in the order they were sent. */
   readonly sent: number[] = [];
-  readonly notes = new Map<number, { accessKey: string; xml: string }>();
-  lookup: 'current' | 'behind' | 'down' = 'current';
+  readonly notes = new Map<
+    number,
+    { accessKey: string; xml: string; idDps?: string }
+  >();
+  /** `unreadable`: the note comes without its DPS, so nobody can tell whose it is. */
+  lookup: 'current' | 'behind' | 'down' | 'unreadable' = 'current';
   /** What happens to the next sends, one per send; `answer` when empty. */
-  readonly nextSends: Array<'answer' | 'lose-answer' | 'lose-request'> = [];
+  readonly nextSends: Array<
+    'answer' | 'lose-answer' | 'lose-request' | ReturnType<typeof json>
+  > = [];
 
   constructor() {
     this.agent.disableNetConnect();
     const portal = this.agent.get(ORIGIN);
-    const json = (statusCode: number, body: unknown) => ({
-      statusCode,
-      data: JSON.stringify(body),
-    });
     const head = {
       tipoAmbiente: 1,
       versaoAplicativo: 'simulado',
@@ -110,6 +119,7 @@ class SimulatedPortal {
         this.sent.push(number);
         const outcome = this.nextSends.shift() ?? 'answer';
         if (outcome === 'lose-request') return json(503, {});
+        if (typeof outcome === 'object') return outcome;
         if (this.notes.has(number))
           return json(400, {
             ...head,
@@ -117,7 +127,11 @@ class SimulatedPortal {
               { codigo: 'E0014', descricao: 'DPS já utilizada em uma NFS-e' },
             ],
           });
-        const note = this.register(number, '100.00');
+        const note = this.register(
+          number,
+          '100.00',
+          /Id="(DPS[^"]+)"/.exec(xml)![1],
+        );
         if (outcome === 'lose-answer') return json(503, {});
         return json(201, {
           ...head,
@@ -132,7 +146,13 @@ class SimulatedPortal {
       .reply(({ path }) => {
         if (this.lookup === 'down') return json(503, {});
         const note = this.notes.get(Number(path.slice(-15)));
-        if (!note || this.lookup === 'behind') return json(404, {});
+        const asked = path.split('/').pop();
+        if (
+          !note ||
+          this.lookup === 'behind' ||
+          (note.idDps && note.idDps !== asked)
+        )
+          return json(404, {});
         return json(200, {
           ...head,
           idDps: path.split('/').pop(),
@@ -148,14 +168,19 @@ class SimulatedPortal {
         return json(200, {
           ...head,
           chaveAcesso: note.accessKey,
-          nfseXmlGZipB64: gzipB64(note.xml),
+          nfseXmlGZipB64: gzipB64(
+            this.lookup === 'unreadable'
+              ? note.xml.replace(/<DPS[ >].*<\/DPS>/s, '')
+              : note.xml,
+          ),
         });
       })
       .persist();
   }
 
-  register(number: number, amount: string) {
+  register(number: number, amount: string, idDps?: string) {
     const note = {
+      idDps,
       accessKey: synthChaveAcesso(number, company.taxId),
       xml: portalNfseXml({
         providerCnpj: company.taxId,
@@ -179,6 +204,11 @@ class Database {
   readonly jobs: FiscalJobData[] = [];
   /** The process stops when it tries to record this status. */
   stopBefore?: string;
+  /** Hold an attempt right before it stores the DPS, right after, or right before it sends it. */
+  beforeStore?: () => Promise<void>;
+  afterStore?: () => Promise<void>;
+  beforeSend?: () => Promise<void>;
+  private stored = false;
 
   load = () => Promise.resolve(Invoice.reconstitute({ ...this.row }));
   save = (invoice: Invoice) => {
@@ -193,15 +223,29 @@ class Database {
       throw new Error('process stopped');
     }
     if (this.row.status !== event.toSnapshot().fromStatus)
-      throw new Error('unexpected concurrent transition');
+      throw new ConcurrentInvoiceTransitionError(invoice.id);
     await this.save(invoice);
     this.statuses.push(invoice.status);
     return true;
   };
-  saveDpsInfo = (invoice: Invoice) => {
+  saveDpsInfo = (invoice: Invoice, replaces: number | null) => {
     const { dpsId, dpsSeries, dpsNumber } = invoice.toSnapshot();
+    if (this.settled() || this.row.dpsNumber !== replaces)
+      return Promise.resolve(false);
     this.row = { ...this.row, dpsId, dpsSeries, dpsNumber };
-    return Promise.resolve();
+    return Promise.resolve(true);
+  };
+  private settled = () => ['authorized', 'rejected'].includes(this.row.status);
+  /** The condition of the provider's UPDATE; the real one runs in the fiscal PostgreSQL test. */
+  private takes = (params: Record<string, unknown>): boolean => {
+    const stored = JSON.parse(this.pending ?? 'null') as Record<
+      string,
+      unknown
+    > | null;
+    if (this.settled() || this.row.dpsNumber !== params.number) return false;
+    return 'pendingId' in params
+      ? stored?.id === params.pendingId
+      : !stored || stored.nDPS !== params.nDPS || stored.serie !== params.serie;
   };
   reserveNext = () =>
     Promise.resolve({ series: '1', number: ++this.lastNumber });
@@ -211,25 +255,37 @@ class Database {
     getRepository: () => ({
       createQueryBuilder: () => {
         let value: string | null = null;
+        let params: Record<string, unknown> = {};
         const builder = {
           update: () => builder,
           set: () => builder,
-          where: () => builder,
+          where: (_sql: unknown, values: Record<string, unknown>) => {
+            params = values;
+            return builder;
+          },
           addSelect: () => builder,
           setParameter: (_name: string, pending: string) => {
             value = pending;
             return builder;
           },
-          execute: () => {
+          execute: async () => {
+            await this.beforeStore?.();
+            if (!this.takes(params)) return { affected: 0 };
             this.pending = value;
-            return Promise.resolve();
+            this.stored = true;
+            await this.afterStore?.();
+            return { affected: 1 };
           },
-          getOneOrFail: () =>
-            Promise.resolve({
+          getOneOrFail: async () => {
+            const read = {
               pendingEmission: this.pending
                 ? (JSON.parse(this.pending) as unknown)
                 : null,
-            }),
+            };
+            // The library reads the stored DPS and then sends what it read.
+            if (this.stored) await this.beforeSend?.();
+            return read;
+          },
         };
         return builder;
       },
@@ -243,12 +299,14 @@ describe('NfseWorkflowService with the real provider: the government says the DP
   let portal: SimulatedPortal;
   let db: Database;
   let service: NfseWorkflowService;
+  let currentCompany: typeof company;
 
   beforeAll(() => {
     pfx = testCertificate(password);
   });
 
   beforeEach(() => {
+    currentCompany = { ...company };
     portal = new SimulatedPortal();
     db = new Database();
     const invoice = Invoice.create(
@@ -305,7 +363,7 @@ describe('NfseWorkflowService with the real provider: the government says the DP
       markNumberingChecked: () => Promise.resolve(),
       numberingCheckedAt: () => Promise.resolve(new Date()),
     };
-    const companies = { findById: () => Promise.resolve(company) };
+    const companies = { findById: () => Promise.resolve(currentCompany) };
     const certificates = {
       forCompany: () => Promise.resolve({ pfxBuffer: pfx, password }),
     };
@@ -493,9 +551,10 @@ describe('NfseWorkflowService with the real provider: the government says the DP
   it('process stopped after taking a new number: goes on with it, never with the DPS of the old one', async () => {
     portal.register(7, '49.90');
     const { saveDpsInfo } = db;
-    db.saveDpsInfo = async (invoice) => {
-      await saveDpsInfo(invoice);
+    db.saveDpsInfo = async (invoice, replaces) => {
+      const taken = await saveDpsInfo(invoice, replaces);
       if (invoice.dpsNumber === 8) throw new Error('process stopped');
+      return taken;
     };
     service = startProcess();
     await expect(run()).rejects.toThrow('process stopped');
@@ -508,4 +567,238 @@ describe('NfseWorkflowService with the real provider: the government says the DP
     expect(portal.sent).toEqual([7, 8]);
     expect(db.row).toMatchObject({ status: 'authorized', dpsNumber: 8 });
   });
+
+  /** The last send happened `ms` ago. */
+  const ageLastSend = (ms: number) => {
+    const pending = JSON.parse(db.pending!) as Record<string, unknown>;
+    pending.lastAttemptAt = new Date(Date.now() - ms).toISOString();
+    db.pending = JSON.stringify(pending);
+  };
+  /** The government has the note, but neither the send nor the lookup said so. */
+  const emitWithLostAnswer = async () => {
+    portal.nextSends.push('lose-answer');
+    portal.lookup = 'behind';
+    await run();
+    expect(portal.notes.size).toBe(1);
+    expect(db.row.status).toBe('reconciliation_required');
+  };
+  const drain = async () => {
+    while (db.jobs.length > 0) await runNextJob();
+  };
+  const blocked = json(403, {});
+  const otherRule = json(400, {
+    erros: [{ codigo: 'E9999', descricao: 'Regra fictícia' }],
+  });
+
+  describe('two attempts of the same invoice at the same time', () => {
+    /** The first attempt stops at `point` while a second one runs to the end. */
+    const overlap = async (
+      point: 'beforeStore' | 'afterStore' | 'beforeSend',
+    ) => {
+      let open!: () => void;
+      let reached!: () => void;
+      const gate = new Promise<void>((resolve) => (open = resolve));
+      const waiting = new Promise<void>((resolve) => (reached = resolve));
+      db[point] = () => {
+        db[point] = undefined;
+        reached();
+        return gate;
+      };
+      const first = run().then(
+        () => 'done',
+        (error: unknown) => error,
+      );
+      await waiting;
+      await startProcess().process({
+        invoiceId: db.row.id,
+        tenantId,
+        companyId: company.id,
+      });
+      open();
+      return first;
+    };
+
+    it('the one that finds the DPS already taken sends nothing', async () => {
+      const first = await overlap('beforeStore');
+
+      expect(first).toBeInstanceOf(ConcurrentInvoiceTransitionError);
+      expect(portal.sent).toEqual([7]);
+      expect(db.row).toMatchObject({ status: 'authorized', dpsNumber: 7 });
+    });
+
+    it('the one that stored the DPS sends nothing after the other one settled it', async () => {
+      await overlap('afterStore');
+
+      expect(portal.sent).toEqual([7]);
+      expect(db.row).toMatchObject({ status: 'authorized', dpsNumber: 7 });
+    });
+
+    it.each(['current', 'behind'] as const)(
+      'both send the same DPS and the lookup is %s: one note, same number',
+      async (lookup) => {
+        portal.lookup = lookup;
+        await overlap('beforeSend');
+
+        expect(portal.sent).toEqual([7, 7]);
+        expect(portal.notes.size).toBe(1);
+        expect(db.lastNumber).toBe(7);
+        expect(db.row).toMatchObject({ status: 'authorized', dpsNumber: 7 });
+      },
+    );
+
+    it.each([
+      ['HTTP 403', blocked],
+      ['another rule', otherRule],
+    ])(
+      'the first sender is refused (%s) after the other one lost the answer: only the portal decides',
+      async (_case, refusal) => {
+        portal.lookup = 'behind';
+        portal.nextSends.push('lose-answer', refusal);
+        await overlap('beforeSend');
+
+        expect(portal.sent).toEqual([7, 7]);
+        expect(db.statuses).not.toContain('rejected');
+        portal.lookup = 'current';
+        await drain();
+        expect(db.row).toMatchObject({ status: 'authorized', dpsNumber: 7 });
+      },
+    );
+  });
+
+  it.each(['behind', 'down', 'unreadable'] as const)(
+    'first send, number used and lookup %s: keeps the number and never sends again',
+    async (lookup) => {
+      portal.register(7, '49.90');
+      portal.lookup = lookup;
+      await run();
+      await drain();
+
+      expect(portal.sent).toEqual([7]);
+      expect(db.lastNumber).toBe(7);
+      expect(db.row).toMatchObject({ status: 'manual_review', dpsNumber: 7 });
+    },
+  );
+
+  describe('company data edited while the result is unknown', () => {
+    it('the next lookups ask for the DPS as it was sent', async () => {
+      await emitWithLostAnswer();
+      currentCompany.municipalityCode = '3304557';
+      await runNextJob();
+      portal.lookup = 'current';
+      await drain();
+
+      expect(portal.sent).toEqual([7, 7]);
+      expect(db.row).toMatchObject({ status: 'authorized', dpsNumber: 7 });
+      expect(db.row.dpsId).toContain('DPS3550308');
+    });
+
+    it.each(['sweep', 'discard'] as const)(
+      '%s in manual review finds the note',
+      async (review) => {
+        await emitWithLostAnswer();
+        currentCompany.municipalityCode = '3304557';
+        portal.nextSends.push(...Array<'lose-request'>(5).fill('lose-request'));
+        await drain();
+        expect(db.row.status).toBe('manual_review');
+
+        portal.lookup = 'current';
+        ageLastSend(NOT_FOUND_PROOF_DELAY_MS);
+        await run({ review, autoDiscard: true });
+        expect(db.row).toMatchObject({ status: 'authorized', dpsNumber: 7 });
+      },
+    );
+  });
+
+  describe('refusals', () => {
+    it.each([
+      ['HTTP 403', blocked],
+      ['another rule', otherRule],
+      [
+        'another rule, in `mensagens`',
+        json(400, {
+          mensagens: [{ codigo: 'E9999', descricao: 'Regra fictícia' }],
+        }),
+      ],
+    ])(
+      'a clear one on the first send (%s) rejects at once',
+      async (_case, refusal) => {
+        portal.nextSends.push(refusal);
+        await run();
+
+        expect(portal.sent).toEqual([7]);
+        expect(db.row.status).toBe('rejected');
+        expect(db.jobs).toEqual([]);
+      },
+    );
+
+    it.each([
+      ['HTTP 403', blocked],
+      ['another rule', otherRule],
+    ])(
+      'one after an unknown result (%s) waits for the portal',
+      async (_case, refusal) => {
+        await emitWithLostAnswer();
+        portal.nextSends.push(refusal);
+        await runNextJob();
+        expect(db.row.status).toBe('reconciliation_required');
+
+        portal.lookup = 'current';
+        await drain();
+        expect(portal.notes.size).toBe(1);
+        expect(db.row).toMatchObject({ status: 'authorized', dpsNumber: 7 });
+        expect(db.statuses).not.toContain('rejected');
+      },
+    );
+
+    it.each([
+      ['no error code', json(400, {})],
+      [
+        'an access key next to a message',
+        json(400, {
+          chaveAcesso: '1'.repeat(50),
+          mensagens: [{ codigo: 'E9999', descricao: 'Aviso' }],
+        }),
+      ],
+      ['HTTP 409', json(409, {})],
+    ])(
+      'an unclear answer to the first send (%s) waits for the portal',
+      async (_case, answer) => {
+        portal.nextSends.push(answer);
+        await run();
+        expect(db.row.status).toBe('reconciliation_required');
+      },
+    );
+  });
+
+  it('a note the portal showed but could not be read stays in review when it is no longer found', async () => {
+    await emitWithLostAnswer();
+    await drain();
+    portal.lookup = 'unreadable';
+    await run({ review: 'sweep', autoDiscard: true });
+    portal.lookup = 'behind';
+    ageLastSend(NOT_FOUND_PROOF_DELAY_MS);
+    await run({ review: 'sweep', autoDiscard: true });
+    await run({ review: 'discard' });
+
+    expect(db.row.status).toBe('manual_review');
+  });
+
+  it.each(['sweep', 'discard'] as const)(
+    '%s: "not found" only gives the sale back 1 hour after the last send',
+    async (review) => {
+      portal.nextSends.push(...Array<'lose-request'>(6).fill('lose-request'));
+      await run();
+      await drain();
+      expect(db.row.status).toBe('manual_review');
+
+      ageLastSend(NOT_FOUND_PROOF_DELAY_MS - 60_000);
+      await run({ review, autoDiscard: true });
+      expect(db.row.status).toBe('manual_review');
+
+      ageLastSend(NOT_FOUND_PROOF_DELAY_MS);
+      await run({ review, autoDiscard: true });
+      expect(db.row.status).toBe('rejected');
+      expect(portal.notes.size).toBe(0);
+    },
+  );
 });

@@ -26,6 +26,8 @@ import {
 import { reconcile } from '@/modules/invoice/domain/fiscal/reconciliation/reconcile';
 import type { FiscalCalculationResult } from '@/modules/invoice/domain/fiscal/fiscal-calculation-result';
 import { toDecimal } from '@/modules/invoice/domain/fiscal/money';
+import { ConcurrentInvoiceTransitionError } from '@/modules/invoice/domain/errors';
+import { TypeOrmInvoiceRepository } from '@/modules/invoice/infra/typeorm-invoice.repository';
 
 // Disable the manual SDK mocks used by the default unit suite.
 jest.unmock('open-nfse');
@@ -686,5 +688,134 @@ describe('Ready DPS emission through OpenNfseProvider (preparedDps)', () => {
 
     expect(outcome.status).toBe('matched');
     expect(outcome.differences).toEqual([]);
+  });
+
+  describe('one attempt at a time owns the invoice', () => {
+    const update = (set: string, ...values: unknown[]) =>
+      db.query(
+        `UPDATE "${process.env.DB_SCHEMA}".nfse_invoices SET ${set} WHERE id = $1`,
+        [INVOICE, ...values],
+      );
+    const repository = () =>
+      new TypeOrmInvoiceRepository({
+        repository: (entity: never) => db.getRepository(entity),
+      } as never);
+    const load = async () =>
+      (await repository().findByIdAndTenantId(INVOICE, TENANT))!;
+
+    afterEach(() =>
+      update(
+        "status = 'queued', dps_number = NULL, dps_series = NULL, last_error_code = NULL, last_error_message = NULL",
+      ),
+    );
+
+    it('two first sends at once: only one stores the DPS and sends it', async () => {
+      recordPosts(authorizedReply(synthChaveAcesso(31, EMITENTE_CNPJ)));
+      // Both read the empty slot before either of them stores the DPS.
+      let ready = 0;
+      let open!: () => void;
+      const both = new Promise<void>((resolve) => (open = resolve));
+      const { prepareEmission } = provider as unknown as {
+        prepareEmission: (...args: unknown[]) => Promise<unknown>;
+      };
+      const held = jest
+        .spyOn(provider as never, 'prepareEmission')
+        .mockImplementation((async (...args: unknown[]) => {
+          const dps: unknown = await prepareEmission.apply(provider, args);
+          if (++ready === 2) open();
+          await both;
+          return dps;
+        }) as never);
+
+      const results = await Promise.allSettled([
+        provider.issue(payload()),
+        provider.issue(payload()),
+      ]);
+      held.mockRestore();
+
+      expect(posts).toHaveLength(1);
+      expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
+      const [refused] = results.filter((r) => r.status === 'rejected');
+      expect(refused.reason).toBeInstanceOf(ConcurrentInvoiceTransitionError);
+    });
+
+    it.each([
+      ['is settled', "status = 'authorized'"],
+      ['has another number', "status = 'processing', dps_number = 8"],
+    ])('nothing is sent when the invoice %s', async (_case, set) => {
+      await update(set);
+
+      await expect(provider.issue(payload())).rejects.toBeInstanceOf(
+        ConcurrentInvoiceTransitionError,
+      );
+      expect(posts).toHaveLength(0);
+      expect((await pendingRow()).pending_emission).toBeNull();
+    });
+
+    it('any later refusal of a DPS sent before is not definitive', async () => {
+      timeoutOnce();
+      await provider.issue(payload());
+      respondStatus(null);
+      recordPosts(() => ({ statusCode: 403, data: '{}' }));
+
+      await expect(provider.issue(payload())).resolves.toMatchObject({
+        success: false,
+        requiresReconciliation: true,
+      });
+    });
+
+    it('tells the Id and the time of the last send, for the current number only', async () => {
+      await expect(provider.storedDps(payload())).resolves.toBeNull();
+      timeoutOnce();
+      const before = Date.now();
+      await provider.issue(payload());
+
+      const stored = await provider.storedDps(payload());
+      expect(stored?.idDps).toBe(preparedDps.infDPS.Id);
+      expect(new Date(stored!.lastSentAt).getTime()).toBeGreaterThanOrEqual(
+        before - 5000,
+      );
+      await expect(
+        provider.storedDps(payload({ number: 8 })),
+      ).resolves.toBeNull();
+    });
+
+    it('a DPS number is written only over the one it replaces', async () => {
+      const invoice = await load();
+      invoice.setDpsInfo('1', 7);
+      await expect(repository().saveDpsInfo(invoice, null)).resolves.toBe(true);
+      await expect(repository().saveDpsInfo(invoice, null)).resolves.toBe(
+        false,
+      );
+      invoice.setDpsInfo('1', 8);
+      await expect(repository().saveDpsInfo(invoice, 7)).resolves.toBe(true);
+      await update("status = 'authorized'");
+      invoice.setDpsInfo('1', 9);
+      await expect(repository().saveDpsInfo(invoice, 8)).resolves.toBe(false);
+      expect((await load()).dpsNumber).toBe(8);
+    });
+
+    it('the last error is written without touching the status of another attempt', async () => {
+      await update("status = 'manual_review', dps_number = 7");
+      const copy = await load();
+      copy.setRejected('CODE', 'message');
+      const save = () =>
+        repository().save(copy, TENANT, { lastErrorOnly: true });
+      await save();
+      expect((await load()).toSnapshot()).toMatchObject({
+        status: 'manual_review',
+        lastErrorCode: 'CODE',
+        lastErrorMessage: 'message',
+      });
+
+      await update(
+        "status = 'authorized', last_error_code = NULL, last_error_message = NULL",
+      );
+      await save();
+      expect((await load()).toSnapshot()).toMatchObject({
+        status: 'authorized',
+        lastErrorCode: null,
+      });
+    });
   });
 });

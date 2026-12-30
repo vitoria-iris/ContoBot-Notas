@@ -15,6 +15,7 @@ import {
   type FiscalJobData,
 } from '../application/nfse-workflow.service';
 import { runOrWaitForPortal } from './portal-wait';
+import { withInvoiceLock } from './invoice-lock';
 
 export type NfseEmissionJobData = FiscalJobData;
 
@@ -50,17 +51,10 @@ export class NfseEmissionProcessor
 
   async process(job: Job<NfseEmissionJobData>, token?: string): Promise<void> {
     await runOrWaitForPortal(job, token, async () => {
-      // The same lock protects emission and reconciliation for this invoice.
-      const lock = await this.locks.acquire(
-        `nfse:invoice:${job.data.invoiceId}`,
-        { ttlMs: 300000 },
+      // Emission, reconciliation and cancellation of an invoice share this lock.
+      await withInvoiceLock(this.locks, job.data.invoiceId, () =>
+        this.workflow.process(job.data),
       );
-      if (!lock) throw new Error('Invoice is already being processed');
-      try {
-        await this.workflow.process(job.data);
-      } finally {
-        await this.locks.release(lock);
-      }
     });
   }
 

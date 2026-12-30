@@ -22,11 +22,13 @@ function errorsOf(body: unknown): SefinRefusalFacts['errors'] | null {
   if (list.length === 0) return null;
   const items = list.flatMap((item) => {
     if (!item || typeof item !== 'object') return [];
-    const e = item as { codigo?: unknown; descricao?: unknown };
+    const e = item as Record<string, unknown>;
+    const codigo = e.codigo ?? e.Codigo;
+    const descricao = e.descricao ?? e.Descricao;
     return [
       {
-        codigo: typeof e.codigo === 'string' ? e.codigo : undefined,
-        descricao: typeof e.descricao === 'string' ? e.descricao : undefined,
+        codigo: typeof codigo === 'string' ? codigo : undefined,
+        descricao: typeof descricao === 'string' ? descricao : undefined,
       },
     ];
   });
@@ -38,14 +40,36 @@ function errorsOf(body: unknown): SefinRefusalFacts['errors'] | null {
   return sefinShaped.length > 0 ? sefinShaped : null;
 }
 
+/**
+ * The library only reads `erros`. Any other body becomes one `UNKNOWN` message with the raw JSON at
+ * its end, and the errors the Sefin put in `erro` or `mensagens` are still there. A body that has an
+ * access key is not a refusal, whatever else it says.
+ */
+function errorsInUnknownBody(
+  error: ReceitaRejectionError,
+): SefinRefusalFacts['errors'] | null {
+  if (error.codigo !== 'UNKNOWN') return null;
+  const text = error.mensagens[0].descricao;
+  const start = text.indexOf('{');
+  if (start < 0) return null;
+  try {
+    const body = JSON.parse(text.slice(start)) as Record<string, unknown>;
+    return body.chaveAcesso ? null : errorsOf(body);
+  } catch {
+    return null;
+  }
+}
+
 export function sefinRefusalFacts(error: unknown): SefinRefusalFacts {
   if (error instanceof ReceitaRejectionError)
     return {
       sefinResponse: true,
-      errors: error.mensagens.map((m) => ({
-        codigo: m.codigo,
-        descricao: m.descricao,
-      })),
+      errors:
+        errorsInUnknownBody(error) ??
+        error.mensagens.map((m) => ({
+          codigo: m.codigo,
+          descricao: m.descricao,
+        })),
     };
   if (error instanceof HttpStatusError) {
     let parsed: unknown;
