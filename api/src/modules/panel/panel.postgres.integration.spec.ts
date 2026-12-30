@@ -73,8 +73,26 @@ describePostgres('panel quota on PostgreSQL', () => {
     await offices.start(tenantId, { exempt: false });
     await offices.update(tenantId, { planName: 'Inicial', planNotes: notes });
   };
-  const reserve = (tenantId = h.tenantId) =>
-    billing.locked(tenantId, () => usage.reserve(tenantId));
+  const reserve = (tenantId = h.tenantId, scheduledFor?: Date) =>
+    billing.locked(tenantId, () => usage.reserve(tenantId, scheduledFor));
+  /** Accepts a note the way the invoice lifecycle does: lock, reserve and write in one transaction. */
+  const accept = (scheduledFor?: Date) =>
+    billing.locked(h.tenantId, async () => {
+      await usage.reserve(h.tenantId, scheduledFor);
+      await note(
+        {
+          status: 'queued',
+          authorizedAt: null,
+          scheduledFor: scheduledFor?.toISOString() ?? null,
+        },
+        (sql, params) => h.helper.manager().query(sql, params),
+      );
+    });
+  /** 09:00 in Brasília (12:00 UTC) of a day of the month `ahead` months from this one. */
+  const inMonth = (ahead: number, day = 1, hour = 12) => {
+    const [year, month] = panelMonth().split('-').map(Number);
+    return new Date(Date.UTC(year, month - 1 + ahead, day, hour));
+  };
 
   beforeAll(async () => {
     h = await createPostgresHarness('panel');
@@ -183,6 +201,128 @@ describePostgres('panel quota on PostgreSQL', () => {
     const results = await Promise.allSettled([issue(), issue(), issue()]);
     expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
     expect((await offices.used(h.tenantId)).pending).toBe(1);
+  });
+
+  describe('notes scheduled for the next month', () => {
+    const limitReached = { code: 'monthly_limit_exceeded' };
+
+    it('takes places in the month the note goes out, not in this one', async () => {
+      await plan(2);
+      await accept(inMonth(1));
+      await accept(inMonth(1, 15));
+      await expect(accept(inMonth(1, 2))).rejects.toMatchObject({
+        ...limitReached,
+        message: `As 2 notas de ${panelMonth(inMonth(1)).split('-').reverse().join('/')} já foram agendadas.`,
+      });
+      // This month is still whole, and so is the one after.
+      expect(await offices.used(h.tenantId)).toEqual({
+        authorized: 0,
+        pending: 0,
+      });
+      await accept();
+      await accept();
+      await expect(accept()).rejects.toMatchObject(limitReached);
+      await expect(reserve(h.tenantId, inMonth(2))).resolves.toBeNull();
+    });
+
+    it('is not held back by a month that is already full', async () => {
+      await plan(1);
+      await note();
+      await expect(accept()).rejects.toMatchObject(limitReached);
+      await expect(accept(inMonth(1))).resolves.toBeUndefined();
+    });
+
+    it('lets only as many simultaneous requests through as there are places', async () => {
+      await plan(2);
+      const results = await Promise.allSettled(
+        Array.from({ length: 8 }, () => accept(inMonth(1))),
+      );
+      expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(2);
+      for (const result of results)
+        if (result.status === 'rejected')
+          expect(result.reason).toMatchObject(limitReached);
+    });
+
+    it('splits the months at midnight in Brasília, not in UTC', async () => {
+      await plan(1);
+      const lastMinute = new Date(inMonth(1, 1, 3).getTime() - 60_000); // 23:59 of the last day
+      await accept(lastMinute);
+      expect((await offices.used(h.tenantId)).pending).toBe(1);
+      await expect(accept()).rejects.toMatchObject(limitReached);
+      await accept(inMonth(1, 1, 3)); // 00:00 of day 1
+      await expect(accept(inMonth(1))).rejects.toMatchObject(limitReached);
+      expect((await offices.used(h.tenantId)).pending).toBe(1);
+    });
+
+    it('gives the place back when the scheduled note is cancelled or refused', async () => {
+      await plan(1);
+      await accept(inMonth(1));
+      await expect(accept(inMonth(1))).rejects.toMatchObject(limitReached);
+      await h.admin.query(
+        `UPDATE "${h.schema}".nfse_invoices SET status = 'cancelled'`,
+      );
+      await expect(accept(inMonth(1))).resolves.toBeUndefined();
+    });
+
+    it('uses the extra notes of that month only', async () => {
+      await plan(1);
+      await accept(inMonth(1));
+      await offices.update(h.tenantId, {
+        extraNotes: 1,
+        extraMonth: panelMonth(),
+      });
+      await expect(accept(inMonth(1))).rejects.toMatchObject(limitReached);
+      await offices.update(h.tenantId, {
+        extraMonth: panelMonth(inMonth(1)),
+      });
+      await expect(accept(inMonth(1))).resolves.toBeUndefined();
+    });
+
+    it('leaves the notes already scheduled as they are, even above the limit', async () => {
+      await plan(1);
+      for (let i = 0; i < 3; i++)
+        await note({
+          status: 'queued',
+          authorizedAt: null,
+          scheduledFor: inMonth(1).toISOString(),
+        });
+      await expect(accept(inMonth(1))).rejects.toMatchObject(limitReached);
+      const rows = await h.admin.query<Array<{ status: string }>>(
+        `SELECT status FROM "${h.schema}".nfse_invoices`,
+      );
+      expect(rows.map((r) => r.status)).toEqual(['queued', 'queued', 'queued']);
+      await expect(accept()).resolves.toBeUndefined();
+    });
+
+    it('counts neither test notes nor the ones of another workspace', async () => {
+      await plan(1);
+      const scheduled = {
+        status: 'queued',
+        authorizedAt: null,
+        scheduledFor: inMonth(1).toISOString(),
+      };
+      await note({ ...scheduled, environment: 'test' });
+      await note({ ...scheduled, tenantId: other });
+      await expect(accept(inMonth(1))).resolves.toBeUndefined();
+    });
+
+    it('stays unlimited where no panel manages the workspace', async () => {
+      for (let i = 0; i < 3; i++) await accept(inMonth(1));
+      await offices.start(h.tenantId, { exempt: true });
+      await expect(accept(inMonth(1))).resolves.toBeUndefined();
+    });
+
+    it('does not warn about this month because of the next one', async () => {
+      jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate'] });
+      try {
+        await plan(1);
+        await accept(inMonth(1));
+        jest.advanceTimersByTime(5_000);
+        expect(publish).not.toHaveBeenCalled();
+      } finally {
+        jest.useRealTimers();
+      }
+    });
   });
 
   it('refuses new notes when paused or without a plan, and returns when reactivated', async () => {

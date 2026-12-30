@@ -84,6 +84,23 @@ export class PanelOfficesRepository {
     });
   }
 
+  /**
+   * Places already taken in a month that has not started (YYYY-MM, Brasília time): the notes
+   * scheduled for it. Nothing can be authorized there yet, and only the NFS-e can be scheduled.
+   */
+  usedAhead(tenantId: string, month: string): Promise<NotesUsed> {
+    return runWithTenant(tenantId, async () => {
+      const [row] = await this.query<{ pending: number }>(
+        `SELECT COUNT(*)::int AS pending FROM $S.nfse_invoices
+         WHERE environment = 'live' AND tenant_id = $1 AND status IN (${PENDING},'manual_review')
+           AND scheduled_for >= ($2::timestamp AT TIME ZONE 'America/Sao_Paulo')
+           AND scheduled_for < (($2::timestamp + interval '1 month') AT TIME ZONE 'America/Sao_Paulo')`,
+        [tenantId, `${month}-01`],
+      );
+      return { authorized: 0, pending: row?.pending ?? 0 };
+    });
+  }
+
   list(): Promise<PanelOfficeSummary[]> {
     return runAsSystem('panel', async () => {
       const rows = await this.query<

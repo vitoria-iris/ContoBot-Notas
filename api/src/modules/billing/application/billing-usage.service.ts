@@ -40,9 +40,13 @@ export class BillingUsageService {
   /**
    * Reserves one note. The plan quota is spent first; when it is exhausted (or
    * the plan lapsed) the avulso balance pays instead. Returns the period id
-   * when the plan paid, or null when the avulso balance did.
+   * when the plan paid, or null when the avulso balance did. A scheduled note is paid by the period
+   * in which it is accepted, so `_scheduledFor` only matters to the monthly limit of a panel.
    */
-  async reserve(tenantId: string): Promise<string | null> {
+  async reserve(
+    tenantId: string,
+    _scheduledFor?: Date | null,
+  ): Promise<string | null> {
     return this.repository.locked(tenantId, async () => {
       const current = await this.repository.current(tenantId);
       const period = new BillingPeriod(current.period);

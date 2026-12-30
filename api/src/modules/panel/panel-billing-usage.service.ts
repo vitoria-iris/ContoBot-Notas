@@ -4,7 +4,7 @@ import { NoopBillingUsageService } from '@/modules/billing/application/noop-bill
 import { BillingRuleError } from '@/modules/billing/domain/billing-period';
 import { ApplicationEventBus } from '@/shared/events/application-event-bus';
 import { panelQuotaUsed } from './panel-quota.events';
-import { warningFor } from './panel-quota';
+import { panelMonth, warningFor } from './panel-quota';
 import { PanelQuotaService } from './panel-quota.service';
 
 const WARNING_DELAY_MS = 3_000;
@@ -14,6 +14,9 @@ const WARNING_DELAY_MS = 3_000;
  * and NFC-e passes `reserve` before it is accepted, inside the workspace's lock, so two notes at
  * once cannot both take the last place. Nothing else asks: reading, downloading and cancelling
  * never stop. A workspace no panel manages is unlimited, as before.
+ *
+ * A note scheduled for a later month takes a place in that month, not in this one. It is asked only
+ * once, when accepted: a note already scheduled is never refused later because of the limit.
  */
 @Injectable()
 export class PanelBillingUsageService extends NoopBillingUsageService {
@@ -28,9 +31,15 @@ export class PanelBillingUsageService extends NoopBillingUsageService {
     super();
   }
 
-  override async reserve(tenantId?: string): Promise<string | null> {
+  override async reserve(
+    tenantId?: string,
+    scheduledFor?: Date | null,
+  ): Promise<string | null> {
     if (!tenantId) throw new Error('reserve needs the tenant');
-    const status = await this.quota.status(tenantId);
+    const thisMonth = panelMonth();
+    const month = scheduledFor ? panelMonth(scheduledFor) : thisMonth;
+    const ahead = month > thisMonth;
+    const status = await this.quota.status(tenantId, ahead ? month : thisMonth);
     if (status.limit === null) return null;
     if (status.access === 'paused')
       throw new BillingRuleError(
@@ -46,9 +55,12 @@ export class PanelBillingUsageService extends NoopBillingUsageService {
     if (used >= status.limit)
       throw new BillingRuleError(
         'monthly_limit_exceeded',
-        `As ${status.limit} notas do mês já foram usadas.`,
+        ahead
+          ? `As ${status.limit} notas de ${month.slice(5)}/${month.slice(0, 4)} já foram agendadas.`
+          : `As ${status.limit} notas do mês já foram usadas.`,
       );
-    if (warningFor(status, used + 1)) this.warnLater(tenantId);
+    // The warning is about the month under way.
+    if (!ahead && warningFor(status, used + 1)) this.warnLater(tenantId);
     return null;
   }
 
