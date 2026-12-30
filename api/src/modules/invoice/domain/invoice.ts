@@ -116,6 +116,11 @@ export interface InvoiceProps {
   cancellationDescription?: string | null;
   cancelledAt?: Date | null;
   cancellationRequestedAt?: Date | null;
+  /**
+   * The same time as `cancellationRequestedAt`, written only with the request itself. When the two
+   * differ (or this is null) the request is older than this field: the hourly check leaves it alone.
+   */
+  cancellationTrackedAt?: Date | null;
   /** What the national portal reported after authorization; written only by the portal sync. */
   portalFlag?: PortalFlag | null;
   /** The certificate that signed the last attempt that reached the government (null: none yet, or a simulated note). */
@@ -264,6 +269,7 @@ export class Invoice {
       cancellationDescription: null,
       cancelledAt: null,
       cancellationRequestedAt: null,
+      cancellationTrackedAt: null,
       createdAt: now,
       updatedAt: now,
     });
@@ -507,6 +513,7 @@ export class Invoice {
       this.clearLastError();
       const event = this.transitionTo('cancelling', 'Cancellation requested');
       this.props.cancellationRequestedAt = event.createdAt;
+      this.props.cancellationTrackedAt = event.createdAt;
       return event;
     }
     throw new InvoiceNotCancellableError(this.props.status);
@@ -519,6 +526,7 @@ export class Invoice {
     assertFiscalCancellationReason(reason);
     this.recordCancellationReason(reason);
     this.props.cancellationRequestedAt = new Date();
+    this.props.cancellationTrackedAt = this.props.cancellationRequestedAt;
     this.props.updatedAt = new Date();
   }
 
@@ -526,6 +534,7 @@ export class Invoice {
     this.props.cancellationReason = null;
     this.props.cancellationDescription = null;
     this.props.cancellationRequestedAt = null;
+    this.props.cancellationTrackedAt = null;
     this.props.updatedAt = new Date();
   }
 

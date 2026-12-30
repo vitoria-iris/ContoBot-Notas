@@ -81,6 +81,7 @@ export class InvoiceMapper {
       cancellationDescription: orm.cancellationDescription ?? null,
       cancelledAt: orm.cancelledAt ?? null,
       cancellationRequestedAt: orm.cancellationRequestedAt ?? null,
+      cancellationTrackedAt: orm.cancellationTrackedAt ?? null,
       substitutesInvoiceId: orm.substitutesInvoiceId ?? null,
       substitutionDescription: orm.substitutionDescription ?? null,
       portalFlag: (orm.portalFlag as PortalFlag | null) ?? null,
@@ -152,6 +153,7 @@ export class InvoiceMapper {
     orm.cancellationDescription = snapshot.cancellationDescription ?? null;
     orm.cancelledAt = snapshot.cancelledAt ?? null;
     orm.cancellationRequestedAt = snapshot.cancellationRequestedAt ?? null;
+    orm.cancellationTrackedAt = snapshot.cancellationTrackedAt ?? null;
     orm.substitutesInvoiceId = snapshot.substitutesInvoiceId ?? null;
     orm.substitutionDescription = snapshot.substitutionDescription ?? null;
     // The two certificate ids are never written here: a stale copy of the invoice would put an old

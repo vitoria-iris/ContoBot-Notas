@@ -52,6 +52,8 @@
 - o portal recusa: o sistema consulta o evento. Se ele existe, `cancelled`. Se o portal responde que não existe, 1 hora ou mais depois do último envio sem resposta, a nota volta a `authorized` com o motivo da recusa;
 - qualquer outra resposta: nada muda.
 
+Cada rodada confere até 50 notas: primeiro uma de cada cliente, depois a segunda de cada um. Vai na frente a que foi conferida há mais tempo. Uma nota em `cancelling` sem novidade há 6 horas também entra na conferência, mesmo sem o código. Isso vale só para pedidos com `cancellation_tracked_at` igual a `cancellation_requested_at`. Um pedido anterior a essa marca não é reenviado sozinho: uma pessoa decide.
+
 **O que continua igual.** Uma recusa clara no primeiro envio, ou um pedido que com certeza não foi registrado (certificado indisponível, sem conexão, limite de chamadas), devolve a nota a `authorized` com o motivo, e o cancelamento pode ser pedido de novo.
 
 **O que fazer.** Consulte a nota no portal do governo pela chave de acesso. Não emita outra nota para a mesma venda enquanto o cancelamento não for confirmado. Uma nota que tem outro evento no portal (recusa E0840) continua em `cancelling` até o cancelamento aparecer lá.

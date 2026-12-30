@@ -51,3 +51,10 @@ export function assertFiscalCancellationReason(
 
 /** Last error of a `cancelling` invoice whose cancellation the portal has not confirmed yet. */
 export const CANCELLATION_UNCONFIRMED = 'CANCELLATION_UNCONFIRMED';
+
+/**
+ * A `cancelling` invoice with no news for this long is checked too, even without that error. Longer
+ * than all the attempts of one request together, so a request still running is left alone. Only for
+ * requests that carry `cancellationTrackedAt`; an older one is for a person to decide.
+ */
+export const CANCELLATION_QUIET_MS = 6 * 3_600_000;
