@@ -25,7 +25,8 @@ export interface ScheduleWarning {
   message: string;
 }
 
-type RunningSchedule = Pick<
+/** What the calendar of a schedule needs: never the content of its note. */
+export type RunningSchedule = Pick<
   InvoiceScheduleProps,
   'status' | 'kind' | 'frequency' | 'anchorOn' | 'endsOn' | 'nextRunOn'
 >;

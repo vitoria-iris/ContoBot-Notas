@@ -9,7 +9,10 @@ import { PanelOfficesRepository } from '@/modules/panel/panel-offices.repository
 import { PanelQuotaService } from '@/modules/panel/panel-quota.service';
 import { InvoiceSchedule } from '../domain/invoice-schedule';
 import { TypeOrmInvoiceScheduleRepository } from '../infra/typeorm-invoice-schedule.repository';
-import { ScheduleWarningService } from './schedule-warning.service';
+import {
+  ScheduleWarningService,
+  WARNING_TIME_LIMIT_MS,
+} from './schedule-warning.service';
 
 jest.setTimeout(120_000);
 
@@ -157,5 +160,68 @@ describePostgres('schedule warnings on PostgreSQL', () => {
         `ALTER TABLE "${h.schema}".panel_offices_away RENAME TO panel_offices`,
       );
     }
+  });
+
+  it('answers in time without a warning while a table is busy, and ends its statement in the database', async () => {
+    await plan(1);
+    const schedule = await save('2027-01-08');
+    const waiting = async () => {
+      const rows: Array<{ n: number }> = await h.admin.query(
+        `SELECT count(*)::int AS n FROM pg_stat_activity WHERE usename = $1 AND state <> 'idle'`,
+        [`${h.schema}_runtime`],
+      );
+      return rows[0].n;
+    };
+    const busy = h.admin.createQueryRunner();
+    await busy.connect();
+    await busy.startTransaction();
+    try {
+      await busy.query(
+        `LOCK TABLE "${h.schema}".panel_offices IN ACCESS EXCLUSIVE MODE`,
+      );
+      const started = Date.now();
+      const answer = codes(schedule);
+      await new Promise((done) => setTimeout(done, 500));
+      expect(await waiting()).toBe(1);
+      expect(await answer).toEqual([]);
+      expect(Date.now() - started).toBeLessThan(WARNING_TIME_LIMIT_MS + 2_000);
+      await new Promise((done) => setTimeout(done, 500));
+      expect(await waiting()).toBe(0);
+    } finally {
+      await busy.rollbackTransaction();
+      await busy.release();
+    }
+    // The limit is only of those reads: the connection goes back to the pool without it.
+    const [setting]: Array<{ statement_timeout: string }> =
+      await h.runtime.query('SHOW statement_timeout');
+    expect(setting.statement_timeout).toBe('0');
+    expect(await codes(schedule)).toEqual([]);
+  });
+
+  it('does not start reading after the time is over', async () => {
+    const read = jest.fn();
+    await expect(
+      repo.readUntil(h.tenantId, Date.now() - 1, read),
+    ).rejects.toThrow('No time left');
+    expect(read).not.toHaveBeenCalled();
+  });
+
+  it('reads only the dates of the other active schedules', async () => {
+    const saved = await save('2027-01-04', {
+      kind: 'recurring',
+      frequency: 'WEEKLY',
+      endsOn: '2027-03-01',
+      invoiceInput: { amount: 100 },
+    });
+    const target = await save('2027-01-05');
+    const { id, status, kind, frequency, anchorOn, endsOn, nextRunOn } =
+      saved.props;
+    const rows = await repo.activeDates(h.tenantId, {
+      exceptId: target.props.id,
+      limit: 200,
+    });
+    expect(rows.map((row) => ({ ...row }))).toEqual([
+      { id, status, kind, frequency, anchorOn, endsOn, nextRunOn },
+    ]);
   });
 });

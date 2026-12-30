@@ -294,6 +294,9 @@ describe("Invoice company defaults", () => {
     await prepareInvoice(); fireEvent.click(screen.getByRole("checkbox", { name: new RegExp(messages.Invoices.repeat.label) }));
     fireEvent.click(screen.getByRole("button", { name: "Issue NFS-e" }));
     await screen.findByText(messages.Schedules.warning.accountPaused);
+    // Today's note was sent, which is not the same as authorized; the warning is about the next one.
+    expect(screen.getByText(messages.Schedules.warning.alreadySent)).toBeTruthy();
+    expect(screen.getByText(messages.Schedules.warning.introNext)).toBeTruthy();
     expect(mocks.push).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: messages.Schedules.warning.confirm }));
     expect(mocks.push).toHaveBeenCalledWith("/app/invoices/invoice-1");

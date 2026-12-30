@@ -12,6 +12,9 @@ import {
 } from '../domain/schedule-warning';
 import { MAX_ACTIVE_SCHEDULES } from './schedule.service';
 
+/** The answer of a schedule already saved waits this long for its warning, at most. */
+export const WARNING_TIME_LIMIT_MS = 2_000;
+
 /**
  * Tells, right after a schedule is saved, that its note may not go out on the day: the account is
  * paused or without a plan, or the month the note goes out in has no room left. Nothing is reserved
@@ -20,6 +23,8 @@ import { MAX_ACTIVE_SCHEDULES } from './schedule.service';
  * The month is the one of the day the note really runs, in Brasília time. It is full when the notes
  * already issued or in progress, plus every run the active schedules still have in it (this one
  * included), are more than the plan has. For a recurrence that is the month of its next note only.
+ *
+ * The time to work it out is limited, for the answer and for each statement in the database.
  */
 @Injectable()
 export class ScheduleWarningService {
@@ -36,7 +41,9 @@ export class ScheduleWarningService {
     now: Date = new Date(),
   ): Promise<ScheduleWarning[]> {
     try {
-      const warning = await this.warningFor(schedule, now);
+      const warning = await this.inTime((deadline) =>
+        this.warningFor(schedule, now, deadline),
+      );
       return warning ? [warning] : [];
     } catch (error) {
       this.logger.warn({
@@ -48,27 +55,49 @@ export class ScheduleWarningService {
     }
   }
 
+  private async inTime<T>(work: (deadline: number) => Promise<T>): Promise<T> {
+    let timer: NodeJS.Timeout | undefined;
+    const late = new Promise<never>((_resolve, reject) => {
+      timer = setTimeout(
+        () => reject(new Error('The warning took too long')),
+        WARNING_TIME_LIMIT_MS,
+      );
+    });
+    try {
+      return await Promise.race([
+        work(Date.now() + WARNING_TIME_LIMIT_MS),
+        late,
+      ]);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   private async warningFor(
     schedule: InvoiceSchedule,
     now: Date,
+    deadline: number,
   ): Promise<ScheduleWarning | null> {
     const { id, tenantId, environment } = schedule.props;
     // The plan only limits real notes.
     if (environment !== 'live') return null;
     const month = nextRunMonth(schedule.props, now);
     if (!month) return null;
-    const status = await this.quota.status(tenantId, panelMonth(now), month);
+    const status = await this.schedules.readUntil(tenantId, deadline, () =>
+      this.quota.status(tenantId, panelMonth(now), month),
+    );
     if (status.limit === null) return null;
     const blocked = accessWarning(status.access);
     if (blocked) return blocked;
 
-    const { items } = await this.schedules.list(
-      tenantId,
-      { status: 'active', environment: 'live' },
-      { limit: MAX_ACTIVE_SCHEDULES, offset: 0 },
+    const others = await this.schedules.readUntil(tenantId, deadline, () =>
+      this.schedules.activeDates(tenantId, {
+        exceptId: id,
+        limit: MAX_ACTIVE_SCHEDULES,
+      }),
     );
-    const planned = [schedule, ...items.filter((s) => s.props.id !== id)]
-      .map((s) => runsInMonth(s.props, month, now))
+    const planned = [schedule.props, ...others]
+      .map((dates) => runsInMonth(dates, month, now))
       .reduce((total, runs) => total + runs, 0);
     return status.authorized + status.pending + planned > status.limit
       ? monthFullWarning(month)

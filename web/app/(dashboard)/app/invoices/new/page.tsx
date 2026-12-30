@@ -680,7 +680,7 @@ export default function NewInvoicePage() {
             </div>
           </details>
 
-          {repeated && <ScheduleWarningDialog warnings={repeated.warnings} onClose={() => router.push(`/app/invoices/${repeated.invoiceId}`)} />}
+          {repeated && <ScheduleWarningDialog alreadySent warnings={repeated.warnings} onClose={() => router.push(`/app/invoices/${repeated.invoiceId}`)} />}
           {uncertain && <div className="banner banner-warn flex-col"><p>{t("fields.uncertain")}</p><Button onClick={() => router.push("/app/invoices")}>{t("fields.checkInvoices")}</Button></div>}
           {error && (
             <div role="alert" className="banner banner-danger">

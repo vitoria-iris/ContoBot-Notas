@@ -1,6 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
-import { DataSource, EntityManager, In, type FindOptionsWhere } from 'typeorm';
+import {
+  DataSource,
+  EntityManager,
+  In,
+  Not,
+  type FindOptionsWhere,
+} from 'typeorm';
 import type { QueryDeepPartialEntity } from 'typeorm/query-builder/QueryPartialEntity';
 import {
   runAsSystem,
@@ -19,6 +25,7 @@ import {
   type SchedulePage,
   type ScheduleRun,
 } from '../domain/invoice-schedule.repository';
+import type { RunningSchedule } from '../domain/schedule-warning';
 import { InvoiceScheduleOrmEntity } from './invoice-schedule.orm-entity';
 import { InvoiceScheduleRunOrmEntity } from './invoice-schedule-run.orm-entity';
 
@@ -147,6 +154,52 @@ export class TypeOrmInvoiceScheduleRepository extends InvoiceScheduleRepository 
   countActive(tenantId: string): Promise<number> {
     return runWithTenant(tenantId, () =>
       this.schedules().countBy({ tenantId, status: 'active' }),
+    );
+  }
+
+  activeDates(
+    tenantId: string,
+    { exceptId, limit }: { exceptId: string; limit: number },
+  ): Promise<RunningSchedule[]> {
+    return runWithTenant(tenantId, async () => {
+      const rows = await this.schedules().find({
+        select: {
+          id: true,
+          status: true,
+          kind: true,
+          frequency: true,
+          anchorOn: true,
+          endsOn: true,
+          nextRunOn: true,
+        },
+        where: {
+          tenantId,
+          status: 'active',
+          environment: 'live',
+          id: Not(exceptId),
+        },
+        take: limit,
+      });
+      return rows as RunningSchedule[];
+    });
+  }
+
+  readUntil<T>(
+    tenantId: string,
+    deadline: number,
+    read: () => Promise<T>,
+  ): Promise<T> {
+    return runWithTenant(tenantId, () =>
+      this.dataSource.transaction(async (manager) => {
+        // Read here: waiting for a free connection also takes from the time.
+        const left = Math.floor(deadline - Date.now());
+        if (left <= 0) throw new Error('No time left to read');
+        await manager.query(
+          `SELECT set_config('statement_timeout', $1, true)`,
+          [String(left)],
+        );
+        return this.transactions.run(manager, read);
+      }),
     );
   }
 

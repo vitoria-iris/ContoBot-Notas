@@ -76,6 +76,8 @@ describe("ScheduleForm: create", () => {
     submit(/Create schedule/);
     await screen.findByText(messages.Schedules.warning.noPlan);
     expect(screen.getByText("text from the API")).toBeTruthy();
+    expect(screen.getByText(messages.Schedules.warning.intro)).toBeTruthy();
+    expect(screen.queryByText(messages.Schedules.warning.alreadySent)).toBeNull();
     expect(onSaved).toHaveBeenCalledTimes(1);
     expect(onClose).not.toHaveBeenCalled();
     submit(new RegExp(messages.Schedules.warning.confirm));

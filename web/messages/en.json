@@ -3958,6 +3958,8 @@
     "warning": {
       "title": "Schedule saved, with a warning",
       "intro": "The schedule is active, but the note may not go out on the scheduled day:",
+      "alreadySent": "Today's note has already been sent for issuing. The result appears on its page.",
+      "introNext": "The recurrence is active, but the next note may not go out on the scheduled day:",
       "monthFull": "The plan does not have enough notes for everything already issued and scheduled in the month it would go out.",
       "accountPaused": "Issuing new notes is paused for this account. While it stays paused, the note does not go out.",
       "noPlan": "This account has no plan to issue real notes. Without a plan, the note does not go out.",
