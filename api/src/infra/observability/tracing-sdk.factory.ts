@@ -12,6 +12,7 @@ import {
   ATTR_SERVICE_NAME,
   ATTR_SERVICE_VERSION,
 } from '@opentelemetry/semantic-conventions';
+import { RedactingSpanExporter } from './redacting-span-exporter';
 
 type OpenTelemetrySdkOptions = {
   serviceName: string;
@@ -31,9 +32,11 @@ export function createOpenTelemetrySdk(
     sampler: new ParentBasedSampler({
       root: new TraceIdRatioBasedSampler(options.sampleRatio),
     }),
-    traceExporter: new OTLPTraceExporter({
-      url: buildOtlpHttpUrl(options.endpoint, 'v1/traces'),
-    }),
+    traceExporter: new RedactingSpanExporter(
+      new OTLPTraceExporter({
+        url: buildOtlpHttpUrl(options.endpoint, 'v1/traces'),
+      }),
+    ),
     metricReaders: [
       new PeriodicExportingMetricReader({
         exporter: new OTLPMetricExporter({
