@@ -188,7 +188,10 @@ export class InvoiceLifecycleService {
   }
 
   private async reserveCredit(invoice: Invoice): Promise<void> {
-    const periodId = await this.usage.reserve(invoice.tenantId);
+    const periodId = await this.usage.reserve(
+      invoice.tenantId,
+      invoice.scheduledFor,
+    );
     await this.credits.save(
       {
         tenantId: invoice.tenantId,

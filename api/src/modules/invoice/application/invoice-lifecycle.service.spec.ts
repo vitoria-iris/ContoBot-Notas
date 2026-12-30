@@ -181,6 +181,24 @@ describe('InvoiceLifecycleService', () => {
     }
   });
 
+  it('asks for the place in the month the note goes out, one by one or in a batch', async () => {
+    const f = build();
+    const when = new Date('2099-10-14T12:00:00.000Z');
+    const entry = (scheduledFor?: Date) => {
+      const invoice = newInvoice(scheduledFor, 'live');
+      const event = InvoiceEvent.create(invoice.id, null, 'queued');
+      return { invoice, event, requestHash: 'a'.repeat(64) };
+    };
+    const { invoice, event } = entry(when);
+    await f.service.submit(invoice, event, null);
+    await f.service.submitBatch(tenantId, [entry(when), entry()]);
+    expect(f.usage.reserve.mock.calls).toEqual([
+      [tenantId, when],
+      [tenantId, when],
+      [tenantId, null],
+    ]);
+  });
+
   it('publishes the credits usage event after a live reservation only', async () => {
     const live = build();
     live.invoices.findByIdAndTenantId.mockResolvedValue({

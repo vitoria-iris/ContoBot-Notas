@@ -25,23 +25,36 @@ export interface PanelOfficeSummary extends NotesUsed {
 const COLUMNS = `p.tenant_id AS "tenantId", p.name, p.reference, p.active, p.exempt, p.plan_name AS "planName",
   p.plan_notes AS "planNotes", p.included_notes AS "includedNotes", p.extra_notes AS "extraNotes", p.extra_month AS "extraMonth"`;
 
-const MONTH_START = `(date_trunc('month', now() AT TIME ZONE 'America/Sao_Paulo') AT TIME ZONE 'America/Sao_Paulo')`;
-const NEXT_MONTH = `((date_trunc('month', now() AT TIME ZONE 'America/Sao_Paulo') + interval '1 month') AT TIME ZONE 'America/Sao_Paulo')`;
-const AUTHORIZED = `COUNT(*) FILTER (WHERE status IN ('authorized','cancelling','cancelled') AND authorized_at >= ${MONTH_START} AND authorized_at < ${NEXT_MONTH})`;
 const PENDING = `'queued','contingency_pending','processing','retry_pending','reconciliation_required'`;
-/** A note waiting for a person may stay there for months: it holds a place only in the month it was sent. */
-const heldForReview = (sentAt: string) =>
-  `(status = 'manual_review' AND ${sentAt} >= ${MONTH_START})`;
+
+/** The first day of a month (YYYY-MM), as the queries below receive it. */
+const firstDay = (month: string) => `${month}-01`;
+/**
+ * Where a month starts and ends in Brasília, from the parameter that carries its first day. The month
+ * comes from the caller, never from the database's now(): that one stands still from the start of the
+ * transaction, so a request that waits across midnight would be counted in the month before.
+ */
+const bounds = (firstDayParam: string) => ({
+  start: `(${firstDayParam}::timestamp AT TIME ZONE 'America/Sao_Paulo')`,
+  end: `((${firstDayParam}::timestamp + interval '1 month') AT TIME ZONE 'America/Sao_Paulo')`,
+});
 
 /** NFS-e, NF-e and NFC-e, only `live`. Counted from the documents, so there is no counter to drift. */
-const usage = (where: string) => `
-  SELECT tenant_id, ${AUTHORIZED}::int AS authorized,
-    COUNT(*) FILTER (WHERE (status IN (${PENDING}) AND (scheduled_for IS NULL OR scheduled_for < ${NEXT_MONTH})) OR ${heldForReview('GREATEST(created_at, scheduled_for)')})::int AS pending
+const usage = (firstDayParam: string, where: string) => {
+  const { start, end } = bounds(firstDayParam);
+  const authorized = `COUNT(*) FILTER (WHERE status IN ('authorized','cancelling','cancelled') AND authorized_at >= ${start} AND authorized_at < ${end})`;
+  /** A note waiting for a person may stay there for months: it holds a place only in the month it was sent. */
+  const heldForReview = (sentAt: string) =>
+    `(status = 'manual_review' AND ${sentAt} >= ${start})`;
+  return `
+  SELECT tenant_id, ${authorized}::int AS authorized,
+    COUNT(*) FILTER (WHERE (status IN (${PENDING}) AND (scheduled_for IS NULL OR scheduled_for < ${end})) OR ${heldForReview('GREATEST(created_at, scheduled_for)')})::int AS pending
   FROM $S.nfse_invoices WHERE environment = 'live' ${where} GROUP BY tenant_id
   UNION ALL
-  SELECT tenant_id, ${AUTHORIZED}::int AS authorized,
+  SELECT tenant_id, ${authorized}::int AS authorized,
     COUNT(*) FILTER (WHERE status IN (${PENDING}) OR ${heldForReview('created_at')})::int AS pending
   FROM $S.nfe_documents WHERE environment = 'live' ${where} GROUP BY tenant_id`;
+};
 
 type OfficeRow = PanelOffice & { extraNotes: number };
 
@@ -73,18 +86,38 @@ export class PanelOfficesRepository {
     });
   }
 
-  used(tenantId: string): Promise<NotesUsed> {
+  /** Places taken in the month under way (YYYY-MM, Brasília time). */
+  used(tenantId: string, month: string): Promise<NotesUsed> {
     return runWithTenant(tenantId, async () => {
       const [row] = await this.query<NotesUsed>(
         `SELECT COALESCE(SUM(u.authorized), 0)::int AS authorized, COALESCE(SUM(u.pending), 0)::int AS pending
-         FROM (${usage('AND tenant_id = $1')}) u`,
-        [tenantId],
+         FROM (${usage('$2', 'AND tenant_id = $1')}) u`,
+        [tenantId, firstDay(month)],
       );
       return row ?? { authorized: 0, pending: 0 };
     });
   }
 
-  list(): Promise<PanelOfficeSummary[]> {
+  /**
+   * Places already taken in a month that has not started (YYYY-MM, Brasília time): the notes
+   * scheduled for it. Nothing can be authorized there yet, and only the NFS-e can be scheduled.
+   */
+  usedAhead(tenantId: string, month: string): Promise<NotesUsed> {
+    const { start, end } = bounds('$2');
+    return runWithTenant(tenantId, async () => {
+      const [row] = await this.query<{ pending: number }>(
+        `SELECT COUNT(*)::int AS pending FROM $S.nfse_invoices
+         WHERE environment = 'live' AND tenant_id = $1 AND status IN (${PENDING},'manual_review')
+           AND scheduled_for >= ${start}
+           AND scheduled_for < ${end}`,
+        [tenantId, firstDay(month)],
+      );
+      return { authorized: 0, pending: row?.pending ?? 0 };
+    });
+  }
+
+  /** Every workspace, with the places taken in `month`, the one under way. */
+  list(month: string): Promise<PanelOfficeSummary[]> {
     return runAsSystem('panel', async () => {
       const rows = await this.query<
         OfficeRow & Omit<PanelOfficeSummary, 'office'> & { managed: boolean }
@@ -97,8 +130,9 @@ export class PanelOfficesRepository {
          FROM $S.tenants t
          LEFT JOIN $S.auth_users u ON u.id = t.id
          LEFT JOIN $S.panel_offices p ON p.tenant_id = t.id
-         LEFT JOIN (SELECT tenant_id, SUM(authorized) AS authorized, SUM(pending) AS pending FROM (${usage('')}) x GROUP BY tenant_id) n ON n.tenant_id = t.id
+         LEFT JOIN (SELECT tenant_id, SUM(authorized) AS authorized, SUM(pending) AS pending FROM (${usage('$1', '')}) x GROUP BY tenant_id) n ON n.tenant_id = t.id
          ORDER BY t.created_at, t.id`,
+        [firstDay(month)],
       );
       return rows.map((row) => ({
         id: row.id,

@@ -28,6 +28,8 @@ From the repository root, run `node scripts/setup-env.mjs` to generate the env f
 
 - The panel only sends limits. They are stored here, and the count comes from the documents: authorized NFS-e, NF-e and NFC-e of the month (cancelled later still counts), plus the ones in progress. A note in manual review counts only in the month it was sent. If the panel is offline, issuing goes on with the last limit received.
 - Test notes and refused notes do not count. At the limit, paused or without a plan, only new real notes stop: viewing, downloading and cancelling keep working, and nothing is deleted.
+- Scheduling a note, once or repeating, takes no place and is not checked against the limit or the pause: only the schedule is saved. The note is created on its day, and what applies then is the limit and the pause of that day. If it is refused, the schedule tries again on the next business days and pauses itself after the third failure in a row.
+- An NFS-e that already exists with a future release date (how scheduling worked before schedules) takes a place in the month it goes out. It was checked when it was accepted and is not checked again. No screen, API route or MCP tool creates notes like that today.
 - Workspaces that existed before the panel stay unlimited until the panel says otherwise, and so do the ones of `PLATFORM_ADMIN_EMAILS`. New workspaces start without a plan. A workspace with a plan may invite people who have no account yet.
 - The routes live under `/v1/panel/*`, answer only to `Authorization: Bearer <PANEL_TOKEN>` and do not exist without the token. They return counts, never notes, companies or files.
 
