@@ -340,6 +340,10 @@ export class TypeOrmInvoiceRepository implements IInvoiceRepository {
     return runWithTenant(tenantId, async () => {
       requireTenantId(tenantId);
       assertTenantOwnership(tenantId, invoice.tenantId);
+      if (options.lastErrorOnly) {
+        await this.saveLastError(invoice);
+        return invoice;
+      }
       const orm = this.mapper.toPersistence(invoice);
       // Undefined values are skipped by TypeORM, so the stored request survives.
       if (options.preserveCancellationRequest) {
@@ -360,6 +364,34 @@ export class TypeOrmInvoiceRepository implements IInvoiceRepository {
       ]);
       return invoice;
     });
+  }
+
+  private async saveLastError(invoice: Invoice): Promise<void> {
+    const snapshot = invoice.toSnapshot();
+    await this.repo
+      .createQueryBuilder()
+      .update()
+      .set({
+        lastErrorCode: () => ':code',
+        lastErrorMessage: () => ':message',
+        lastErrorProvider: () => ':provider',
+        ...(snapshot.dpsId === null ? {} : { dpsId: snapshot.dpsId }),
+      })
+      .where(
+        'id = :id AND tenant_id = :tenantId AND status = :status AND dps_number IS NOT DISTINCT FROM CAST(:number AS bigint)',
+        {
+          id: snapshot.id,
+          tenantId: snapshot.tenantId,
+          status: snapshot.status,
+          number: snapshot.dpsNumber,
+        },
+      )
+      .setParameters({
+        code: snapshot.lastErrorCode,
+        message: snapshot.lastErrorMessage,
+        provider: snapshot.lastErrorProvider,
+      })
+      .execute();
   }
 
   async setPortalFlag(
@@ -408,26 +440,49 @@ export class TypeOrmInvoiceRepository implements IInvoiceRepository {
     });
   }
 
-  async saveDpsInfo(invoice: Invoice): Promise<void> {
+  async saveDpsInfo(
+    invoice: Invoice,
+    replaces: number | null,
+  ): Promise<boolean> {
     const snapshot = invoice.toSnapshot();
     return runWithTenant(snapshot.tenantId, async () => {
       requireTenantId(snapshot.tenantId);
       const set: Partial<
-        Pick<InvoiceOrmEntity, 'dpsId' | 'dpsSeries' | 'dpsNumber'>
+        Pick<
+          InvoiceOrmEntity,
+          | 'dpsId'
+          | 'dpsSeries'
+          | 'dpsNumber'
+          | 'lastErrorCode'
+          | 'lastErrorMessage'
+          | 'lastErrorProvider'
+        >
       > = {};
       if (snapshot.dpsId != null) set.dpsId = snapshot.dpsId;
       if (snapshot.dpsSeries != null) set.dpsSeries = snapshot.dpsSeries;
       if (snapshot.dpsNumber != null) set.dpsNumber = snapshot.dpsNumber;
-      if (Object.keys(set).length === 0) return;
-      await this.repo
+      if (Object.keys(set).length === 0) return true;
+      // The last error is about the old number. Writing the same number again keeps it: it may say
+      // that the government already has the note.
+      if (
+        replaces !== null &&
+        snapshot.dpsNumber != null &&
+        snapshot.dpsNumber !== replaces
+      ) {
+        set.lastErrorCode = null;
+        set.lastErrorMessage = null;
+        set.lastErrorProvider = null;
+      }
+      const result = await this.repo
         .createQueryBuilder()
         .update()
         .set(set)
-        .where('id = :id AND tenant_id = :tenantId', {
-          id: snapshot.id,
-          tenantId: snapshot.tenantId,
-        })
+        .where(
+          "id = :id AND tenant_id = :tenantId AND status NOT IN ('authorized', 'rejected', 'failed', 'cancelling', 'cancelled') AND dps_number IS NOT DISTINCT FROM CAST(:replaces AS bigint)",
+          { id: snapshot.id, tenantId: snapshot.tenantId, replaces },
+        )
         .execute();
+      return (result.affected ?? 0) === 1;
     });
   }
 

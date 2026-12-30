@@ -89,7 +89,7 @@ describe('NfseWorkflowService — cancellation race', () => {
       .mockRejectedValue(new ConcurrentInvoiceTransitionError(invoice.id));
     const { service, invoices } = build(invoice, transition);
     await service.process({ invoiceId: invoice.id, tenantId });
-    expect(invoices.saveDpsInfo).toHaveBeenCalledWith(invoice);
+    expect(invoices.saveDpsInfo).toHaveBeenCalledWith(invoice, null);
     expect(invoices.save).not.toHaveBeenCalled();
   });
 

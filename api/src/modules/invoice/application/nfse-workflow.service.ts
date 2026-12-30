@@ -28,10 +28,12 @@ import {
 } from '@/modules/certificate/domain/errors';
 import { CertificateResolver } from '@/modules/certificate/application/certificate-resolver';
 import { NfseProviderFactory } from '@/infra/external/nfse/nfse-provider.factory';
+import { DPS_NUMBER_ALREADY_USED } from '@/infra/external/nfse/rejection-guidance';
 import type {
   IIssuePayload,
   FiscalIssueResult,
   FiscalQueryResult,
+  StoredDps,
 } from '@/infra/external/nfse/nfse-fiscal-provider';
 import { BullmqQueueService } from '@/infra/redis/bullmq-queue.service';
 import {
@@ -142,6 +144,11 @@ export function describeCause(cause: unknown): string {
   return parts.join(' ');
 }
 
+/** A DPS Id: municipality (7), type (1), CPF/CNPJ (14, a CNPJ may have letters), series (5), number (15). */
+function isDpsId(id: string | null): id is string {
+  return id !== null && /^DPS\d{8}[0-9A-Z]{14}\d{20}$/.test(id);
+}
+
 function safeReason(message: string | undefined): string | undefined {
   if (!message) return undefined;
   return message
@@ -156,6 +163,34 @@ export const DISCARDED_ERROR_CODE = 'DISCARDED_AFTER_REVIEW';
 
 /** The portal returned a note for our DPS that could not be read, so it was not accepted. */
 export const PORTAL_NFSE_UNVERIFIED = 'PORTAL_NFSE_UNVERIFIED';
+
+/**
+ * The government said this DPS number already became an NFS-e, on a DPS that may have been sent
+ * before, and the lookup did not show the note yet. Until it does, the invoice is never rejected,
+ * refunded, renumbered or sent again.
+ */
+export const DPS_REGISTRATION_UNCONFIRMED = 'DPS_REGISTRATION_UNCONFIRMED';
+const DPS_REGISTRATION_UNCONFIRMED_MESSAGE =
+  'O governo informou que o número desta nota já foi usado, mas a consulta ainda não mostrou a nota. Ela pode já ter sido emitida: não emita de novo até a conferência terminar.';
+const DISCARD_UNCONFIRMED_MESSAGE =
+  'Descarte não feito: o governo informou que o número desta nota já foi usado, mas a consulta não mostrou a nota. Confira no portal do governo e tente de novo mais tarde.';
+
+/**
+ * Codes left by an answer in which the government has a note for this DPS number. A later "not
+ * found" contradicts it, so it proves nothing: the invoice is only looked up, never sent again,
+ * rejected or refunded because of it.
+ */
+const PORTAL_HAS_NOTE_CODES: readonly string[] = [
+  DPS_REGISTRATION_UNCONFIRMED,
+  PORTAL_NFSE_UNVERIFIED,
+  PORTAL_NFSE_WRONG_ENVIRONMENT,
+  DPS_USED_BY_OTHER_NFSE,
+];
+
+/** A "not found" this soon after a send may only mean the lookup is behind: it proves nothing yet. */
+export const NOT_FOUND_PROOF_DELAY_MS = 3_600_000;
+const DISCARD_TOO_SOON_MESSAGE =
+  'Descarte não feito: a nota foi enviada há menos de 1 hora e a consulta do governo pode estar atrasada. Tente de novo mais tarde.';
 
 type AuthorizedResult = Pick<
   FiscalIssueResult,
@@ -190,6 +225,8 @@ export class NfseWorkflowService {
   private readonly skipNotes = new WeakMap<Invoice, string>();
   /** DPS numbers the government confirmed as used while this invoice was emitted, and the note for its timeline. */
   private readonly burned = new WeakMap<Invoice, number[]>();
+  /** The stored DPS number the next one replaces; checked by the database when it is written. */
+  private readonly replacedNumber = new WeakMap<Invoice, number>();
   private readonly renumberNotes = new WeakMap<Invoice, string>();
   /** The certificate that signed the last attempt of each invoice, to tell a procuração problem from the rest. */
   private readonly signing = new WeakMap<
@@ -308,6 +345,9 @@ export class NfseWorkflowService {
     const neverSent = renumbers > 0 || invoice.status === 'queued';
     // While the portal is paused the job waits (PortalUnavailableError) without spending attempts.
     await this.breaker?.assertAvailable(invoice.environment);
+    // The government already said the number became a note: only ask for it, never send again.
+    if (this.portalHasNote(invoice))
+      return this.confirmRegistration(invoice, data, uncertainSince);
     let payload: IIssuePayload;
     try {
       payload = await this.payload(invoice);
@@ -361,10 +401,7 @@ export class NfseWorkflowService {
       );
       return;
     }
-    if (renumbers > 0) {
-      await this.invoices.saveDpsInfo(invoice);
-      this.noteRenumbering(invoice);
-    }
+    if (renumbers > 0) this.noteRenumbering(invoice);
     if (invoice.status === 'queued') {
       const skipNote = this.skipNotes.get(invoice);
       const event = invoice.transitionTo(
@@ -390,6 +427,8 @@ export class NfseWorkflowService {
     try {
       result = await this.providers.resolve(invoice.environment).issue(payload);
     } catch (error: unknown) {
+      // Another attempt owns the invoice: nothing was recorded here, and the job reads it again.
+      if (error instanceof ConcurrentInvoiceTransitionError) throw error;
       // A confirmed missing procuração is a definitive answer: never the retry and reconciliation path.
       if (
         await this.refusedForMissingProxy(
@@ -435,7 +474,22 @@ export class NfseWorkflowService {
       );
       return;
     }
-    if (result.requiresReconciliation)
+    const numberUsed = result.errorCode === DPS_NUMBER_ALREADY_USED;
+    // A used number is never taken as another note's on this answer alone: the note is looked up,
+    // on the first send too, and only a first send may then take the next number.
+    if (numberUsed) {
+      await this.breaker?.recordSuccess(invoice.environment);
+      return this.confirmRegistration(
+        invoice,
+        data,
+        uncertainSince,
+        neverSent && !result.requiresReconciliation
+          ? { result, renumbers }
+          : undefined,
+      );
+    }
+    // A refusal still waiting for confirmation is an answer: the portal is not failing.
+    if (result.requiresReconciliation && !result.refusal)
       await this.breaker?.recordFailure(
         invoice.environment,
         undefined,
@@ -446,8 +500,14 @@ export class NfseWorkflowService {
       this.logReconciliation('log', invoice, 'authorized', {
         attempt: data.attemptCount ?? 0,
       });
-      await this.authorize(invoice, result, () =>
-        this.renumberAndRetry(invoice, data, renumbers),
+      // After an earlier send with an unknown result the number is never changed on its own: a
+      // note that is not ours goes to manual review.
+      await this.authorize(
+        invoice,
+        result,
+        neverSent
+          ? () => this.renumberAndRetry(invoice, data, renumbers)
+          : undefined,
       );
     } else if (result.requiresReconciliation) {
       const attempt = data.attemptCount ?? 0;
@@ -462,6 +522,14 @@ export class NfseWorkflowService {
           invoice,
           invoice.transitionTo('reconciliation_required', result.errorMessage),
         );
+      // Only marks the company: a note that may have been sent is not rejected for it.
+      if (result.refusal)
+        await this.refusedForMissingProxy(
+          invoice,
+          payload,
+          result.refusal,
+          false,
+        );
       const attempts = data.attemptCount ?? 0;
       if (attempts >= 5)
         await this.toManualReview(
@@ -470,13 +538,6 @@ export class NfseWorkflowService {
           result.errorMessage,
         );
       else await this.schedule(invoice, attempts + 1, uncertainSince);
-    } else if (
-      // Known codes first: a repeated DPS number is never read as a missing procuração.
-      neverSent &&
-      result.errorCode === 'DPS_NUMBER_ALREADY_USED' &&
-      (await this.renumberAndRetry(invoice, data, renumbers))
-    ) {
-      return;
     } else if (
       result.refusal &&
       (await this.refusedForMissingProxy(
@@ -488,29 +549,159 @@ export class NfseWorkflowService {
     ) {
       return;
     } else {
-      this.logReconciliation('log', invoice, 'rejected', {
-        attempt: data.attemptCount ?? 0,
-        reason: safeReason(result.errorCode),
-      });
-      recordAuthorizationFailure(result.errorCode ?? 'ISSUE_REJECTED');
-      invoice.setRejected(
-        result.errorCode ?? 'ISSUE_REJECTED',
-        result.errorMessage ?? 'Fiscal rejection',
-      );
-      await this.lifecycle.transition(
-        invoice,
-        invoice.transitionTo('rejected', result.errorMessage),
-      );
-      await this.webhooks.publish(invoice, 'nfse.invoice.rejected', {
-        errorCode: result.errorCode,
-        errorMessage: result.errorMessage,
-      });
+      await this.rejectRefused(invoice, result, data.attemptCount ?? 0);
     }
   }
 
+  /** The government refused the first send of the DPS: rejected, and the credit comes back. */
+  private async rejectRefused(
+    invoice: Invoice,
+    result: FiscalIssueResult,
+    attempt: number,
+  ): Promise<void> {
+    this.logReconciliation('log', invoice, 'rejected', {
+      attempt,
+      reason: safeReason(result.errorCode),
+    });
+    recordAuthorizationFailure(result.errorCode ?? 'ISSUE_REJECTED');
+    invoice.setRejected(
+      result.errorCode ?? 'ISSUE_REJECTED',
+      result.errorMessage ?? 'Fiscal rejection',
+    );
+    await this.lifecycle.transition(
+      invoice,
+      invoice.transitionTo('rejected', result.errorMessage),
+    );
+    await this.webhooks.publish(invoice, 'nfse.invoice.rejected', {
+      errorCode: result.errorCode,
+      errorMessage: result.errorMessage,
+    });
+  }
+
+  private portalHasNote(invoice: Invoice): boolean {
+    return PORTAL_HAS_NOTE_CODES.includes(
+      invoice.toSnapshot().lastErrorCode ?? '',
+    );
+  }
+
+  /** False while the last send is recent enough for the lookup to still be behind. */
+  private async notFoundIsProof(invoice: Invoice): Promise<boolean> {
+    const stored = await this.storedDps(invoice);
+    return (
+      !stored ||
+      Date.now() - stored.lastSentAt.getTime() >= NOT_FOUND_PROOF_DELAY_MS
+    );
+  }
+
+  private async storedDps(invoice: Invoice): Promise<StoredDps | null> {
+    const { dpsNumber, dpsSeries } = invoice.toSnapshot();
+    if (dpsNumber === null || dpsSeries === null) return null;
+    return (
+      (await this.providers.resolve(invoice.environment).storedDps?.({
+        invoiceId: invoice.id,
+        tenantId: invoice.tenantId,
+        environment: invoice.environment,
+        number: dpsNumber,
+        serie: dpsSeries,
+      })) ?? null
+    );
+  }
+
+  /** Writes the last error only while the stored invoice is still the one this attempt read. */
+  private async saveLastError(invoice: Invoice): Promise<void> {
+    await this.invoices.save(invoice, invoice.tenantId, {
+      preserveCancellationRequest: true,
+      lastErrorOnly: true,
+    });
+  }
+
   /**
-   * The government confirmed the invoice's DPS number belongs to another note (E0014 on a DPS
-   * never sent, or the portal's note for it is someone else's). The number stays burned: probe
+   * The government said the DPS number is already used. QUERY ONLY: the note is looked up by the
+   * Id of the DPS as sent. Ours is authorized. Someone else's takes the next number when this was
+   * the first send (`firstSend`), and goes to manual review otherwise. While the lookup shows
+   * nothing (or fails) it is asked again and then left to a person.
+   */
+  private async confirmRegistration(
+    invoice: Invoice,
+    data: FiscalJobData,
+    uncertainSince: Date,
+    firstSend?: { result: FiscalIssueResult; renumbers: number },
+  ): Promise<void> {
+    invoice.setRejected(
+      DPS_REGISTRATION_UNCONFIRMED,
+      DPS_REGISTRATION_UNCONFIRMED_MESSAGE,
+    );
+    const attempt = data.attemptCount ?? 0;
+    let found: FiscalQueryResult | undefined;
+    try {
+      found = await this.queryStoredDps(invoice);
+    } catch (error: unknown) {
+      if (isPortalOutage(error))
+        await this.breaker?.recordOutage(
+          error,
+          invoice.environment,
+          invoice.tenantId,
+        );
+      this.logReconciliation('warn', invoice, failureKind(error), {
+        attempt,
+        source: 'number_used',
+        errorName: error instanceof Error ? error.name : undefined,
+        reason: safeReason(error instanceof Error ? error.message : undefined),
+        portalBody: portalBodyOf(error) || undefined,
+      });
+    }
+    if (found) {
+      await this.breaker?.recordSuccess(invoice.environment);
+      const authorized = found.status === 'authorized';
+      this.logReconciliation(
+        authorized ? 'log' : 'warn',
+        invoice,
+        found.status,
+        {
+          attempt,
+          source: 'number_used',
+        },
+      );
+      if (authorized) {
+        if (firstSend && (await this.isAnotherNote(invoice, found))) {
+          const { result, renumbers } = firstSend;
+          if (await this.renumberAndRetry(invoice, data, renumbers)) return;
+          return this.rejectRefused(invoice, result, attempt);
+        }
+        return this.authorize(invoice, found);
+      }
+    }
+    if (invoice.status === 'processing')
+      await this.lifecycle.transition(
+        invoice,
+        invoice.transitionTo(
+          'reconciliation_required',
+          DPS_REGISTRATION_UNCONFIRMED_MESSAGE,
+        ),
+      );
+    else await this.saveLastError(invoice);
+    if (attempt >= 5)
+      await this.toManualReview(invoice, DPS_REGISTRATION_UNCONFIRMED_MESSAGE);
+    else await this.schedule(invoice, attempt + 1, uncertainSince);
+  }
+
+  /** The portal's note was read and is certainly of another sale. */
+  private async isAnotherNote(
+    invoice: Invoice,
+    found: FiscalQueryResult,
+  ): Promise<boolean> {
+    if (!found.xmlAuthorized) return false;
+    const check = await this.checkPortalNote(invoice, found.xmlAuthorized);
+    return (
+      !check.matches &&
+      !check.differences.includes('unreadable') &&
+      !check.differences.includes('environment')
+    );
+  }
+
+  /**
+   * The government confirmed the invoice's DPS number belongs to another note (the
+   * portal's note for it is someone else's) and this DPS was never sent before. The number stays burned: probe
    * forward, raise the sequence, and emit the SAME invoice again with a new DPS. Capped per
    * emission; returns false when it should not or cannot (then the old behaviour applies). An
    * unavailable portal throws, so the job stays retryable.
@@ -532,6 +723,14 @@ export class NfseWorkflowService {
       if (error instanceof NumberingNeedsConfirmationError) return false;
       throw error;
     }
+    // Another attempt may have settled or renumbered the invoice meanwhile.
+    const current = await this.invoices.findByIdAndTenantId(
+      invoice.id,
+      invoice.tenantId,
+    );
+    if (current?.status !== invoice.status || current.dpsNumber !== old)
+      throw new ConcurrentInvoiceTransitionError(invoice.id);
+    this.replacedNumber.set(invoice, old);
     this.burned.set(invoice, [...(this.burned.get(invoice) ?? []), old]);
     this.logger.warn(
       { invoiceId: invoice.id, burnedNumber: old, renumbers: renumbers + 1 },
@@ -604,7 +803,10 @@ export class NfseWorkflowService {
       ),
     );
     const old = invoice.toSnapshot().dpsNumber;
-    if (old) this.burned.set(invoice, [old]);
+    if (old) {
+      this.replacedNumber.set(invoice, old);
+      this.burned.set(invoice, [old]);
+    }
     invoice.resetDpsForRenumbering();
     return true;
   }
@@ -846,7 +1048,7 @@ export class NfseWorkflowService {
     });
     invoice.setRejected(code, message);
     if (invoice.status === 'manual_review') {
-      await this.invoices.save(invoice, invoice.tenantId);
+      await this.saveLastError(invoice);
       return;
     }
     if (invoice.status === 'processing')
@@ -884,13 +1086,15 @@ export class NfseWorkflowService {
       invoice.storageEnvironment,
     );
     const renumberNote = this.renumberNotes.get(invoice);
-    await this.lifecycle.transition(
+    const applied = await this.lifecycle.transition(
       invoice,
       invoice.transitionTo(
         'authorized',
         renumberNote ? `NFS-e authorized. ${renumberNote}` : 'NFS-e authorized',
       ),
     );
+    // Another attempt already recorded it, with its webhook and follow-up jobs.
+    if (applied === false) return;
     await this.webhooks.publish(invoice, 'nfse.invoice.authorized', {
       accessKey: result.accessKey,
       nfseNumber: result.nfseNumber,
@@ -1067,7 +1271,12 @@ export class NfseWorkflowService {
     this.logReconciliation('log', invoice, found.status, {
       source: 'manual_review_sweep',
     });
-    if (autoDiscard && found.status === 'not_found')
+    if (
+      autoDiscard &&
+      found.status === 'not_found' &&
+      !this.portalHasNote(invoice) &&
+      (await this.notFoundIsProof(invoice))
+    )
       await this.rejectNeverRegistered(
         invoice,
         'O governo confirmou que a nota não existe; crédito devolvido',
@@ -1091,6 +1300,11 @@ export class NfseWorkflowService {
         invoice,
         'Discard not confirmed: the portal did not say whether this DPS exists',
       );
+    // "Not found" is no proof here: the government also said the number became a note.
+    if (this.portalHasNote(invoice))
+      return this.keepInReview(invoice, DISCARD_UNCONFIRMED_MESSAGE);
+    if (!(await this.notFoundIsProof(invoice)))
+      return this.keepInReview(invoice, DISCARD_TOO_SOON_MESSAGE);
     await this.rejectNeverRegistered(
       invoice,
       'Discarded in manual review: the fiscal portal confirmed this DPS was never registered',
@@ -1159,17 +1373,12 @@ export class NfseWorkflowService {
   }
 
   /**
-   * Asks the portal for the DPS exactly as it was sent. `payload()` rebuilds the DPS id from the
-   * company's current municipality, which may have been edited since; asking for that id would
-   * get a 404 for a note that exists. So the id saved with the invoice is the one queried.
+   * Asks the portal for the DPS exactly as it was sent: `payload()` keeps the Id of the stored DPS,
+   * because one rebuilt from the company's current data would get a 404 for a note that exists.
    */
   private async queryStoredDps(invoice: Invoice): Promise<FiscalQueryResult> {
-    const storedId = invoice.toSnapshot().dpsId;
     const payload = await this.payload(invoice, 'nfse.query');
-    const rebuiltId = invoice.toSnapshot().dpsId;
-    const idDps =
-      storedId && /^DPS\d{42}$/.test(storedId) ? storedId : rebuiltId;
-    if (storedId && idDps === storedId) invoice.setDpsId(storedId);
+    const idDps = invoice.toSnapshot().dpsId;
     if (!idDps) throw new Error('Invoice has no DPS to look up');
     return this.providers
       .resolve(invoice.environment)
@@ -1231,6 +1440,8 @@ export class NfseWorkflowService {
       invoice.toSnapshot().lastErrorCode === PORTAL_DPS_QUERY_REJECTED
     )
       return;
+    // A refused lookup must not erase that the government said the number became a note.
+    if (this.portalHasNote(invoice)) return;
     const detail = portalBodyOf(error);
     const reason = detail
       ? `${PORTAL_DPS_QUERY_REJECTED_MESSAGE} Detalhe do portal: ${detail}`
@@ -1241,7 +1452,7 @@ export class NfseWorkflowService {
       detail || undefined,
     );
     if (invoice.status === 'manual_review') {
-      await this.invoices.save(invoice, invoice.tenantId);
+      await this.saveLastError(invoice);
       return;
     }
     if (invoice.status === 'processing')
@@ -1261,7 +1472,7 @@ export class NfseWorkflowService {
 
   private async keepInReview(invoice: Invoice, message: string): Promise<void> {
     invoice.setReconciliationRequired(message.slice(0, 300));
-    await this.invoices.save(invoice, invoice.tenantId);
+    await this.saveLastError(invoice);
   }
 
   /**
@@ -1405,7 +1616,13 @@ export class NfseWorkflowService {
         invoice.environment,
       );
       invoice.setDpsInfo(sequence.series, sequence.number);
-      await this.invoices.saveDpsInfo(invoice);
+      // The database takes the number only if no other attempt gave the invoice one meanwhile.
+      const taken = await this.invoices.saveDpsInfo(
+        invoice,
+        this.replacedNumber.get(invoice) ?? null,
+      );
+      if (taken === false)
+        throw new ConcurrentInvoiceTransitionError(invoice.id);
     }
     const snapshot = invoice.toSnapshot();
     const customer = snapshot.customerSnapshot;
@@ -1418,14 +1635,21 @@ export class NfseWorkflowService {
     if (!municipality || !/^\d{7}$/.test(municipality)) {
       throw new Error('Company municipalityCode is missing or invalid');
     }
+    // The Id of a DPS already stored is the one the portal knows, even if the company data changed.
+    // Without a stored DPS nothing was sent; a lookup still trusts a valid Id saved on the invoice.
+    const stored = await this.storedDps(invoice);
+    const savedId =
+      use === 'nfse.query' && isDpsId(snapshot.dpsId) ? snapshot.dpsId : null;
     invoice.setDpsId(
-      buildDpsId({
-        cLocEmi: municipality,
-        tipoInsc: 'CNPJ',
-        inscricaoFederal: company.taxId,
-        serie: snapshot.dpsSeries!,
-        nDPS: String(invoice.dpsNumber),
-      }),
+      stored?.idDps ??
+        savedId ??
+        buildDpsId({
+          cLocEmi: municipality,
+          tipoInsc: 'CNPJ',
+          inscricaoFederal: company.taxId,
+          serie: snapshot.dpsSeries!,
+          nDPS: String(invoice.dpsNumber),
+        }),
     );
     // The fiscal regime is read from the company's effective fiscal profile on
     // the invoice competence date (the Company aggregate no longer stores it).

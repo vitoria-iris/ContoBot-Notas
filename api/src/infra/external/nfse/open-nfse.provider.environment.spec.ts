@@ -94,6 +94,7 @@ describe('OpenNfseProvider: the Sefin follows the invoice environment', () => {
       store.save({ kind: 'cancelamento_simples' }),
     );
     expect(where).toHaveBeenCalledWith(
+      expect.stringContaining('environment = :environment'),
       expect.objectContaining({ environment: 'test' }),
     );
   });

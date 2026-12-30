@@ -10,7 +10,7 @@
 - Limites: lote por rodada `MANUAL_REVIEW_SWEEP_BATCH` (50), no máximo `MANUAL_REVIEW_SWEEP_PER_TENANT` (10) por workspace por rodada, desligável com `MANUAL_REVIEW_SWEEP_ENABLED=false`. Notas com mais de `MANUAL_REVIEW_SWEEP_MAX_AGE_DAYS` (30) dias não são mais consultadas a cada 30 minutos, mas continuam sendo consultadas uma vez por dia (06:20 para NFS-e, 06:40 para NF-e/NFC-e), para ainda poderem terminar.
 
 **Fim automático quando o governo confirma que a nota não existe.** Depois de `MANUAL_REVIEW_AUTO_DISCARD_AFTER_HOURS` (24, 0 desliga) horas em revisão, a mesma consulta encerra a nota se a resposta for decisiva:
-- NFS-e: o portal confirma que o DPS nunca foi registrado (mesma regra do "Descartar"). A nota vira `rejected` com `DISCARDED_AFTER_REVIEW`, crédito devolvido e webhook `nfse.invoice.rejected`.
+- NFS-e: o portal confirma que o DPS nunca foi registrado, pelo menos 1 hora depois do último envio (mesma regra do "Descartar"). A nota vira `rejected` com `DISCARDED_AFTER_REVIEW`, crédito devolvido e webhook `nfse.invoice.rejected`.
 - NF-e/NFC-e: a SEFAZ responde cStat 217 ("NF-e não consta na base de dados da SEFAZ") para a chave. A nota vira `rejected` (webhook `document.rejected`, crédito devolvido) e em seguida `discarded` com o código `SEFAZ_KEY_NOT_FOUND`. O número não é inutilizado sozinho: aparece em `nfe_number_gaps`, como acontece com qualquer nota descartada. NFC-e emitida off-line (`tpEmis` 9) nunca é encerrada assim.
 - A mensagem da nota é "O governo confirmou que a nota não existe; crédito devolvido". Rodar de novo não devolve crédito nem dispara webhook de novo.
 - Qualquer resposta que não seja decisiva (timeout, erro, disjuntor aberto, outro cStat) não muda nada.
@@ -23,7 +23,18 @@
 - a varredura não pergunta de novo por ela; "Tentar de novo" é recusado (`reason: dps_used_by_other_nfse`), porque o mesmo número seria recusado (E0014) ou traria a outra nota de novo;
 - "Descartar" consulta o portal, confirma que o DPS é de outra nota e marca esta como `rejected` (crédito devolvido), mantendo o código.
 - Depois, a venda é emitida de novo como uma nota nova ("Duplicar" no painel ou `nfse_repeat` no MCP), que recebe outro número. Antes, confira "Numeração das notas" na página da empresa: o Corvo nunca muda a numeração sozinho.
-- Uma nota que não dá para ler fica em revisão com `PORTAL_NFSE_UNVERIFIED` (fale com o suporte).
+- Uma nota que não dá para ler fica em revisão com `PORTAL_NFSE_UNVERIFIED` (fale com o suporte). O portal já mostrou uma nota para esse número, então uma resposta "não encontrada" depois disso não encerra nem reenvia a nota.
+
+**Número já usado (E0014).** Se o governo diz que o número já virou nota, essa nota pode ser a própria. O Corvo guarda o código `DPS_REGISTRATION_UNCONFIRMED` e só consulta: não reenvia, não troca o número, não rejeita e não devolve o crédito.
+- A consulta mostra a nota desta venda: ela é autorizada. Mostra outra nota: no primeiro envio, a venda sai com o próximo número livre; depois de qualquer envio sem resposta, `manual_review` com `DPS_NUMBER_USED_BY_OTHER_NFSE`.
+- A consulta não mostra nada ou falha: novas consultas e, esgotadas as tentativas, `manual_review`. A varredura continua consultando, mas o fim automático e o "Descartar" não encerram a nota enquanto a consulta não mostrar de quem é o número. Confira no portal do governo pelo CNPJ, série e número.
+- A troca automática de número só acontece quando o E0014 vem no primeiro envio da nota e o portal mostra que o número é de outra. Depois de qualquer envio sem resposta, trocar o número depende de uma pessoa ("Tentar de novo" em `DPS_NUMBER_USED_BY_OTHER_NFSE`).
+
+**Envio sem resposta.** Depois de um envio com resultado desconhecido, só o portal encerra a nota:
+- a consulta usa o Id do DPS como ele foi enviado (guardado na nota), mesmo que o município ou outro dado da empresa mude depois;
+- uma recusa recebida em um reenvio não rejeita a nota: ela segue nas novas consultas e, esgotadas as tentativas, vai para `manual_review` com o motivo da recusa;
+- "não encontrada" só encerra a nota 1 hora depois do último envio. Antes disso, "Descartar" responde que a consulta pode estar atrasada;
+- a recusa clara no primeiro envio continua rejeitando na hora, com o crédito devolvido.
 
 **Logs.** Cada tentativa de reconciliação e cada checagem da varredura gera um log `Fiscal reconciliation attempt` com `invoiceId`, `dpsId`, `outcome` (`authorized`, `not_found`, `pending`, `rejected`, `timeout`, `error`, `manual_review`), `attempt`, `nextDelayMs`, `source` (`manual_review_sweep` na varredura) e um `reason` curto, sem XML. Procure por esse texto para saber o que o portal respondeu.
 

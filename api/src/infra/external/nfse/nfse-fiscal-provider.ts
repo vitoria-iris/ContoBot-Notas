@@ -1,6 +1,18 @@
 import type { DPS } from 'open-nfse';
 import type { SefinRefusalFacts } from './sefin-refusal';
 
+/** The DPS kept on an unsettled invoice: it was sent, or was about to be. */
+export interface StoredDps {
+  /** The Id as sent. The company data it was built from may have changed since. */
+  idDps: string;
+  lastSentAt: Date;
+}
+
+/**
+ * A refusal (`errorCode`) is definitive only on the first send of the DPS and when it is clear.
+ * When the DPS may have been sent before it comes with `requiresReconciliation: true`: the
+ * government may already have the note, whatever this answer says.
+ */
 export interface FiscalIssueResult {
   success: boolean;
   accessKey?: string;
@@ -93,6 +105,13 @@ export interface FiscalProvider {
     environment: 'test' | 'live',
     credentials?: IIssuePayload,
   ): Promise<FiscalQueryResult>;
+  /** The DPS stored for the invoice's current number, or null when none was ever about to be sent. */
+  storedDps?(
+    payload: Pick<
+      IIssuePayload,
+      'invoiceId' | 'tenantId' | 'environment' | 'number' | 'serie'
+    >,
+  ): Promise<StoredDps | null>;
   /**
    * Asks the portal whether this DPS was ever registered. `not_found` is the only answer that
    * proves the invoice was never issued; `authorized` returns the NFS-e that already exists.

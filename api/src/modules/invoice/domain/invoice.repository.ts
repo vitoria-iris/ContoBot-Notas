@@ -36,6 +36,11 @@ export interface SaveInvoiceOptions {
    * an intent registered concurrently.
    */
   preserveCancellationRequest?: boolean;
+  /**
+   * Writes only the last error and the DPS id, and only while the stored invoice still has this
+   * status and DPS number: a stale copy never overwrites what another attempt recorded.
+   */
+  lastErrorOnly?: boolean;
 }
 
 /** What a recovery sweep needs to queue work: the environment picks the live or the test queue. */
@@ -123,8 +128,12 @@ export interface IInvoiceRepository {
     tenantId: string,
     flag: PortalFlag | null,
   ): Promise<void>;
-  /** Persists only the DPS identity; never overwrites status or other fields. */
-  saveDpsInfo(invoice: Invoice): Promise<void>;
+  /**
+   * Persists only the DPS identity; never overwrites status or other fields. The new number is
+   * taken in one atomic UPDATE that needs the stored one to still be `replaces` (null: none yet)
+   * and the invoice unsettled. Returns false when another attempt got there first.
+   */
+  saveDpsInfo(invoice: Invoice, replaces: number | null): Promise<boolean>;
   /** Persists only the ids of the certificates that signed the invoice and its cancellation. */
   saveSigningTrace(invoice: Invoice): Promise<void>;
   /**

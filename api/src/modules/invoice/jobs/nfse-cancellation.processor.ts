@@ -5,6 +5,7 @@ import type { LockPort } from '@/infra/redis/lock.port';
 import { LOCK_PORT } from '@/infra/redis/redis.constants';
 import type { FiscalJobData } from '../application/nfse-workflow.service';
 import { NfseCancellationService } from '../application/nfse-cancellation.service';
+import { withInvoiceLock } from './invoice-lock';
 
 @Processor('nfse-cancellation')
 @Injectable()
@@ -16,17 +17,10 @@ export class NfseCancellationProcessor extends WorkerHost {
     super();
   }
   async process(job: Job<FiscalJobData>): Promise<void> {
-    // Same lock as emission/reconciliation: one fiscal operation per invoice.
-    const lock = await this.locks.acquire(
-      `nfse:invoice:${job.data.invoiceId}`,
-      { ttlMs: 300000 },
+    // Emission, reconciliation and cancellation of an invoice share this lock.
+    await withInvoiceLock(this.locks, job.data.invoiceId, () =>
+      this.cancellation.process(job.data),
     );
-    if (!lock) throw new Error('Invoice is already being processed');
-    try {
-      await this.cancellation.process(job.data);
-    } finally {
-      await this.locks.release(lock);
-    }
   }
 
   /** Fires on every failed attempt; only the last one gives the invoice back to its owner. */

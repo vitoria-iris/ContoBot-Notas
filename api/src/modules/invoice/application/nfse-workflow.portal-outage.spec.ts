@@ -539,6 +539,20 @@ describe('NfseWorkflowService when the fiscal portal is down', () => {
       expect(provider.issue).not.toHaveBeenCalled();
     });
 
+    it.each([PORTAL_NFSE_UNVERIFIED, PORTAL_NFSE_WRONG_ENVIRONMENT])(
+      'keeps it in review when the portal already showed a note for this number (%s)',
+      async (code) => {
+        const invoice = invoiceIn('manual_review');
+        invoice.setRejected(code, 'conferir');
+        provider.queryByDps.mockResolvedValue({ status: 'not_found' });
+
+        await discard(invoice);
+
+        expect(invoice.status).toBe('manual_review');
+        expect(invoice.toSnapshot().lastErrorCode).toBe(code);
+      },
+    );
+
     it('looks up the DPS id that was sent even if the company municipality changed since', async () => {
       const invoice = invoiceIn('manual_review');
       const sentId = buildDpsId({
@@ -659,7 +673,10 @@ describe('NfseWorkflowService when the fiscal portal is down', () => {
       expect(invoice.toSnapshot().lastErrorMessage).toBe(
         'Discard not confirmed: no answer',
       );
-      expect(fakes.invoices.save).toHaveBeenCalledWith(invoice, tenantId);
+      expect(fakes.invoices.save).toHaveBeenCalledWith(invoice, tenantId, {
+        preserveCancellationRequest: true,
+        lastErrorOnly: true,
+      });
       expect(breaker.recordOutage).toHaveBeenCalledWith(
         expect.anything(),
         'live',
@@ -768,7 +785,10 @@ describe('NfseWorkflowService when the fiscal portal is down', () => {
       expect(snapshot.accessKey).toBeNull();
       expect(snapshot.nfseNumber).toBeNull();
       expect(snapshot.authorizedAt).toBeNull();
-      expect(fakes.invoices.save).toHaveBeenCalledWith(invoice, tenantId);
+      expect(fakes.invoices.save).toHaveBeenCalledWith(invoice, tenantId, {
+        preserveCancellationRequest: true,
+        lastErrorOnly: true,
+      });
       expect(fakes.documentStorage.saveXml).not.toHaveBeenCalled();
       expect(fakes.queues.add).not.toHaveBeenCalled();
       expect(provider.issue).not.toHaveBeenCalled();
@@ -794,6 +814,28 @@ describe('NfseWorkflowService when the fiscal portal is down', () => {
       expect(provider.queryByDps).not.toHaveBeenCalled();
       expect(invoice.status).toBe('manual_review');
     });
+
+    it.each([
+      ['numbers only', 'DPS330455721122233300018100001000000000000007'],
+      [
+        'a CNPJ with letters',
+        'DPS33045572' + '12ABC34501DE35' + '00001000000000000007',
+      ],
+    ])(
+      'asks for the DPS Id saved on the invoice (%s), not one rebuilt from the company',
+      async (_case, idDps) => {
+        const invoice = invoiceIn('manual_review');
+        invoice.setDpsId(idDps);
+        provider.queryByDps.mockResolvedValue({ status: 'not_found' });
+
+        await sweep(invoice);
+
+        expect(provider.queryByDps).toHaveBeenCalledWith(
+          idDps,
+          expect.anything(),
+        );
+      },
+    );
 
     it('authorizes when the portal already has the DPS, without sending anything', async () => {
       const invoice = invoiceIn('manual_review');

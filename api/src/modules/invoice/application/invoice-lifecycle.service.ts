@@ -263,6 +263,13 @@ export class InvoiceLifecycleService {
           const fromStatus = event.toSnapshot().fromStatus;
           if (stored.status !== fromStatus)
             throw new ConcurrentInvoiceTransitionError(invoice.id);
+          // Another attempt gave the invoice a new DPS number: this copy must not write the old one.
+          const storedNumber = stored.dpsNumber ?? null;
+          if (
+            storedNumber !== null &&
+            storedNumber !== (invoice.dpsNumber ?? null)
+          )
+            throw new ConcurrentInvoiceTransitionError(invoice.id);
           // The worker's copy may predate a cancellation intent registered by
           // the API: during emission the stored row is the only source of truth.
           const duringEmission =
