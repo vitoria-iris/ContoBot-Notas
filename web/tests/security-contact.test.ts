@@ -5,10 +5,11 @@ import { describe, expect, it } from "vitest";
 const REPO = join(__dirname, "..", "..");
 const read = (path: string) => readFileSync(join(REPO, path), "utf8");
 
-// Vulnerability reports go to ContoBot, never to the project this code came from.
-describe("vulnerability report contact", () => {
+// Vulnerability and conduct reports go to ContoBot, never to the project this code came from.
+describe("vulnerability and conduct report contact", () => {
   it.each([
     "SECURITY.md",
+    "CODE_OF_CONDUCT.md",
     ".github/ISSUE_TEMPLATE/config.yml",
     "web/app/[locale]/security/page.tsx",
   ])("%s points to admin@contobot.com.br", (path) => {
