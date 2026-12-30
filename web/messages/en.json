@@ -1478,7 +1478,7 @@
     "disclosures": {
       "reporting": {
         "title": "Vulnerability reporting",
-        "description": "Send reports to contato@contobot.com.br with reproduction steps and observed impact. Do not include passwords, certificates or third-party personal data."
+        "description": "Send reports to admin@contobot.com.br with reproduction steps and observed impact. Do not include passwords, certificates or third-party personal data."
       },
       "credentials": {
         "title": "Suspected unauthorized access",

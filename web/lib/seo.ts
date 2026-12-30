@@ -11,7 +11,7 @@ export const DEFAULT_SEO_LOCALE: SeoLocale = "pt";
 /** Organization url: one value for both languages, because the @id is shared. */
 export const ORGANIZATION_URL = SITE_URL;
 /** Official profiles for schema.org sameAs. The X profile is left out until its handle is confirmed in the repo or on the site. */
-export const ORGANIZATION_SAME_AS = ["https://github.com/corvo-technology"];
+export const ORGANIZATION_SAME_AS = ["https://github.com/vitoria-iris/ContoBot"];
 /** Social-sharing card (1200x630), used by Open Graph and Twitter. */
 export const OG_IMAGE_PATH = "/og-contobot-1200x630.png";
 
