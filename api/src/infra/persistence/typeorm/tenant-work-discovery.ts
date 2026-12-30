@@ -1,4 +1,8 @@
 import {
+  CLOSED_LOOKUP_DAYS,
+  CLOSED_WITHOUT_CONFIRMATION,
+} from '@/modules/invoice/domain/unconfirmed-registration';
+import {
   runAsSystem,
   runWithTenant,
 } from '@/infra/persistence/typeorm/tenant-context.storage';
@@ -29,6 +33,7 @@ export type TenantWork =
   | 'unconfirmed-cancellation'
   | 'nfe-manual-review-sweep'
   | 'stalled-queued'
+  | 'closed-without-confirmation'
   | 'import-emitting'
   | 'certificate-expiry'
   | 'portal-sync'
@@ -90,6 +95,19 @@ export class TenantWorkDiscovery {
           .getRepository(NfeDocumentOrmEntity)
           .createQueryBuilder('work')
           .where("work.status = 'manual_review'");
+      } else if (kind === 'closed-without-confirmation') {
+        query = this.database
+          .getRepository(InvoiceOrmEntity)
+          .createQueryBuilder('work')
+          .where(
+            "work.status = 'rejected' AND work.last_error_code = :closed AND work.updated_at >= :closedSince",
+            {
+              closed: CLOSED_WITHOUT_CONFIRMATION,
+              closedSince: new Date(
+                now.getTime() - CLOSED_LOOKUP_DAYS * 86_400_000,
+              ),
+            },
+          );
       } else if (kind === 'stalled-queued') {
         // Invoices still `queued` after the outbox should have released them.
         query = this.database

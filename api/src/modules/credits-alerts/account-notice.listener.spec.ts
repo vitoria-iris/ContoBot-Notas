@@ -49,7 +49,7 @@ function build(
     { isOn: jest.fn().mockReturnValue(opts.rejectionHelp ?? true) } as never,
     { get: jest.fn().mockReturnValue(certificates) } as never,
   );
-  return { listener, recipients, email, locks, certificates };
+  return { listener, recipients, email, config, locks, certificates };
 }
 
 describe('AccountNoticeListener', () => {
@@ -342,6 +342,32 @@ describe('AccountNoticeListener', () => {
     )[0];
     expect(message.html).toContain('Motivo: CNPJ inválido');
     expect(message.html).toContain('Revisar nota');
+  });
+
+  it('tells the workspace and the platform team about a closed invoice found on the portal, once', async () => {
+    const notice = {
+      kind: 'invoice-found-after-closing',
+      invoiceId: 'i9',
+      nfseNumber: 42,
+    } as const;
+    const { listener, email, config } = build();
+    config.get.mockImplementation((key: string) =>
+      key === 'OPS_ALERT_EMAILS' ? 'ops@x.com, a@x.com' : undefined,
+    );
+    await listener.handle(accountNotice('t1', notice));
+    const calls = email.enqueueNotice.mock.calls as unknown as Array<
+      [string, { html: string }]
+    >;
+    expect(calls.map(([to]) => to)).toEqual([
+      'a@x.com',
+      'b@x.com',
+      'ops@x.com',
+    ]);
+    expect(calls[0][1].html).toContain('invoices/i9');
+    expect(calls[0][1].html).toContain('duas notas');
+    const again = build({ first: false });
+    await again.listener.handle(accountNotice('t1', notice));
+    expect(again.email.enqueueNotice).not.toHaveBeenCalled();
   });
 
   it('tells the workspace what the portal registered about an invoice, once per invoice', async () => {

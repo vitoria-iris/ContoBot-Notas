@@ -471,6 +471,26 @@ export class Invoice {
     this.props.updatedAt = now;
   }
 
+  /**
+   * rejected → authorized: the note of an invoice closed without the portal's confirmation showed up
+   * there. The caller checked the closing; no other rejected invoice comes back. The customer gets no
+   * e-mail by itself, because the sale may have been issued again meanwhile.
+   */
+  reviveAfterClosing(reason: string): InvoiceEvent {
+    if (this.props.status !== 'rejected' || !this.props.accessKey)
+      throw new InvalidInvoiceTransitionError(this.props.status, 'authorized');
+    const event = InvoiceEvent.create(
+      this.props.id,
+      'rejected',
+      'authorized',
+      reason,
+    );
+    this.props.status = 'authorized';
+    this.props.emailSnapshot = { ...this.props.emailSnapshot, send: false };
+    this.props.updatedAt = new Date();
+    return event;
+  }
+
   setRejected(
     errorCode: string,
     errorMessage: string,

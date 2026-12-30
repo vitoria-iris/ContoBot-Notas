@@ -139,7 +139,26 @@ export type PlatformUserDetail = {
   }[];
 };
 
+/** An NFS-e the government says exists and its lookup never shows. Only the platform admin closes it. */
+export type PlatformUnconfirmedInvoice = {
+  invoiceId: string;
+  tenantId: string;
+  userId: string;
+  environment: 'test' | 'live';
+  /** What a person types on the portal to look for the note. */
+  taxId: string;
+  dpsSeries: string | null;
+  dpsNumber: number | null;
+  competenceDate: string;
+  amount: number;
+  reviewSince: string;
+  /** From then on it may be closed. */
+  closableAt: string;
+  lastMessage: string | null;
+};
+
 export type PlatformAttention = {
+  unconfirmedInvoices: PlatformUnconfirmedInvoice[];
   staleInvoices: {
     invoiceId: string;
     tenantId: string;
@@ -184,6 +203,7 @@ export type PlatformAuditEvent = {
   action:
     | 'credit_grant'
     | 'user_viewed'
+    | 'invoice_close_requested'
     | 'roadmap.create'
     | 'roadmap.update'
     | 'roadmap.delete'

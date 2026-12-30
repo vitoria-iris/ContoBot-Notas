@@ -43,6 +43,21 @@ describe('PlatformAttentionReadRepository', () => {
   it('mapeia as linhas para o contrato (datas ISO, contagem numérica)', async () => {
     const at = new Date('2026-11-23T10:00:00.000Z');
     const { repo, calls } = build({
+      'i.last_error_code = $1': [
+        {
+          invoice_id: 'i2',
+          tenant_id: 't1',
+          user_id: 'u1',
+          environment: 'live',
+          tax_id: '123',
+          dps_series: '1',
+          dps_number: '7',
+          competence_date: '2026-11-01',
+          amount: '10.50',
+          review_since: at,
+          last_error_message: null,
+        },
+      ],
       'FROM "corvo"."nfse_invoices"': [
         {
           invoice_id: 'i1',
@@ -87,6 +102,22 @@ describe('PlatformAttentionReadRepository', () => {
       ],
     });
     const result = await repo.snapshot(now);
+    expect(result.unconfirmedInvoices).toEqual([
+      {
+        invoiceId: 'i2',
+        tenantId: 't1',
+        userId: 'u1',
+        environment: 'live',
+        taxId: '123',
+        dpsSeries: '1',
+        dpsNumber: 7,
+        competenceDate: '2026-11-01',
+        amount: 10.5,
+        reviewSince: at.toISOString(),
+        closableAt: '2026-11-24T10:00:00.000Z',
+        lastMessage: null,
+      },
+    ]);
     expect(result.staleInvoices).toEqual([
       {
         invoiceId: 'i1',
@@ -114,6 +145,10 @@ describe('PlatformAttentionReadRepository', () => {
       'subscription',
     ]);
     expect(calls.length).toBeGreaterThanOrEqual(4);
-    expect(calls.every((c) => c.params[0] === now)).toBe(true);
+    expect(
+      calls
+        .filter((c) => !c.sql.includes('i.last_error_code = $1'))
+        .every((c) => c.params[0] === now),
+    ).toBe(true);
   });
 });

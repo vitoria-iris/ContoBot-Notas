@@ -41,6 +41,7 @@ import { DocsRecoveryScheduler } from '@/modules/invoice/jobs/docs-recovery.sche
 import { StalledQueuedRecoveryScheduler } from '@/modules/invoice/jobs/stalled-queued-recovery.scheduler';
 import { ImportEmitRecoveryCron } from '@/modules/import/jobs/import-emit-recovery.cron';
 import { UnconfirmedCancellationScheduler } from '@/modules/invoice/jobs/unconfirmed-cancellation.scheduler';
+import { ClosedInvoiceCheckScheduler } from '@/modules/invoice/jobs/closed-invoice-check.scheduler';
 import { ManualReviewSweepScheduler } from '@/modules/invoice/jobs/manual-review-sweep.scheduler';
 import { AccountantPackageScheduler } from '@/modules/invoice/jobs/accountant-package.scheduler';
 import { TypeOrmModule } from '@nestjs/typeorm';
@@ -153,6 +154,7 @@ import { DpsBuilder } from '@/modules/invoice/domain/fiscal/dps/dps-builder';
     ManualReviewSweepScheduler,
     UnconfirmedCancellationScheduler,
     StalledQueuedRecoveryScheduler,
+    ClosedInvoiceCheckScheduler,
     AccountantPackageScheduler,
     ImportReadProcessor,
     ImportEmitProcessor,

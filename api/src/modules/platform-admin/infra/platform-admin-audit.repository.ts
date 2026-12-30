@@ -8,6 +8,7 @@ import { PlatformAdminAuditOrmEntity } from './platform-admin-audit.orm-entity';
 export type PlatformAuditAction =
   | 'credit_grant'
   | 'user_viewed'
+  | 'invoice_close_requested'
   // Roadmap moderation: the payload has the item id and its status before and after, never the text.
   | 'roadmap.create'
   | 'roadmap.update'

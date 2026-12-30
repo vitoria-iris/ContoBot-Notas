@@ -116,6 +116,7 @@ export const proxyRoutes: [RegExp, string[]][] = [
   [/^platform\/overview\/business$/, ["GET"]],
   [/^platform\/users\/[^/]+$/, ["GET"]],
   [/^platform\/tenants\/[^/]+\/credit-grants$/, ["POST"]],
+  [/^platform\/tenants\/[^/]+\/invoices\/[^/]+\/close-unconfirmed$/, ["POST"]],
   [/^platform\/roadmap$/, ["GET", "POST"]],
   [/^platform\/roadmap\/[^/]+$/, ["PATCH", "DELETE"]],
   [/^platform\/contingency$/, ["GET"]],

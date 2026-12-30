@@ -63,21 +63,27 @@ describe('platform-admin invariants (source scan)', () => {
     }
   });
 
-  it('só o módulo de concessão usa runAsPlatformAdminOnTenant ou o CreditsService', () => {
+  it('só a concessão e o encerramento de nota usam runAsPlatformAdminOnTenant, e só a concessão o CreditsService', () => {
     const grantFiles = new Set([
       'platform-credit-grant.module.ts',
       'platform-credit-grant.service.ts',
     ]);
+    const closing = 'platform-invoice-closing.service.ts';
     const offenders = adminSources.filter(
       (f) =>
         /runAsPlatformAdminOnTenant|CreditsService|CreditsModule/.test(
           code(f),
-        ) && !grantFiles.has(f.split('/').pop() as string),
+        ) &&
+        !grantFiles.has(f.split('/').pop() as string) &&
+        !f.endsWith(closing),
     );
     expect(offenders.map(rel)).toEqual([]);
+    expect(code(join(ADMIN, 'application', closing))).not.toMatch(
+      /CreditsService|CreditsModule/,
+    );
   });
 
-  it('fora do admin, runAsPlatformAdminOnTenant só existe na definição, e na concessão', () => {
+  it('fora do admin, runAsPlatformAdminOnTenant só existe na definição, na concessão e no encerramento de nota', () => {
     const users = walk(SRC)
       .filter((f) => f.endsWith('.ts') && !isSpec(f))
       .filter((f) => /runAsPlatformAdminOnTenant/.test(code(f)))
@@ -86,6 +92,7 @@ describe('platform-admin invariants (source scan)', () => {
     expect(users).toEqual([
       'infra/persistence/typeorm/tenant-context.storage.ts',
       'modules/platform-admin/application/platform-credit-grant.service.ts',
+      'modules/platform-admin/application/platform-invoice-closing.service.ts',
     ]);
   });
 
@@ -149,6 +156,7 @@ describe('route table invariant', () => {
       'PlatformAuditController',
       'PlatformContingencyController',
       'PlatformCreditGrantController',
+      'PlatformInvoiceClosingController',
       'PlatformOverviewController',
       'PlatformRoadmapController',
       'PlatformUserDetailController',

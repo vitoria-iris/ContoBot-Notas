@@ -1,6 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
+import {
+  CLOSE_WAIT_MS,
+  DPS_REGISTRATION_UNCONFIRMED,
+} from '@/modules/invoice/domain/unconfirmed-registration';
 import type { PlatformAttention } from '../../platform-admin.contract';
 import { PlatformReadSession } from '../platform-read-session';
 import { schemaQualifier } from './schema-qualifier';
@@ -52,6 +56,34 @@ export class PlatformAttentionReadRepository {
          ORDER BY i.updated_at ASC, i.id
          LIMIT ${LIST_LIMIT}`,
         [now],
+      );
+      const unconfirmed = await q<{
+        invoice_id: string;
+        tenant_id: string;
+        user_id: string;
+        environment: 'test' | 'live';
+        tax_id: string;
+        dps_series: string | null;
+        dps_number: string | number | null;
+        competence_date: string;
+        amount: string | number;
+        review_since: Stamp;
+        last_error_message: string | null;
+      }>(
+        `WITH ${owner}
+         SELECT i.id AS invoice_id, i.tenant_id, COALESCE(o.auth_user_id, i.tenant_id) AS user_id,
+                i.environment, co.tax_id, i.dps_series, i.dps_number,
+                to_char(i.competence_date, 'YYYY-MM-DD') AS competence_date, i.amount,
+                COALESCE((SELECT max(e.created_at) FROM ${this.t('nfse_invoice_events')} e
+                          WHERE e.invoice_id = i.id AND e.to_status = 'manual_review'), i.updated_at) AS review_since,
+                i.last_error_message
+         FROM ${this.t('nfse_invoices')} i
+         JOIN ${this.t('nfse_companies')} co ON co.id = i.company_id
+         LEFT JOIN owner o ON o.tenant_id = i.tenant_id
+         WHERE i.status = 'manual_review' AND i.last_error_code = $1
+         ORDER BY review_since ASC, i.id
+         LIMIT ${LIST_LIMIT}`,
+        [DPS_REGISTRATION_UNCONFIRMED],
       );
       const certificates = await q<{
         company_id: string;
@@ -117,6 +149,22 @@ export class PlatformAttentionReadRepository {
         [now],
       );
       return {
+        unconfirmedInvoices: unconfirmed.map((r) => ({
+          invoiceId: r.invoice_id,
+          tenantId: r.tenant_id,
+          userId: r.user_id,
+          environment: r.environment,
+          taxId: r.tax_id,
+          dpsSeries: r.dps_series,
+          dpsNumber: r.dps_number === null ? null : Number(r.dps_number),
+          competenceDate: r.competence_date,
+          amount: Number(r.amount),
+          reviewSince: iso(r.review_since),
+          closableAt: iso(
+            new Date(new Date(r.review_since).getTime() + CLOSE_WAIT_MS),
+          ),
+          lastMessage: r.last_error_message,
+        })),
         staleInvoices: stale.map((r) => ({
           invoiceId: r.invoice_id,
           tenantId: r.tenant_id,

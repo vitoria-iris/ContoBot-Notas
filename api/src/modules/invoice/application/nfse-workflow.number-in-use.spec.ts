@@ -10,6 +10,7 @@ import { ConcurrentInvoiceTransitionError } from '../domain/errors';
 import { fiscalSnapshotFor } from '../domain/fiscal/__fixtures__/fiscal-snapshot';
 import { portalNfseXml } from '../domain/fiscal/__fixtures__/portal-nfse-xml';
 import { DpsBuilder } from '../domain/fiscal/dps/dps-builder';
+import { CLOSED_WITHOUT_CONFIRMATION } from '../domain/unconfirmed-registration';
 import { DpsNumberingService } from './dps-numbering.service';
 import { TypeOrmInvoiceRepository } from '../infra/typeorm-invoice.repository';
 import { InvoiceWebhookPublisher } from './invoice-webhook.publisher';
@@ -861,4 +862,166 @@ describe('NfseWorkflowService with the real provider: the government says the DP
       expect(portal.notes.size).toBe(0);
     },
   );
+
+  describe('closing an invoice the portal never settled', () => {
+    const DAY = 24 * 3_600_000;
+    const close = () =>
+      run({ review: 'close', closeReason: 'Conferi no portal: sem a nota' });
+    /** In review: the government says the number is used, and the lookup shows nothing. */
+    const stuck = async () => {
+      portal.register(7, '100.00');
+      portal.lookup = 'behind';
+      await run();
+      await drain();
+      expect(db.row).toMatchObject({
+        status: 'manual_review',
+        lastErrorCode: DPS_REGISTRATION_UNCONFIRMED,
+      });
+      ageLastSend(DAY);
+    };
+
+    it('ends it rejected, with the reason, the same number and nothing sent', async () => {
+      await stuck();
+      await close();
+
+      expect(db.row).toMatchObject({
+        status: 'rejected',
+        lastErrorCode: CLOSED_WITHOUT_CONFIRMATION,
+        dpsNumber: 7,
+      });
+      expect(db.row.lastErrorMessage).toContain('Conferi no portal');
+      expect(db.lastNumber).toBe(7);
+      expect(portal.sent).toEqual([7]);
+      // A second request finds it closed and changes nothing.
+      const statuses = [...db.statuses];
+      await close();
+      expect(db.statuses).toEqual(statuses);
+    });
+
+    it('the last lookup shows the note: the invoice is authorized instead', async () => {
+      await stuck();
+      portal.lookup = 'current';
+      await close();
+      expect(db.row).toMatchObject({ status: 'authorized', dpsNumber: 7 });
+    });
+
+    it('the last lookup shows a note of another sale: rejected as such', async () => {
+      await stuck();
+      portal.register(7, '49.90');
+      portal.lookup = 'current';
+      await close();
+      expect(db.row).toMatchObject({
+        status: 'rejected',
+        lastErrorCode: 'DPS_NUMBER_USED_BY_OTHER_NFSE',
+      });
+    });
+
+    it.each(['down', 'unreadable'] as const)(
+      'the last lookup is %s: stays in review',
+      async (lookup) => {
+        await stuck();
+        portal.lookup = lookup;
+        await close();
+        expect(db.row.status).toBe('manual_review');
+      },
+    );
+
+    it('stays in review while the last send is recent, and can be closed later', async () => {
+      await stuck();
+      ageLastSend(DAY - 60_000);
+      await close();
+      expect(db.row).toMatchObject({
+        status: 'manual_review',
+        lastErrorCode: DPS_REGISTRATION_UNCONFIRMED,
+      });
+      ageLastSend(DAY);
+      await close();
+      expect(db.row.status).toBe('rejected');
+    });
+
+    it('needs a reason, and does not take an invoice in review for something else', async () => {
+      await stuck();
+      await run({ review: 'close' });
+      expect(db.row.status).toBe('manual_review');
+      db.row = { ...db.row, lastErrorCode: 'PORTAL_NFSE_UNVERIFIED' };
+      await close();
+      expect(db.row.status).toBe('manual_review');
+    });
+
+    describe('after it was closed', () => {
+      beforeEach(async () => {
+        await stuck();
+        db.row = { ...db.row, emailSnapshot: { send: true } };
+        await close();
+        expect(db.row.status).toBe('rejected');
+        // Changed after the send: the note is still looked for by the Id it was sent with.
+        currentCompany.municipalityCode = '3304557';
+      });
+
+      it('the daily check changes nothing while the portal shows nothing', async () => {
+        await run({ review: 'closed-check' });
+        portal.lookup = 'down';
+        await run({ review: 'closed-check' });
+        expect(db.row).toMatchObject({
+          status: 'rejected',
+          lastErrorCode: CLOSED_WITHOUT_CONFIRMATION,
+        });
+      });
+
+      it('the note shows up in the daily check: valid again, without e-mail to the customer', async () => {
+        portal.notes.get(7)!.idDps = db.row.dpsId!;
+        portal.lookup = 'current';
+        await run({ review: 'closed-check' });
+        await run({ review: 'closed-check' });
+        expect(db.row).toMatchObject({
+          status: 'authorized',
+          accessKey: portal.notes.get(7)!.accessKey,
+          emailSnapshot: { send: false },
+          lastErrorCode: null,
+        });
+        expect(db.statuses.filter((s) => s === 'authorized')).toHaveLength(1);
+        expect(portal.sent).toEqual([7]);
+      });
+
+      it('the number is of another sale: stays rejected and is no longer looked for', async () => {
+        portal.register(7, '49.90');
+        portal.lookup = 'current';
+        await run({ review: 'closed-check' });
+        expect(db.row).toMatchObject({
+          status: 'rejected',
+          lastErrorCode: 'DPS_NUMBER_USED_BY_OTHER_NFSE',
+        });
+      });
+
+      it('the note shows up in the feed while the lookup by number still shows nothing', async () => {
+        const { accessKey } = portal.notes.get(7)!;
+        await run({ review: 'found', accessKey });
+        expect(db.row).toMatchObject({ status: 'authorized', accessKey });
+      });
+    });
+
+    it('a note of the feed settles an invoice still in review, only when it is of this sale', async () => {
+      await stuck();
+      const mine = portal.notes.get(7)!;
+      const other = portal.register(7, '49.90');
+      await run({ review: 'found', accessKey: other.accessKey });
+      expect(db.row).toMatchObject({
+        status: 'manual_review',
+        lastErrorCode: DPS_REGISTRATION_UNCONFIRMED,
+      });
+      portal.notes.set(7, mine);
+      await run({ review: 'found', accessKey: mine.accessKey });
+      expect(db.row.status).toBe('authorized');
+    });
+
+    it('no other rejected invoice comes back', async () => {
+      portal.nextSends.push(otherRule);
+      await run();
+      expect(db.row.status).toBe('rejected');
+      const { accessKey } = portal.register(7, '100.00');
+      await run({ review: 'closed-check' });
+      await run({ review: 'found', accessKey });
+      expect(db.row.status).toBe('rejected');
+    });
+  });
 });

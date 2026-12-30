@@ -306,4 +306,40 @@ describePostgres('PlatformAttentionReadRepository (PostgreSQL)', () => {
     const intentRow = snap.failedPayments.find((p) => p.source === 'intent');
     expect(intentRow?.userId).toBe(olderAdmin);
   });
+
+  it('nota que o portal não esclarece entra com o que procurar no portal; as outras em revisão não', async () => {
+    const id = await invoice(companyA, tenantA, 'manual_review', ago(2 * DAY));
+    const otherReview = await invoice(
+      companyA,
+      tenantA,
+      'manual_review',
+      ago(2 * DAY),
+    );
+    await admin.query(
+      `UPDATE ${table('nfse_invoices')} SET last_error_code='DPS_REGISTRATION_UNCONFIRMED', last_error_message='aguardando', dps_series='1', dps_number=7 WHERE id=$1`,
+      [id],
+    );
+    await admin.query(
+      `INSERT INTO ${table('nfse_invoice_events')} (invoice_id,from_status,to_status,created_at) VALUES ($1,'reconciliation_required','manual_review',$2)`,
+      [id, ago(30 * HOUR)],
+    );
+    const found = (await repo.snapshot(now)).unconfirmedInvoices;
+    expect(found.map((i) => i.invoiceId)).not.toContain(otherReview);
+    expect(found).toEqual([
+      {
+        invoiceId: id,
+        tenantId: tenantA,
+        userId: olderAdmin,
+        environment: 'test',
+        taxId: '11111111000111',
+        dpsSeries: '1',
+        dpsNumber: 7,
+        competenceDate: '2026-11-01',
+        amount: 10,
+        reviewSince: ago(30 * HOUR).toISOString(),
+        closableAt: ago(6 * HOUR).toISOString(),
+        lastMessage: 'aguardando',
+      },
+    ]);
+  });
 });
