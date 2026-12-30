@@ -120,6 +120,12 @@ export type AccountNotice =
       nfseNumber: number | null;
       reason: string | null;
     }
+  // The note of an invoice closed without the portal's confirmation showed up there.
+  | {
+      kind: 'invoice-found-after-closing';
+      invoiceId: string;
+      nfseNumber: number | null;
+    }
   // An NFC-e issued off-line is 20 hours old and was not transmitted yet (the limit is 24 hours).
   | {
       kind: 'nfce-contingency-deadline';

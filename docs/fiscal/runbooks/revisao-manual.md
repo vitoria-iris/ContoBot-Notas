@@ -27,8 +27,19 @@
 
 **Número já usado (E0014).** Se o governo diz que o número já virou nota, essa nota pode ser a própria. O Corvo guarda o código `DPS_REGISTRATION_UNCONFIRMED` e só consulta: não reenvia, não troca o número, não rejeita e não devolve o crédito.
 - A consulta mostra a nota desta venda: ela é autorizada. Mostra outra nota: no primeiro envio, a venda sai com o próximo número livre; depois de qualquer envio sem resposta, `manual_review` com `DPS_NUMBER_USED_BY_OTHER_NFSE`.
-- A consulta não mostra nada ou falha: novas consultas e, esgotadas as tentativas, `manual_review`. A varredura continua consultando, mas o fim automático e o "Descartar" não encerram a nota enquanto a consulta não mostrar de quem é o número. Confira no portal do governo pelo CNPJ, série e número.
+- A consulta não mostra nada ou falha: novas consultas e, esgotadas as tentativas, `manual_review`. A varredura continua consultando, mas o fim automático e o "Descartar" não encerram a nota enquanto a consulta não mostrar de quem é o número. Confira no portal do governo pelo CNPJ, série e número. Se ela nunca se esclarecer, veja "Encerrar sem confirmação".
 - A troca automática de número só acontece quando o E0014 vem no primeiro envio da nota e o portal mostra que o número é de outra. Depois de qualquer envio sem resposta, trocar o número depende de uma pessoa ("Tentar de novo" em `DPS_NUMBER_USED_BY_OTHER_NFSE`).
+
+**Encerrar sem confirmação (só o administrador da plataforma).** É a saída para a nota que fica em `manual_review` com `DPS_REGISTRATION_UNCONFIRMED` e que a consulta nunca esclarece. Fica em Admin > "Precisa de atenção" > "Notas que o portal não esclarece". O escritório, a chave de API e o MCP não têm essa ação.
+1. Procure a nota no portal do governo pelo CNPJ, série e número que a tela mostra. **Se ela estiver lá, não encerre**: a venda ficaria com duas notas quando fosse emitida de novo.
+2. O botão só aparece 24 horas depois de a nota entrar em revisão. O último envio também precisa ter 24 horas.
+3. Marque que conferiu e escreva o motivo. O cliente vê o motivo no histórico da nota, então não escreva nele dados de outra pessoa.
+4. O sistema consulta o portal mais uma vez. Se a nota aparecer, vale o resultado dela: autorizada, se for desta venda, ou `DPS_NUMBER_USED_BY_OTHER_NFSE`, se for de outra. Se o portal falhar ou não responder com clareza, nada muda e a mensagem da nota diz o motivo.
+5. Encerrada, a nota fica `rejected` com `CLOSED_WITHOUT_CONFIRMATION`. O crédito volta uma vez e o número não é usado de novo. Só então emita a venda de novo, se precisar.
+
+Quem pediu, quando e por quê fica em Admin > Histórico (`invoice_close_requested`). A linha do tempo da nota guarda a data e o motivo.
+
+**Se a nota encerrada aparecer depois.** O sistema a procura uma vez por dia durante 180 dias (`ClosedInvoiceCheckScheduler`, 06:50) e também a reconhece quando ela chega pelos documentos que o portal envia à empresa. Ela volta a valer como `authorized`, com XML e PDF, sem cobrar crédito de novo e sem enviar e-mail ao cliente. O escritório e os endereços de `OPS_ALERT_EMAILS` recebem um aviso. Se a venda já tiver outra nota, confira as duas e cancele a que sobrar.
 
 **Envio sem resposta.** Depois de um envio com resultado desconhecido, só o portal encerra a nota:
 - a consulta usa o Id do DPS como ele foi enviado (guardado na nota), mesmo que o município ou outro dado da empresa mude depois;

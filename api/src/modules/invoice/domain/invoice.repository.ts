@@ -54,6 +54,25 @@ export interface InvoiceWorkRef {
 }
 
 export interface IInvoiceRepository {
+  /** Invoices closed without the portal's confirmation since then, to be looked for again. */
+  findClosedWithoutConfirmation(
+    tenantId: string,
+    since: Date,
+    limit: number,
+  ): Promise<InvoiceWorkRef[]>;
+  /**
+   * The invoice with this DPS number that the portal never settled: in review because the number is
+   * used, or closed without confirmation. Null when there is none.
+   */
+  findUnsettledByDps(
+    tenantId: string,
+    dps: {
+      companyId: string;
+      environment: ExecutionEnvironment;
+      series: string;
+      number: number;
+    },
+  ): Promise<InvoiceWorkRef | null>;
   /** Invoices of the tenant still waiting in the queue (status `queued`) in this environment. */
   countQueued(
     tenantId: string,

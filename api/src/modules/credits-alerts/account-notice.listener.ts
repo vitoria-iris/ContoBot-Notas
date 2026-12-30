@@ -23,6 +23,7 @@ import {
   integrationSalesDigestEmail,
   invoiceBlockedOnPortalEmail,
   invoiceCancelledOnPortalEmail,
+  invoiceFoundAfterClosingEmail,
   invoiceRejectedByTakerEmail,
   nfceContingencyDeadlineEmail,
   creditsAddedEmail,
@@ -40,6 +41,7 @@ import {
   webhookDeliveryFailedEmail,
   type RenderedEmail,
 } from '@/infra/external/email/email-templates';
+import { opsAlertEmails } from '@/modules/portal-reachability/portal-reachability.monitor';
 import { EmailService } from '@/modules/email/application/email.service';
 import {
   ACCOUNT_NOTICE,
@@ -375,6 +377,22 @@ export class AccountNoticeListener {
           invoiceUrl: this.page(`invoices/${notice.invoiceId}`),
         });
         to = await this.recipients.emailsFor(tenantId);
+        break;
+      }
+      case 'invoice-found-after-closing': {
+        if (!(await this.once(`portal:found:${notice.invoiceId}`, 30 * DAY_MS)))
+          return;
+        message = invoiceFoundAfterClosingEmail({
+          nfseNumber: notice.nfseNumber,
+          invoiceUrl: this.page(`invoices/${notice.invoiceId}`),
+        });
+        // The platform team closed it, so it hears about it too.
+        to = [
+          ...new Set([
+            ...(await this.recipients.emailsFor(tenantId)),
+            ...opsAlertEmails(this.config.get<string>('OPS_ALERT_EMAILS')),
+          ]),
+        ];
         break;
       }
       case 'invoice-rejected-by-taker': {

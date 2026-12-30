@@ -25,6 +25,7 @@ describeReal(
     const http = () => request(ctx.app.getHttpServer());
 
     /** Every /v1/platform route with the verb it answers to. */
+    const unknownInvoiceId = randomUUID();
     const routes: Array<{
       method: 'get' | 'post' | 'put';
       path: () => string;
@@ -41,6 +42,15 @@ describeReal(
       {
         method: 'post',
         path: () => `/v1/platform/tenants/${ctx.member.tenantId}/credit-grants`,
+      },
+      {
+        method: 'post',
+        path: () =>
+          `/v1/platform/tenants/${ctx.member.tenantId}/invoices/${unknownInvoiceId}/close-unconfirmed`,
+        body: {
+          checkedOnPortal: true,
+          reason: 'Conferi no portal do governo',
+        },
       },
     ];
     const call = (

@@ -879,6 +879,21 @@ export function invoiceCancelledOnPortalEmail(input: {
   ]);
 }
 
+export function invoiceFoundAfterClosingEmail(input: {
+  nfseNumber: number | null;
+  invoiceUrl: string;
+}): RenderedEmail {
+  return emailLayout('Uma nota encerrada apareceu no portal do governo', [
+    paragraph(
+      `${invoiceLabel(input.nfseNumber)} tinha sido encerrada sem confirmação do portal e agora apareceu lá. Ela existe de verdade e voltou a valer no painel. O crédito dela não foi cobrado de novo.`,
+    ),
+    paragraph(
+      'Se você emitiu outra nota para a mesma venda, essa venda ficou com duas notas. Confira as duas e cancele a que sobrar. Não enviamos esta nota ao cliente.',
+    ),
+    button(input.invoiceUrl, 'Ver nota'),
+  ]);
+}
+
 export function invoiceRejectedByTakerEmail(input: {
   nfseNumber: number | null;
   reason: string | null;

@@ -94,6 +94,14 @@ import {
   type PortalNfseCheck,
 } from '../domain/fiscal/portal-nfse-match';
 
+import {
+  CLOSED_WITHOUT_CONFIRMATION,
+  CLOSE_WAIT_MS,
+  DPS_REGISTRATION_UNCONFIRMED,
+  FOUND_AFTER_CLOSING_MESSAGE,
+  closedWithoutConfirmationMessage,
+} from '../domain/unconfirmed-registration';
+
 export interface FiscalJobData {
   invoiceId: string;
   tenantId: string;
@@ -103,7 +111,20 @@ export interface FiscalJobData {
   /** ISO time the invoice first lost a conclusive answer; drives the manual review ceiling. */
   uncertainSince?: string;
   /** Set by a person on an invoice in manual review: confirm on the portal and discard it. */
-  review?: 'discard' | 'sweep' | 'renumber';
+  review?:
+    | 'discard'
+    | 'sweep'
+    | 'renumber'
+    // The platform administrator closes an invoice the portal never settled.
+    | 'close'
+    // The daily look for an invoice closed that way.
+    | 'closed-check'
+    // The portal's feed brought the note of an invoice still unsettled, or closed that way.
+    | 'found';
+  /** Only with `review: 'close'`: why, in the administrator's words. */
+  closeReason?: string;
+  /** Only with `review: 'found'`: the access key of the note in the feed. */
+  accessKey?: string;
   /**
    * Only with `review: 'sweep'`: the invoice has been in manual review long enough for the sweep to
    * finish it when the portal confirms the DPS was never registered.
@@ -164,12 +185,7 @@ export const DISCARDED_ERROR_CODE = 'DISCARDED_AFTER_REVIEW';
 /** The portal returned a note for our DPS that could not be read, so it was not accepted. */
 export const PORTAL_NFSE_UNVERIFIED = 'PORTAL_NFSE_UNVERIFIED';
 
-/**
- * The government said this DPS number already became an NFS-e, on a DPS that may have been sent
- * before, and the lookup did not show the note yet. Until it does, the invoice is never rejected,
- * refunded, renumbered or sent again.
- */
-export const DPS_REGISTRATION_UNCONFIRMED = 'DPS_REGISTRATION_UNCONFIRMED';
+export { DPS_REGISTRATION_UNCONFIRMED };
 const DPS_REGISTRATION_UNCONFIRMED_MESSAGE =
   'O governo informou que o número desta nota já foi usado, mas a consulta ainda não mostrou a nota. Ela pode já ter sido emitida: não emita de novo até a conferência terminar.';
 const DISCARD_UNCONFIRMED_MESSAGE =
@@ -191,6 +207,8 @@ const PORTAL_HAS_NOTE_CODES: readonly string[] = [
 export const NOT_FOUND_PROOF_DELAY_MS = 3_600_000;
 const DISCARD_TOO_SOON_MESSAGE =
   'Descarte não feito: a nota foi enviada há menos de 1 hora e a consulta do governo pode estar atrasada. Tente de novo mais tarde.';
+
+const CLOSE_NOT_DONE = 'Encerramento não feito';
 
 type AuthorizedResult = Pick<
   FiscalIssueResult,
@@ -312,6 +330,11 @@ export class NfseWorkflowService {
     if (data.review === 'discard') return this.discard(invoice);
     if (data.review === 'sweep')
       return this.sweepManualReview(invoice, data.autoDiscard === true);
+    if (data.review === 'close')
+      return this.closeWithoutConfirmation(invoice, data.closeReason);
+    if (data.review === 'closed-check') return this.checkClosed(invoice);
+    if (data.review === 'found')
+      return this.settleFromFeed(invoice, data.accessKey);
     if (data.review === 'renumber') {
       if (!(await this.reopenForRenumbering(invoice))) return;
       return this.processTenant({ ...data, review: undefined }, invoice, 1);
@@ -1073,6 +1096,7 @@ export class NfseWorkflowService {
   ): Promise<void> {
     if (!result.xmlAuthorized || !result.accessKey)
       throw new Error('Authorized fiscal result lacks XML/access key');
+    const foundAfterClosing = this.isClosedWithoutConfirmation(invoice);
     invoice.setAuthorized(
       result.accessKey,
       result.nfseNumber ?? 0,
@@ -1088,10 +1112,14 @@ export class NfseWorkflowService {
     const renumberNote = this.renumberNotes.get(invoice);
     const applied = await this.lifecycle.transition(
       invoice,
-      invoice.transitionTo(
-        'authorized',
-        renumberNote ? `NFS-e authorized. ${renumberNote}` : 'NFS-e authorized',
-      ),
+      foundAfterClosing
+        ? invoice.reviveAfterClosing(FOUND_AFTER_CLOSING_MESSAGE)
+        : invoice.transitionTo(
+            'authorized',
+            renumberNote
+              ? `NFS-e authorized. ${renumberNote}`
+              : 'NFS-e authorized',
+          ),
     );
     // Another attempt already recorded it, with its webhook and follow-up jobs.
     if (applied === false) return;
@@ -1277,7 +1305,7 @@ export class NfseWorkflowService {
       !this.portalHasNote(invoice) &&
       (await this.notFoundIsProof(invoice))
     )
-      await this.rejectNeverRegistered(
+      await this.rejectInReview(
         invoice,
         'O governo confirmou que a nota não existe; crédito devolvido',
       );
@@ -1305,18 +1333,151 @@ export class NfseWorkflowService {
       return this.keepInReview(invoice, DISCARD_UNCONFIRMED_MESSAGE);
     if (!(await this.notFoundIsProof(invoice)))
       return this.keepInReview(invoice, DISCARD_TOO_SOON_MESSAGE);
-    await this.rejectNeverRegistered(
+    await this.rejectInReview(
       invoice,
       'Discarded in manual review: the fiscal portal confirmed this DPS was never registered',
     );
   }
 
-  /** The portal confirmed the DPS was never registered: reject (refunding the credit) and tell the customer. */
-  private async rejectNeverRegistered(
+  /**
+   * The platform administrator looked for the note on the portal by hand and closes the invoice the
+   * portal never settled. The portal is asked one last time: a note it shows decides, exactly as in
+   * a discard, and an answer that is not a clear "not found" leaves the invoice in review. Closed,
+   * it is rejected (its credit goes back once), keeps its number and is still looked for.
+   */
+  private async closeWithoutConfirmation(
+    invoice: Invoice,
+    reason?: string,
+  ): Promise<void> {
+    if (
+      !reason ||
+      invoice.status !== 'manual_review' ||
+      invoice.toSnapshot().lastErrorCode !== DPS_REGISTRATION_UNCONFIRMED
+    )
+      return;
+    await this.breaker?.assertAvailable(invoice.environment);
+    const found = await this.lookUpDps(
+      invoice,
+      'manual_review_close',
+      CLOSE_NOT_DONE,
+    );
+    if (!found) return;
+    await this.breaker?.recordSuccess(invoice.environment);
+    if (found.status === 'authorized') return this.discardFound(invoice, found);
+    if (found.status !== 'not_found')
+      return this.keepInReview(
+        invoice,
+        `${CLOSE_NOT_DONE}: o portal não respondeu de forma clara. Tente de novo mais tarde.`,
+      );
+    const stored = await this.storedDps(invoice);
+    if (stored && Date.now() - stored.lastSentAt.getTime() < CLOSE_WAIT_MS)
+      return this.keepInReview(
+        invoice,
+        `${CLOSE_NOT_DONE}: o último envio desta nota é recente. Tente de novo mais tarde.`,
+      );
+    this.logReconciliation('warn', invoice, 'closed_without_confirmation', {
+      source: 'manual_review_close',
+    });
+    await this.rejectInReview(
+      invoice,
+      closedWithoutConfirmationMessage(reason),
+      CLOSED_WITHOUT_CONFIRMATION,
+    );
+  }
+
+  /** QUERY ONLY: is the note of an invoice closed without confirmation on the portal by now? */
+  private async checkClosed(invoice: Invoice): Promise<void> {
+    if (!this.isClosedWithoutConfirmation(invoice)) return;
+    await this.breaker?.assertAvailable(invoice.environment);
+    let found: FiscalQueryResult;
+    try {
+      found = await this.queryStoredDps(invoice);
+    } catch (error: unknown) {
+      if (isPortalOutage(error))
+        await this.breaker?.recordOutage(
+          error,
+          invoice.environment,
+          invoice.tenantId,
+        );
+      this.logReconciliation('warn', invoice, failureKind(error), {
+        source: 'closed_check',
+        reason: safeReason(error instanceof Error ? error.message : undefined),
+      });
+      return;
+    }
+    await this.breaker?.recordSuccess(invoice.environment);
+    if (found.status !== 'authorized' || !found.xmlAuthorized) return;
+    const check = await this.checkPortalNote(invoice, found.xmlAuthorized);
+    if (check.matches) return this.markAuthorized(invoice, found);
+    this.logReconciliation('warn', invoice, 'portal_nfse_mismatch', {
+      source: 'closed_check',
+      differences: check.differences,
+      portalNfseNumber: check.found?.nfseNumber,
+    });
+    if (
+      check.differences.includes('unreadable') ||
+      check.differences.includes('environment')
+    )
+      return;
+    // The number is of another note: closing it was right, and there is nothing left to look for.
+    const { dpsSeries, dpsNumber } = invoice.toSnapshot();
+    invoice.setRejected(
+      DPS_USED_BY_OTHER_NFSE,
+      dpsUsedByOtherNfseMessage(
+        { series: dpsSeries ?? '', number: dpsNumber ?? 0 },
+        check.found,
+        true,
+      ),
+    );
+    await this.saveLastError(invoice);
+  }
+
+  /**
+   * The portal's feed brought a note with this invoice's DPS number while the lookup by DPS showed
+   * nothing. It only counts when it is certainly this sale: the feed also has notes of other issuers.
+   */
+  private async settleFromFeed(
+    invoice: Invoice,
+    accessKey?: string,
+  ): Promise<void> {
+    const waiting =
+      invoice.status === 'manual_review' &&
+      invoice.toSnapshot().lastErrorCode === DPS_REGISTRATION_UNCONFIRMED;
+    if (!accessKey || !(waiting || this.isClosedWithoutConfirmation(invoice)))
+      return;
+    await this.breaker?.assertAvailable(invoice.environment);
+    const found = await this.providers
+      .resolve(invoice.environment)
+      .queryByAccessKey(
+        accessKey,
+        invoice.environment,
+        await this.payload(invoice, 'nfse.query'),
+      );
+    if (found.status !== 'authorized' || !found.xmlAuthorized) return;
+    const check = await this.checkPortalNote(invoice, found.xmlAuthorized);
+    this.logReconciliation(
+      check.matches ? 'log' : 'warn',
+      invoice,
+      check.matches ? 'authorized' : 'portal_nfse_mismatch',
+      { source: 'portal_feed' },
+    );
+    if (check.matches) await this.markAuthorized(invoice, found);
+  }
+
+  private isClosedWithoutConfirmation(invoice: Invoice): boolean {
+    return (
+      invoice.status === 'rejected' &&
+      invoice.toSnapshot().lastErrorCode === CLOSED_WITHOUT_CONFIRMATION
+    );
+  }
+
+  /** Ends an invoice in review with no note: rejects it (refunding the credit) and tells the customer. */
+  private async rejectInReview(
     invoice: Invoice,
     message: string,
+    code = DISCARDED_ERROR_CODE,
   ): Promise<void> {
-    invoice.setRejected(DISCARDED_ERROR_CODE, message);
+    invoice.setRejected(code, message);
     // False: someone else already moved it (no second refund, no second webhook).
     if (
       !(await this.lifecycle.transition(
@@ -1326,7 +1487,7 @@ export class NfseWorkflowService {
     )
       return;
     await this.webhooks.publish(invoice, 'nfse.invoice.rejected', {
-      errorCode: DISCARDED_ERROR_CODE,
+      errorCode: code,
       errorMessage: message,
     });
   }
@@ -1386,7 +1547,11 @@ export class NfseWorkflowService {
   }
 
   /** Asks the portal for the invoice's DPS; on failure the invoice stays in review with the reason. */
-  private async lookUpDps(invoice: Invoice): Promise<FiscalQueryResult | null> {
+  private async lookUpDps(
+    invoice: Invoice,
+    source = 'manual_review_discard',
+    failed = 'Discard not confirmed',
+  ): Promise<FiscalQueryResult | null> {
     try {
       return await this.queryStoredDps(invoice);
     } catch (error: unknown) {
@@ -1399,15 +1564,13 @@ export class NfseWorkflowService {
       const reason = error instanceof Error ? error.message : 'no answer';
       const body = portalBodyOf(error);
       this.logReconciliation('warn', invoice, failureKind(error), {
-        source: 'manual_review_discard',
+        source,
         reason: safeReason(reason),
         portalBody: body || undefined,
       });
       await this.keepInReview(
         invoice,
-        body
-          ? `Discard not confirmed: ${reason}. Portal: ${body}`
-          : `Discard not confirmed: ${reason}`,
+        body ? `${failed}: ${reason}. Portal: ${body}` : `${failed}: ${reason}`,
       );
       return null;
     }

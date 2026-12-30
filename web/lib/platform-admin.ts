@@ -50,14 +50,20 @@ export interface PlatformUserDetail {
   user: { id: string; email: string; name: string; emailVerifiedAt: string | null; createdAt: string; lastLoginAt: string | null };
   workspaces: PlatformWorkspace[];
 }
+/** An NFS-e the government says exists and its lookup never shows. Mirrors `PlatformUnconfirmedInvoice` of the API contract. */
+export interface PlatformUnconfirmedInvoice {
+  invoiceId: string; tenantId: string; userId: string; environment: "test" | "live"; taxId: string; dpsSeries: string | null; dpsNumber: number | null;
+  competenceDate: string; amount: number; reviewSince: string; closableAt: string; lastMessage: string | null;
+}
 export interface PlatformAttention {
+  unconfirmedInvoices: PlatformUnconfirmedInvoice[];
   staleInvoices: { invoiceId: string; tenantId: string; userId: string; status: string; updatedAt: string }[];
   expiringCertificates: { companyId: string; tenantId: string; userId: string; taxId: string; validUntil: string }[];
   failingWebhooks: { tenantId: string; userId: string; failedCount24h: number; lastFailureAt: string }[];
   failedPayments: { tenantId: string; userId: string; source: "intent" | "subscription"; status: string; at: string }[];
 }
 export interface PlatformAuditEvent {
-  id: string; actorEmail: string; action: "credit_grant" | "user_viewed" | "roadmap.create" | "roadmap.update" | "roadmap.delete" | "nfe_access_changed" | "nfce_access_set" | "svc_forced_exit"; targetTenantId: string | null; targetUserId: string | null;
+  id: string; actorEmail: string; action: "credit_grant" | "user_viewed" | "invoice_close_requested" | "roadmap.create" | "roadmap.update" | "roadmap.delete" | "nfe_access_changed" | "nfce_access_set" | "svc_forced_exit"; targetTenantId: string | null; targetUserId: string | null;
   reason: string | null; payload: Record<string, unknown>; success: boolean; createdAt: string;
 }
 /** A UF whose NF-e goes through the SVC right now. Mirrors `PlatformSvcState` of the API contract. */
@@ -91,6 +97,9 @@ export const platformAdmin = {
   roadmapCreate: async (input: PlatformRoadmapInput) => unwrap(await request<Envelope<PlatformRoadmapItem>>("/platform/roadmap", { method: "POST", body: JSON.stringify(input) })),
   roadmapUpdate: async (id: string, patch: Partial<PlatformRoadmapInput>) => unwrap(await request<Envelope<PlatformRoadmapItem>>(`/platform/roadmap/${idPath(id)}`, { method: "PATCH", body: JSON.stringify(patch) })),
   roadmapRemove: async (id: string): Promise<void> => { await request<null>(`/platform/roadmap/${idPath(id)}`, { method: "DELETE" }); },
+  /** Asks for the closing of an NFS-e the portal never settled; the worker looks for it once more first. */
+  closeUnconfirmed: async (tenantId: string, invoiceId: string, body: { checkedOnPortal: true; reason: string }) =>
+    unwrap(await request<Envelope<{ invoiceId: string; accepted: true }>>(`/platform/tenants/${idPath(tenantId)}/invoices/${idPath(invoiceId)}/close-unconfirmed`, { method: "POST", body: JSON.stringify(body) })),
   /** The UFs whose NF-e is in the SVC (contingency) right now. */
   svcStates: async (signal?: AbortSignal) => unwrap(await request<Envelope<PlatformSvcState[]>>("/platform/contingency", { signal })),
   /** Takes one UF out of the SVC by hand. The reason is kept in the audit trail. */

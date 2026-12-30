@@ -661,6 +661,10 @@ export function invoiceToolsBlocks(locale: DocsLocale): DocBlock[] {
           'A skipped invoice answers `{ "outcome": "skipped", "reason": "not_found" | "not_in_manual_review" | "changed" | "dps_used_by_other_nfse" }`. `dps_used_by_other_nfse`: retry refused because the portal already has this DPS number on another NFS-e (error code `DPS_NUMBER_USED_BY_OTHER_NFSE`); discard it and issue the sale again, which takes a new number.',
           'Uma nota ignorada responde `{ "outcome": "skipped", "reason": "not_found" | "not_in_manual_review" | "changed" | "dps_used_by_other_nfse" }`. `dps_used_by_other_nfse`: a nova tentativa foi recusada porque o portal já tem esse número de DPS em outra nota (código `DPS_NUMBER_USED_BY_OTHER_NFSE`); descarte a nota e emita a venda de novo, que recebe outro número.',
         ),
+        t(
+          'An invoice `rejected` with error code `CLOSED_WITHOUT_CONFIRMATION` was closed by our support after a manual check, because the portal never confirmed it. If the NFS-e shows up on the portal later, the invoice becomes `authorized` and the `nfse.invoice.authorized` webhook is sent. It is the only `rejected` invoice that can still change.',
+          'Uma nota `rejected` com o código `CLOSED_WITHOUT_CONFIRMATION` foi encerrada pelo nosso suporte depois de uma conferência manual, porque o portal nunca a confirmou. Se a NFS-e aparecer no portal depois, a nota passa a `authorized` e o webhook `nfse.invoice.authorized` é enviado. É a única nota `rejected` que ainda pode mudar.',
+        ),
       ],
     }),
     endpoint({

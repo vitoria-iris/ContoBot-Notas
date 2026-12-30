@@ -337,6 +337,19 @@ export class InvoiceLifecycleService {
             ),
           }),
         );
+      if (
+        applied &&
+        invoice.status === 'authorized' &&
+        invoice.environment === 'live' &&
+        event.toSnapshot().fromStatus === 'rejected'
+      )
+        this.eventBus?.publishBestEffort(
+          accountNotice(invoice.tenantId, {
+            kind: 'invoice-found-after-closing',
+            invoiceId: invoice.id,
+            nfseNumber: invoice.toSnapshot().nfseNumber,
+          }),
+        );
       // Cancelled by any route (Corvo, portal, substitution): the stored PDF gets its mark.
       if (applied && invoice.status === 'cancelled')
         await this.requestPdfRefresh(invoice);
@@ -379,6 +392,8 @@ export class InvoiceLifecycleService {
   ): Promise<void> {
     if (invoice.environment !== 'live') return;
     if (FISCALLY_AUTHORIZED_ORIGINS.includes(fromStatus)) return;
+    // Closed without confirmation and found later: the credit already went back, once and for good.
+    if (fromStatus === 'rejected') return;
     await this.usage.settle(invoice.id, invoice.tenantId, invoice.status);
     const reservation = await this.credits.findByReservedInvoiceId(
       invoice.id,

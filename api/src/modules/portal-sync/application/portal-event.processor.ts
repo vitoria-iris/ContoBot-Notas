@@ -1,5 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { parseNfseXml } from 'open-nfse';
+import { BullmqQueueService } from '@/infra/redis/bullmq-queue.service';
+import { queueFor } from '@/infra/redis/queue-routing';
 import { IMeiLimitRepository } from '@/modules/mei-limit/domain/mei-limit.repository';
 import { ApplicationEventBus } from '@/shared/events/application-event-bus';
 import { accountNotice } from '@/shared/events/account-notice.events';
@@ -45,6 +47,7 @@ export class PortalEventProcessor {
     private readonly webhooks: InvoiceWebhookPublisher,
     private readonly eventBus: ApplicationEventBus,
     private readonly meiLimit: IMeiLimitRepository,
+    private readonly queues: BullmqQueueService,
   ) {}
 
   /** Throws when the document cannot be handled; the caller keeps it for another try. */
@@ -145,6 +148,45 @@ export class PortalEventProcessor {
       issuedAt: infDPS.dhEmi,
       amount: infDPS.valores.vServPrest.vServ,
     });
+    await this.tellUnsettledInvoice(document.accessKey, infDPS, context);
+  }
+
+  /**
+   * The feed may show a note the lookup by DPS does not. When the number is of an invoice still
+   * unsettled, or closed without confirmation, a job reads that note and compares it with the sale.
+   */
+  private async tellUnsettledInvoice(
+    accessKey: string,
+    dps: { serie: string; nDPS: string },
+    context: PortalDocumentContext,
+  ): Promise<void> {
+    const number = Number(dps.nDPS);
+    if (!Number.isSafeInteger(number)) return;
+    const invoice = await this.invoices.findUnsettledByDps(context.tenantId, {
+      companyId: context.companyId,
+      environment: context.environment,
+      series: String(dps.serie).trim(),
+      number,
+    });
+    if (!invoice) return;
+    await this.queues.add(
+      queueFor('nfse-reconciliation', invoice.environment),
+      'reconcile',
+      {
+        invoiceId: invoice.id,
+        tenantId: invoice.tenantId,
+        companyId: invoice.companyId,
+        review: 'found',
+        accessKey,
+      },
+      {
+        idempotencyKey: `portal-note:${invoice.id}:${accessKey}`,
+        attempts: 5,
+        backoffMs: 60_000,
+        removeOnComplete: true,
+        removeOnFail: true,
+      },
+    );
   }
 
   /** True when the invoice became `cancelled` here; false when it was no longer ours to move. */

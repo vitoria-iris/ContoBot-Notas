@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
+import { UnconfirmedInvoices } from "@/components/admin/unconfirmed-invoices";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
@@ -66,6 +67,7 @@ export default function AdminAttentionPage() {
         </div>
       ) : (
         <div className="flex flex-col gap-5">
+          <UnconfirmedInvoices items={data.unconfirmedInvoices} />
           <Section
             title={t("staleInvoices")}
             emptyText={t("emptySection")}

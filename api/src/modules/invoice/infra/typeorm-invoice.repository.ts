@@ -32,6 +32,10 @@ import {
 } from '../domain/invoice-origin';
 import { InvoiceMapper } from './invoice.mapper';
 import { InvoiceEventOrmEntity } from './invoice-event.orm-entity';
+import {
+  CLOSED_WITHOUT_CONFIRMATION,
+  DPS_REGISTRATION_UNCONFIRMED,
+} from '../domain/unconfirmed-registration';
 import { InvoiceOrmEntity } from './invoice.orm-entity';
 
 @Injectable()
@@ -57,6 +61,65 @@ export class TypeOrmInvoiceRepository implements IInvoiceRepository {
       });
       return row ? this.mapper.toDomain(row) : null;
     });
+  }
+
+  async findClosedWithoutConfirmation(
+    tenantId: string,
+    since: Date,
+    limit: number,
+  ): Promise<InvoiceWorkRef[]> {
+    return runWithTenant(tenantId, () =>
+      this.workRefs(tenantId)
+        .andWhere("invoice.status = 'rejected'")
+        .andWhere('invoice.last_error_code = :code', {
+          code: CLOSED_WITHOUT_CONFIRMATION,
+        })
+        .andWhere('invoice.updated_at >= :since', { since })
+        // Random so the same few never starve the others when there are more than the batch.
+        .orderBy('random()')
+        .limit(limit)
+        .getRawMany<InvoiceWorkRef>(),
+    );
+  }
+
+  async findUnsettledByDps(
+    tenantId: string,
+    dps: {
+      companyId: string;
+      environment: ExecutionEnvironment;
+      series: string;
+      number: number;
+    },
+  ): Promise<InvoiceWorkRef | null> {
+    return runWithTenant(
+      tenantId,
+      async () =>
+        (await this.workRefs(tenantId)
+          .andWhere(
+            'invoice.company_id = :companyId AND invoice.environment = :environment AND invoice.dps_series = :series AND invoice.dps_number = :number',
+            dps,
+          )
+          .andWhere(
+            "((invoice.status = 'manual_review' AND invoice.last_error_code = :waiting) OR (invoice.status = 'rejected' AND invoice.last_error_code = :closed))",
+            {
+              waiting: DPS_REGISTRATION_UNCONFIRMED,
+              closed: CLOSED_WITHOUT_CONFIRMATION,
+            },
+          )
+          .limit(1)
+          .getRawOne<InvoiceWorkRef>()) ?? null,
+    );
+  }
+
+  private workRefs(tenantId: string) {
+    requireTenantId(tenantId);
+    return this.repo
+      .createQueryBuilder('invoice')
+      .select('invoice.id', 'id')
+      .addSelect('invoice.tenant_id', 'tenantId')
+      .addSelect('invoice.company_id', 'companyId')
+      .addSelect('invoice.environment', 'environment')
+      .where('invoice.tenant_id = :tenantId', { tenantId });
   }
 
   async hasIssuedNote(

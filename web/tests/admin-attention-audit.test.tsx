@@ -20,12 +20,13 @@ const fmtAttention = createTranslator({ locale: "en", messages, namespace: "Admi
 const tu = messages.Admin.audit;
 
 const FULL: PlatformAttention = {
+  unconfirmedInvoices: [],
   staleInvoices: [{ invoiceId: "inv-1", tenantId: "t-1", userId: "u-stale", status: "processing", updatedAt: "2026-11-20T10:00:00Z" }],
   expiringCertificates: [{ companyId: "c-1", tenantId: "t-2", userId: "u-cert", taxId: "12345678000190", validUntil: "2026-12-01T00:00:00Z" }],
   failingWebhooks: [{ tenantId: "t-3", userId: "u-hook", failedCount24h: 7, lastFailureAt: "2026-11-22T10:00:00Z" }],
   failedPayments: [{ tenantId: "t-4", userId: "u-pay", source: "subscription", status: "rejected", at: "2026-11-22T11:00:00Z" }],
 };
-const EMPTY: PlatformAttention = { staleInvoices: [], expiringCertificates: [], failingWebhooks: [], failedPayments: [] };
+const EMPTY: PlatformAttention = { unconfirmedInvoices: [], staleInvoices: [], expiringCertificates: [], failingWebhooks: [], failedPayments: [] };
 
 function renderPage(ui: React.ReactElement, billingEnabled = true) {
   return render(
@@ -48,13 +49,13 @@ describe("AttentionPage", () => {
       expect(screen.getByText(heading)).toBeTruthy();
     }
     expect(screen.getByText(fmtAttention("failedCount", { count: 7 }))).toBeTruthy();
-    expect(screen.queryByText(ta.emptySection)).toBeNull();
+    expect(screen.getAllByText(ta.emptySection)).toHaveLength(1);
   });
 
   it("shows emptySection for every empty list", async () => {
     mocks.attention.mockResolvedValue(EMPTY);
     renderPage(<AttentionPage />);
-    await waitFor(() => expect(screen.getAllByText(ta.emptySection)).toHaveLength(4));
+    await waitFor(() => expect(screen.getAllByText(ta.emptySection)).toHaveLength(5));
   });
 
   it("hides failed payments on self-hosted", async () => {

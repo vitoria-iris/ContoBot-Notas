@@ -2738,6 +2738,8 @@
     "external_id_ambiguous": "More than one invoice has this externalId. Use the id of the one you want.",
     "invalid_invoice_transition": "This invoice cannot move to that state right now.",
     "invoice_not_cancellable": "This invoice cannot be cancelled in its current state.",
+    "invoice_not_closable": "This invoice can no longer be closed here: its status changed. Refresh the page.",
+    "invoice_close_too_soon": "The portal is still being asked about this invoice. Try again later.",
     "invalid_cancellation_reason": "Invalid cancellation reason.",
     "concurrent_invoice_transition": "The invoice was changed by another action. Refresh and try again.",
     "customer_email_missing": "The customer has no e-mail.",
@@ -5160,6 +5162,7 @@
         "user_viewed": "Opened a user",
         "nfe_access_changed": "Changed NF-e release",
         "nfce_access_set": "Changed NFC-e release",
+        "invoice_close_requested": "Asked to close an unconfirmed invoice",
         "svc_forced_exit": "Left the SVC contingency",
         "roadmap": { "create": "Created a roadmap item", "update": "Changed a roadmap item", "delete": "Deleted a roadmap item" }
       },
@@ -5220,6 +5223,27 @@
         "titleInvalid": "The title needs 3 to 80 characters.",
         "descriptionInvalid": "The description needs 10 to 1000 characters."
       }
+    },
+    "unconfirmed": {
+      "title": "Invoices the portal does not settle",
+      "where": "CNPJ {taxId} · series {series} · DPS {number}",
+      "live": "Production",
+      "test": "Test",
+      "close": "Close invoice",
+      "waiting": "Still being checked automatically",
+      "requested": "Requested. The last check on the portal is running.",
+      "dialogTitle": "Close invoice without confirmation",
+      "before": "Look for the invoice on the government portal by the CNPJ, series and number above. Close it only if it is not there.",
+      "warning": "If the invoice exists on the portal, the sale may end up with two invoices when it is issued again.",
+      "after": "Before closing, the system asks the portal once more. If it finds the invoice, what the portal shows is what counts. If it closes, the credit goes back, the number is not used again and the invoice is still looked for.",
+      "checked": "I checked the government portal and the invoice is not there.",
+      "reason": "Reason",
+      "reasonHint": "Write 10 to 500 characters. The customer sees this text in the invoice history.",
+      "cancel": "Back",
+      "confirm": "Close invoice",
+      "errorChecked": "Confirm that you checked the government portal.",
+      "errorReason": "The reason must have 10 to 500 characters.",
+      "errorGeneric": "Could not request the closing. Nothing was changed. Refresh the page and try again."
     },
     "svc": {
       "title": "NF-e in contingency (SVC)",

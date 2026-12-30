@@ -2738,6 +2738,8 @@
     "external_id_ambiguous": "Mais de uma nota tem esse externalId. Use o id da nota que você quer.",
     "invalid_invoice_transition": "Esta nota não pode mudar para esse estado agora.",
     "invoice_not_cancellable": "Esta nota não pode ser cancelada no estado atual.",
+    "invoice_not_closable": "Esta nota não pode mais ser encerrada aqui: a situação dela mudou. Atualize a página.",
+    "invoice_close_too_soon": "O portal ainda está sendo consultado sobre esta nota. Tente de novo mais tarde.",
     "invalid_cancellation_reason": "Motivo de cancelamento inválido.",
     "concurrent_invoice_transition": "A nota foi alterada por outra ação. Atualize e tente de novo.",
     "customer_email_missing": "O cliente não tem e-mail cadastrado.",
@@ -5160,6 +5162,7 @@
         "user_viewed": "Abriu um usuário",
         "nfe_access_changed": "Mudou a liberação da NF-e",
         "nfce_access_set": "Mudou a liberação da NFC-e",
+        "invoice_close_requested": "Pediu para encerrar nota sem confirmação",
         "svc_forced_exit": "Saiu da contingência (SVC)",
         "roadmap": { "create": "Criou item do roadmap", "update": "Alterou item do roadmap", "delete": "Apagou item do roadmap" }
       },
@@ -5220,6 +5223,27 @@
         "titleInvalid": "O título precisa ter de 3 a 80 caracteres.",
         "descriptionInvalid": "A descrição precisa ter de 10 a 1000 caracteres."
       }
+    },
+    "unconfirmed": {
+      "title": "Notas que o portal não esclarece",
+      "where": "CNPJ {taxId} · série {series} · DPS {number}",
+      "live": "Produção",
+      "test": "Teste",
+      "close": "Encerrar nota",
+      "waiting": "Ainda em consulta automática",
+      "requested": "Pedido feito. A última consulta ao portal está em andamento.",
+      "dialogTitle": "Encerrar nota sem confirmação",
+      "before": "Procure a nota no portal do governo pelo CNPJ, série e número acima. Encerre só se ela não estiver lá.",
+      "warning": "Se a nota existir no portal, a venda pode ficar com duas notas quando for emitida de novo.",
+      "after": "Antes de encerrar, o sistema consulta o portal mais uma vez. Se achar a nota, vale o que o portal mostrar. Se encerrar, o crédito volta, o número não é usado de novo e a nota continua sendo procurada.",
+      "checked": "Conferi no portal do governo e a nota não está lá.",
+      "reason": "Motivo",
+      "reasonHint": "Escreva de 10 a 500 caracteres. O cliente vê este texto no histórico da nota.",
+      "cancel": "Voltar",
+      "confirm": "Encerrar nota",
+      "errorChecked": "Confirme que conferiu no portal do governo.",
+      "errorReason": "O motivo precisa ter de 10 a 500 caracteres.",
+      "errorGeneric": "Não foi possível pedir o encerramento. Nada foi mudado. Atualize a página e tente de novo."
     },
     "svc": {
       "title": "NF-e na contingência (SVC)",

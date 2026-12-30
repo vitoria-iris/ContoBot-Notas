@@ -60,13 +60,14 @@ describe('PlatformAdminModule', () => {
     expect(workerImports).not.toContain(PlatformAdminModule);
   });
 
-  it('agrega os oito módulos de feature', () => {
+  it('agrega os nove módulos de feature', () => {
     const { imports } = load('cloud');
     expect(imports.map((m) => m.name).sort()).toEqual([
       'PlatformAttentionModule',
       'PlatformAuditModule',
       'PlatformContingencyModule',
       'PlatformCreditGrantModule',
+      'PlatformInvoiceClosingModule',
       'PlatformOverviewModule',
       'PlatformRoadmapModule',
       'PlatformUserDetailModule',
@@ -76,7 +77,7 @@ describe('PlatformAdminModule', () => {
 
   it('todo controller do módulo tem PLATFORM_ADMIN_ONLY e PlatformAdminGuard em __guards__', () => {
     const { controllers, guard } = load('cloud');
-    expect(controllers).toHaveLength(8);
+    expect(controllers).toHaveLength(9);
     for (const controller of controllers) {
       expect(Reflect.getMetadata(PLATFORM_ADMIN_ONLY, controller)).toBe(true);
       expect(Reflect.getMetadata('__guards__', controller)).toContain(guard);
@@ -93,6 +94,6 @@ describe('PlatformAdminModule', () => {
       'PlatformCreditGrantController',
       'PlatformRoadmapController',
     ]);
-    expect(self).toHaveLength(6);
+    expect(self).toHaveLength(7);
   });
 });

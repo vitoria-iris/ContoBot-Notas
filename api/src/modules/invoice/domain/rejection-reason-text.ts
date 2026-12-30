@@ -60,6 +60,8 @@ const FRIENDLY: Record<string, string> = {
     'Algum dado da nota está num formato que o governo não aceita. Abra a nota e confira cliente e serviço.',
   EMISSION_PROCESSING_FAILED:
     'Não conseguimos concluir a emissão agora, por um problema nosso ou do portal. Tente emitir de novo.',
+  CLOSED_WITHOUT_CONFIRMATION:
+    'O portal do governo não confirmou esta nota, e ela foi encerrada depois de uma conferência manual. O crédito voltou. Se ela aparecer no portal depois, avisamos você.',
   DISCARDED_AFTER_REVIEW:
     'A nota não chegou a ser registrada no governo e foi descartada. Emita de novo.',
 };

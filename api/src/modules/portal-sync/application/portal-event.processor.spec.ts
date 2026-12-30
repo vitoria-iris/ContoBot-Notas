@@ -99,7 +99,9 @@ function setup(stored: Invoice | null = invoice()) {
     findByAccessKeyAndTenantId: jest.fn().mockResolvedValue(stored),
     findByIdAndTenantId: jest.fn().mockResolvedValue(stored),
     setPortalFlag: jest.fn().mockResolvedValue(undefined),
+    findUnsettledByDps: jest.fn().mockResolvedValue(null),
   };
+  const queues = { add: jest.fn().mockResolvedValue({}) };
   const timeline = { savePortalEntry: jest.fn().mockResolvedValue(true) };
   const lifecycle = { transition: jest.fn().mockResolvedValue(true) };
   const webhooks = { publish: jest.fn().mockResolvedValue(undefined) };
@@ -112,6 +114,7 @@ function setup(stored: Invoice | null = invoice()) {
     webhooks as never,
     eventBus as never,
     meiLimit as never,
+    queues as never,
   );
   return {
     processor,
@@ -121,6 +124,7 @@ function setup(stored: Invoice | null = invoice()) {
     webhooks,
     eventBus,
     meiLimit,
+    queues,
   };
 }
 
@@ -511,6 +515,56 @@ describe('PortalEventProcessor', () => {
       });
       expect(invoices.findByAccessKeyAndTenantId).not.toHaveBeenCalled();
       expect(timeline.savePortalEntry).not.toHaveBeenCalled();
+    });
+
+    it('asks for a closer look when the number is of an invoice the portal never settled', async () => {
+      const { processor, invoices, queues } = setup();
+      parseNfseXml.mockReturnValue({
+        infNFSe: {
+          DPS: {
+            infDPS: {
+              serie: '1',
+              nDPS: '7',
+              dhEmi: new Date('2026-05-04T10:00:00-03:00'),
+              valores: { vServPrest: { vServ: 100 } },
+            },
+          },
+        },
+      });
+      const nfse = { ...document(null, '<NFSe/>'), documentType: 'NFSE' };
+
+      await processor.process(nfse, live);
+      expect(queues.add).not.toHaveBeenCalled();
+
+      invoices.findUnsettledByDps.mockResolvedValue({
+        id: 'i1',
+        tenantId: TENANT,
+        companyId: COMPANY,
+        environment: 'live',
+      });
+      await processor.process(nfse, live);
+
+      expect(invoices.findUnsettledByDps).toHaveBeenLastCalledWith(TENANT, {
+        companyId: COMPANY,
+        environment: 'live',
+        series: '1',
+        number: 7,
+      });
+      expect(queues.add).toHaveBeenCalledTimes(1);
+      expect(queues.add).toHaveBeenCalledWith(
+        'nfse-reconciliation',
+        'reconcile',
+        {
+          invoiceId: 'i1',
+          tenantId: TENANT,
+          companyId: COMPANY,
+          review: 'found',
+          accessKey: ACCESS_KEY,
+        },
+        expect.objectContaining({
+          idempotencyKey: `portal-note:i1:${ACCESS_KEY}`,
+        }),
+      );
     });
 
     it('keeps an NFS-e whose XML cannot be read for another try', async () => {
