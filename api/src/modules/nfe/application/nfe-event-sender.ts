@@ -12,7 +12,8 @@ import {
 } from '@/modules/invoice/application/fiscal-portal-breaker';
 import type { ExecutionEnvironment } from '@/shared/domain/execution-environment';
 import { INfeDocumentRepository } from '../domain/nfe-document.repository';
-import { CANCEL_TP_EVENTO } from '../domain/nfe-event';
+import type { NfeDocument } from '../domain/nfe-document';
+import { CANCEL_TP_EVENTO, type NfeFiscalEvent } from '../domain/nfe-event';
 import { TypeormNfeEvents } from '../infra/typeorm-nfe-events';
 import { NfeEventContext, certificateProblemOf } from './nfe-event-context';
 import {
@@ -26,6 +27,29 @@ import { gatewayTypeOf } from './nfe-transition.service';
 
 /** The breaker is open (or the service said 108/109): the same send is put off this long. */
 const RETRY_DELAY_MS = 60_000;
+/** Where the schedule of the looks stops growing. */
+const LONGEST_LOOK_DELAY_MS = reconciliationDelayMs(Infinity);
+
+/**
+ * When to look for an event sent without an answer. A request that goes out again after a look found
+ * nothing waits longer each time, so a SEFAZ that never answers is not asked every few minutes.
+ */
+export function firstLookAt(
+  event: NfeFiscalEvent,
+  doc: NfeDocument,
+  now: Date = new Date(),
+): Date {
+  // A cancellation asked again keeps the row, and `createdAt`, of the refused one.
+  const asked =
+    (event.tpEvento === CANCEL_TP_EVENTO &&
+      doc.toSnapshot().cancelRequestedAt) ||
+    event.createdAt;
+  const pause = Math.max(
+    reconciliationDelayMs(1),
+    now.getTime() - asked.getTime(),
+  );
+  return new Date(now.getTime() + Math.min(pause, LONGEST_LOOK_DELAY_MS));
+}
 
 /** Which delivery of the message this is. */
 export interface EventDelivery {
@@ -219,12 +243,7 @@ export class NfeEventSender {
         return this.outcomes.pendingCheck(
           event,
           doc,
-          eventReconcileMessage(
-            doc,
-            event,
-            1,
-            new Date(Date.now() + reconciliationDelayMs(1)),
-          ),
+          eventReconcileMessage(doc, event, 1, firstLookAt(event, doc)),
         );
       case 'unavailable': {
         await this.breaker.recordCommunication(
