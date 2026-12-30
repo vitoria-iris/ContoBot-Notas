@@ -965,29 +965,36 @@ export const COMPONENT_SCHEMAS: Record<string, Schema> = {
     createdAt: dateTime(),
     updatedAt: dateTime(),
   }),
-  NfeTimelineEntry: obj({
-    kind: str({
-      enum: ['status', 'event'],
-      description:
-        '`status`: the NF-e moved to `status`. `event`: a correction letter, in its own `status`. A cancellation is not a separate entry: the request is the `cancelling` entry (justification in `text`) and the SEFAZ answer is in the `cancelled` entry, or in the entry that goes back to `authorized` when it refuses.',
-    }),
-    at: dateTime(),
-    status: str(),
-    from: nullable(str()),
-    tpEvento: nullable(str()),
-    sequence: nullable(int()),
-    eventId: nullable(uuid()),
-    text: nullable(
-      str({
+  NfeTimelineEntry: obj(
+    {
+      kind: str({
+        enum: ['status', 'event'],
         description:
-          'The justification of a cancellation request or the text of a correction letter.',
+          '`status`: the NF-e moved to `status`. `event`: a correction letter, in its own `status`. A cancellation is not a separate entry: the request is the `cancelling` entry (justification in `text`) and the SEFAZ answer is in the `cancelled` entry, or in the entry that goes back to `authorized` when it refuses.',
       }),
-    ),
-    cStat: nullable(
-      str({ description: 'Only when the SEFAZ answered on this entry.' }),
-    ),
-    xMotivo: nullable(str()),
-  }),
+      at: dateTime(),
+      status: str(),
+      from: nullable(str()),
+      tpEvento: nullable(str()),
+      sequence: nullable(int()),
+      eventId: nullable(uuid()),
+      text: nullable(
+        str({
+          description:
+            'The justification of a cancellation request or the text of a correction letter.',
+        }),
+      ),
+      cStat: nullable(
+        str({ description: 'Only when the SEFAZ answered on this entry.' }),
+      ),
+      xMotivo: nullable(str()),
+      canSync: bool({
+        description:
+          'Present, and `true`, while the request waits for an answer: `POST /invoices/{id}/sync` asks the SEFAZ about it now.',
+      }),
+    },
+    ['canSync'],
+  ),
   CalculationWarning: obj({
     code: str({ example: 'IBPT_TABLE_MISSING' }),
     message: str(),

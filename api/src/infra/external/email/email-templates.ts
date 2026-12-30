@@ -865,6 +865,28 @@ function invoiceLabel(nfseNumber: number | null): string {
   return nfseNumber ? `A NFS-e ${nfseNumber}` : 'Uma nota';
 }
 
+/** The SEFAZ did not confirm a cancellation or a correction letter for a long time. */
+export function nfeEventUnconfirmedEmail(input: {
+  model: 55 | 65;
+  number: number | null;
+  request: 'cancellation' | 'correction';
+  documentUrl: string;
+}): RenderedEmail {
+  const type = input.model === 65 ? 'NFC-e' : 'NF-e';
+  const note = input.number ? `da ${type} ${input.number}` : `de uma ${type}`;
+  const request =
+    input.request === 'cancellation' ? 'o cancelamento' : 'a carta de correção';
+  return emailLayout(`A SEFAZ ainda não confirmou ${request}`, [
+    paragraph(
+      `Pedimos à SEFAZ ${request} ${note} há mais de um dia e ainda não temos a confirmação.`,
+    ),
+    paragraph(
+      'Continuamos consultando, com intervalos maiores. Você também pode abrir a nota e clicar em "Conferir na SEFAZ".',
+    ),
+    button(input.documentUrl, 'Ver nota'),
+  ]);
+}
+
 export function invoiceCancelledOnPortalEmail(input: {
   nfseNumber: number | null;
   reason: string | null;

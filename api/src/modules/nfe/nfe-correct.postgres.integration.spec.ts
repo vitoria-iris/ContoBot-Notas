@@ -263,11 +263,14 @@ describePostgres(
         const id = await s.issue('FAKE-100');
         await s.correctService.correct(id, h.tenantId, 'test', CORRECTION);
         await deliverTwice(id);
+        expect((await eventsOf(id))[0].status).toBe('pending_check');
         await shows(id, otherLetter);
         await s.dispatch('nfe.reconcile', id);
         expect((await eventsOf(id))[0]).toMatchObject({
           status: 'rejected',
           c_stat: '573',
+          // What the look found, not the answer to the send.
+          x_motivo: expect.stringContaining('outra carta de correção'),
           protocol: null,
         });
         expect(corrected(id)).toHaveLength(0);

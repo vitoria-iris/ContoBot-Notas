@@ -57,6 +57,8 @@ it("the buttons follow the state and the permission", () => {
   expect(nfeActions({ status: "authorized", documentsReady: true }, all)).toMatchObject({ cancel: true, correct: true, sync: false, resubmit: false, discard: false, download: true });
   expect(nfeActions({ status: "rejected", documentsReady: false }, all)).toMatchObject({ cancel: false, correct: false, resubmit: true, discard: true, download: false });
   expect(nfeActions({ status: "manual_review", documentsReady: false }, all).sync).toBe(true);
+  expect(nfeActions({ status: "cancelling", documentsReady: true }, all, [{}]).sync).toBe(false);
+  expect(nfeActions({ status: "cancelling", documentsReady: true }, all, [{ canSync: true }]).sync).toBe(true);
   // Copy: any note, for who may issue; e-mail again: only authorized with the files ready.
   expect(nfeActions({ status: "authorized", documentsReady: true }, all)).toMatchObject({ copy: true, resendEmail: true });
   expect(nfeActions({ status: "authorized", documentsReady: false }, all).resendEmail).toBe(false);

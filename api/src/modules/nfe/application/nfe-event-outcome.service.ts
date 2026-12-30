@@ -184,24 +184,30 @@ export class NfeEventOutcomeService {
     });
   }
 
-  /** No answer: the event waits for a look at the SEFAZ by the key. */
+  /**
+   * No answer: the event waits for a look at the SEFAZ by the key. A send that took so long that the
+   * event has moved on changes nothing: the later send, or the look at it, goes on.
+   */
   async pendingCheck(
     event: NfeFiscalEvent,
     doc: NfeDocument,
     message: NewOutboxMessage,
     patch: { cStat: string; xMotivo: string } | undefined = undefined,
   ): Promise<void> {
+    const messages: NewOutboxMessage[] = [];
     await this.transitions.touch(keyOf(doc), {
       change: async () => {
-        await this.events.settle(
+        const moved = await this.events.settle(
           event.id,
           event.tenantId,
           ['pending'],
           'pending_check',
           patch,
+          event.updatedAt,
         );
+        if (moved) messages.push(message);
       },
-      messages: [message],
+      messages,
     });
   }
 
@@ -211,20 +217,35 @@ export class NfeEventOutcomeService {
     doc: NfeDocument,
     message: NewOutboxMessage,
   ): Promise<void> {
+    const messages: NewOutboxMessage[] = [];
     await this.transitions.touch(keyOf(doc), {
       change: async () => {
-        await this.events.settle(
+        // Two looks at the same time send it once.
+        const moved = await this.events.settle(
           event.id,
           event.tenantId,
           ['pending_check'],
           'pending',
         );
+        if (moved) messages.push(message);
       },
+      messages,
+    });
+  }
+
+  /** Puts the next look at a waiting event off. */
+  async lookLater(
+    event: NfeFiscalEvent,
+    doc: NfeDocument,
+    message: NewOutboxMessage,
+  ): Promise<void> {
+    await this.transitions.touch(keyOf(doc), {
+      change: () => this.events.track(event.id, event.tenantId),
       messages: [message],
     });
   }
 
-  /** Puts a send or a look off without changing the event. */
+  /** Puts a send off without changing the event. */
   async later(doc: NfeDocument, message: NewOutboxMessage): Promise<void> {
     await this.transitions.touch(keyOf(doc), { messages: [message] });
   }

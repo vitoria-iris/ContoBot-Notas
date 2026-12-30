@@ -91,7 +91,7 @@ export default function NfeDetailPage() {
 
   if (!nfe || nfe.id !== id) return error ? <div className="flex flex-col gap-4"><p role="alert">{error}</p><Button onClick={() => setRevision((value) => value + 1)}>{t("refresh")}</Button></div> : <DetailSkeleton label={t("loading")} />;
 
-  const actions = nfeActions(nfe, can);
+  const actions = nfeActions(nfe, can, timeline);
   const consumerNote = nfe.type === "nfce";
   const date = (value: string | null) => (value ? new Date(value).toLocaleString(locale === "pt" ? "pt-BR" : "en-US") : "—");
   const money = (value: string) => new Intl.NumberFormat(locale === "pt" ? "pt-BR" : "en-US", { style: "currency", currency: "BRL" }).format(Number(value));

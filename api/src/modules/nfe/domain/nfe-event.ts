@@ -21,6 +21,11 @@ export interface NfeFiscalEvent {
   xmlPath: string | null;
   cStat: string | null;
   xMotivo: string | null;
+  /**
+   * Since when it waits for an answer and is looked at until there is one. Null: it never waited, or
+   * it had already stopped being looked at before this mark existed, and nothing resumes it.
+   */
+  trackedAt: Date | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -61,3 +66,7 @@ export function sefazCStat(code: string | null): string | null {
 
 export const CANCEL_TP_EVENTO = '110111';
 export const CORRECTION_TP_EVENTO = '110110';
+
+/** A request without an answer that a person can ask the SEFAZ about again. */
+export const canLook = (event: NfeFiscalEvent): boolean =>
+  event.status === 'pending_check' && event.trackedAt !== null;

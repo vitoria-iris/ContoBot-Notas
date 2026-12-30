@@ -165,4 +165,6 @@ export interface NfeTimelineEntry {
   text: string | null;
   cStat: string | null;
   xMotivo: string | null;
+  /** The request waits for an answer and `POST /invoices/{id}/sync` asks the SEFAZ about it now. */
+  canSync?: true;
 }

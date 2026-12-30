@@ -6442,8 +6442,10 @@ paths:
         For an NF-e in `reconciliation_required` or `manual_review`: asks the SEFAZ what it has for
         the key and adopts it (authorized, denied or cancelled). If the SEFAZ still does not know
         the key after the waiting window, the **same** signed XML is sent again: the number and the
-        key never change. An NF-e that is already settled is returned as it is; one still `queued`,
-        `processing` or `retry_pending` answers `409 NFE_INVALID_STATE`.
+        key never change. For a cancellation or a correction letter without an answer (entry with
+        `canSync` in `GET /invoices/{id}/events`), asks the SEFAZ about it now; without a clear
+        answer nothing changes. An NF-e that is already settled is returned as it is; one still
+        `queued`, `processing` or `retry_pending` answers `409 NFE_INVALID_STATE`.
 
 
         Permission: `nfe.documents.manage`.
@@ -13752,6 +13754,11 @@ components:
         at:
           format: date-time
           type: string
+        canSync:
+          description: >-
+            Present, and `true`, while the request waits for an answer: `POST /invoices/{id}/sync`
+            asks the SEFAZ about it now.
+          type: boolean
         cStat:
           description: Only when the SEFAZ answered on this entry.
           nullable: true

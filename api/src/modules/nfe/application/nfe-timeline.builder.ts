@@ -1,5 +1,9 @@
 import type { NfeHistoryEntry } from '../domain/nfe-document';
-import { CANCEL_TP_EVENTO, type NfeFiscalEvent } from '../domain/nfe-event';
+import {
+  CANCEL_TP_EVENTO,
+  canLook,
+  type NfeFiscalEvent,
+} from '../domain/nfe-event';
 import type { NfeTimelineEntry } from '../http/nfe-event.dto';
 
 type HistoryRow = NfeHistoryEntry & { createdAt: Date };
@@ -41,7 +45,10 @@ export function buildNfeTimeline(
   for (const event of events) {
     if (event.tpEvento === CANCEL_TP_EVENTO) {
       const request = last((r) => r.status === 'cancelling');
-      if (request) request.text = event.text;
+      if (request) {
+        request.text = event.text;
+        if (canLook(event)) request.canSync = true;
+      }
       const answer =
         event.status === 'registered'
           ? last((r) => r.status === 'cancelled')
@@ -68,6 +75,7 @@ export function buildNfeTimeline(
       text: event.text,
       cStat: event.cStat,
       xMotivo: event.xMotivo,
+      ...(canLook(event) ? { canSync: true as const } : {}),
     });
   }
   // Same instant: the status row first; then the order they were written (the sort is stable).
