@@ -107,6 +107,11 @@ export const DOMAIN_ERRORS: Record<
     code: 'ERROR_CERTIFICATE_INVALID',
     message: 'Certificate is invalid',
   },
+  CertificateReadUnavailableError: {
+    status: 503,
+    code: 'ERROR_SERVICE_UNAVAILABLE',
+    message: 'Service temporarily unavailable',
+  },
   CertificateExpiredError: {
     status: 422,
     code: 'ERROR_CERTIFICATE_EXPIRED',

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { loadCertificate } from '@/infra/external/nfe/sefaz/certificate-loader';
+import { openCertificate } from '@/infra/external/nfe/sefaz/certificate-loader';
 import { TableAuthorityEndpointResolver } from '@/infra/external/nfe/sefaz/endpoints';
 import { UF_TABLE } from '@/infra/external/nfe/sefaz/uf';
 import { QrPayloadSigner } from '@/infra/external/nfe/sefaz/qr-signer';
@@ -112,7 +112,7 @@ export class NfeSefazAccess {
       environment,
       model === 65 ? 'nfce' : 'nfe',
     );
-    return loadCertificate(pfxBuffer, password);
+    return openCertificate(pfxBuffer, password);
   }
 
   /** `referenceTag` is the signed element: `infNFe` (the default), `infEvento` or `infInut`. */

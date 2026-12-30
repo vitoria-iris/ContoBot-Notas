@@ -1,3 +1,4 @@
+import { CertificateReadUnavailableError } from '@/infra/certificate-reader/certificate-reader';
 import { buildDpsId } from 'open-nfse';
 import type { ConfigService } from '@nestjs/config';
 import { Logger } from '@nestjs/common';
@@ -205,6 +206,17 @@ describe('NfseWorkflowService when the fiscal portal is down', () => {
 
     expect(provider.issue).not.toHaveBeenCalled();
     expect(invoice.status).toBe('queued');
+  });
+
+  it('checks again later, without refusing the note, when the server cannot open the certificate now', async () => {
+    const invoice = invoiceIn('queued');
+    provider.issue.mockRejectedValue(new CertificateReadUnavailableError());
+
+    await expect(run(invoice)).resolves.toBeUndefined();
+
+    expect(invoice.status).toBe('reconciliation_required');
+    expect(reconciliationJobs()).toHaveLength(1);
+    expect(breaker.recordOutage).not.toHaveBeenCalled();
   });
 
   it('a network error counts against the portal and schedules exactly one follow-up', async () => {

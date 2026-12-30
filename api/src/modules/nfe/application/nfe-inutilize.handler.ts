@@ -1,3 +1,4 @@
+import { CertificateReadUnavailableError } from '@/infra/certificate-reader/certificate-reader';
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import type { SignedNfe } from '@/infra/external/nfe/sefaz/signed-nfe';
 import { runWithTenant } from '@/infra/persistence/typeorm/tenant-context.storage';
@@ -26,7 +27,11 @@ import {
   TypeormNfeInutilizations,
   type InutilizationResult,
 } from '../infra/typeorm-nfe-inutilizations';
-import { certificateProblemOf, NfeEventContext } from './nfe-event-context';
+import {
+  certificateProblemOf,
+  certificateRetryAt,
+  NfeEventContext,
+} from './nfe-event-context';
 import { inutilizeMessage, prepareInutilizationMessage } from './nfe-messages';
 import { NfeSefazAccess } from './nfe-sefaz-access';
 import {
@@ -76,7 +81,13 @@ export class NfeInutilizeHandler implements OutboxHandler, OnModuleInit {
   async handle(message: OutboxMessage): Promise<void> {
     const { inutilizationId, tenantId, attempt } =
       message.payload as unknown as NfeInutilizeMessagePayload;
-    await this.process(inutilizationId, tenantId, message.environment, attempt);
+    await this.process(
+      inutilizationId,
+      tenantId,
+      message.environment,
+      // A repeated delivery: an earlier one may have sent it and died before keeping the answer.
+      message.attempts > 1 ? Math.max(attempt ?? 0, 1) : attempt,
+    );
   }
 
   async process(
@@ -102,6 +113,9 @@ export class NfeInutilizeHandler implements OutboxHandler, OnModuleInit {
         environment,
       );
     } catch (error) {
+      // A failure of ours, or a request that an earlier try may have taken to the SEFAZ, is not refused.
+      if (error instanceof CertificateReadUnavailableError || attempt > 0)
+        return this.waitForCertificate(inut, attempt);
       const problem = certificateProblemOf(error);
       return this.finish(inut, 'rejected', {
         cStat: problem.code,
@@ -181,6 +195,19 @@ export class NfeInutilizeHandler implements OutboxHandler, OnModuleInit {
     }
   }
 
+  /** Nothing was sent: the same try waits for a certificate that opens, for some days. */
+  private async waitForCertificate(
+    inut: NfeInutilization,
+    attempt: number,
+  ): Promise<void> {
+    const at = certificateRetryAt(inut.createdAt);
+    if (at) return this.enqueue(inutilizeMessage(inut, attempt, at, true));
+    this.logger.warn(
+      { inutilizationId: inut.id },
+      'No certificate to send the inutilization; left pending',
+    );
+  }
+
   /** The SAME request goes out again at `at`, up to the limit of tries. */
   private async again(
     inut: NfeInutilization,
@@ -194,8 +221,11 @@ export class NfeInutilizeHandler implements OutboxHandler, OnModuleInit {
       );
       return;
     }
-    const message: NewOutboxMessage = inutilizeMessage(inut, attempt + 1, at);
-    await runWithTenant(inut.tenantId, () =>
+    await this.enqueue(inutilizeMessage(inut, attempt + 1, at));
+  }
+
+  private async enqueue(message: NewOutboxMessage): Promise<void> {
+    await runWithTenant(message.tenantId, () =>
       this.unitOfWork.execute(() => this.outbox.enqueue(message)),
     );
   }

@@ -311,7 +311,7 @@ export class OpenNfseProvider
         this.sefinFor(payload.environment) === 'restricted'
           ? 'sefin.producaorestrita.nfse.gov.br'
           : 'sefin.nfse.gov.br';
-      const pem = this.certificates.get(
+      const pem = await this.certificates.get(
         payload.tenantId,
         payload.pfxBuffer,
         payload.p12Password,

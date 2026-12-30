@@ -37,7 +37,7 @@ export interface HolderBackfillDeps {
   encryptor: {
     decrypt(blob: Buffer, dek: Buffer, iv: Buffer): Promise<Buffer>;
   };
-  parser: Pick<CertificateParserService, 'parseP12'>;
+  parser: Pick<CertificateParserService, 'readP12'>;
   log?: (line: string) => void;
 }
 
@@ -84,10 +84,11 @@ export async function runHolderBackfill(
           typeof bundle.password !== 'string'
         )
           throw new Error('unreadable bundle');
-        holder = deps.parser.parseP12(
+        ({ holder } = await deps.parser.readP12(
           Buffer.from(bundle.pfx, 'base64'),
           bundle.password,
-        ).holder;
+          'stored',
+        ));
       } catch {
         result.unreadable++;
         log(`unreadable certificate=${stored.id}`);

@@ -2,13 +2,20 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import * as forge from 'node-forge';
+import {
+  CertificateReadError,
+  readCertificate,
+} from '@/infra/certificate-reader/certificate-reader';
+import { limitKeyDerivation } from '@/infra/certificate-reader/key-derivation';
 import type { LoadedCertificate } from '@/modules/fiscal-core/domain/ports/xml.port';
 import { CertificateParserService } from '@/modules/certificate/domain/certificate-parser.service';
+
+const LOAD_ERROR_PREFIX = 'Could not load the A1 certificate: ';
 
 /** The message never carries the password, the PFX or any part of the key. */
 export class CertificateLoadError extends Error {
   constructor(reason: string) {
-    super(`Could not load the A1 certificate: ${reason}`);
+    super(`${LOAD_ERROR_PREFIX}${reason}`);
     this.name = 'CertificateLoadError';
   }
 }
@@ -24,8 +31,25 @@ export const ICP_BRASIL_CA: string = readFileSync(
 
 const parser = new CertificateParserService();
 
+/** `loadCertificate` in a separate thread, with a time limit. Use this one. */
+export async function openCertificate(
+  pfx: Buffer,
+  password: string,
+): Promise<LoadedCertificate> {
+  try {
+    return await readCertificate('sefaz', pfx, password, 'stored');
+  } catch (error) {
+    if (!(error instanceof CertificateReadError)) throw error;
+    throw new CertificateLoadError(
+      error.message.startsWith(LOAD_ERROR_PREFIX)
+        ? error.message.slice(LOAD_ERROR_PREFIX.length)
+        : 'the PFX could not be opened',
+    );
+  }
+}
+
 /**
- * Decrypts the PFX in memory. `certPem` has the leaf first, then any chain certificates found in
+ * Decrypts the PFX in memory. Synchronous, so only the reader's thread calls it: see `openCertificate`. `certPem` has the leaf first, then any chain certificates found in
  * the PFX (mTLS sends the chain; the signer uses only the first block).
  */
 export function loadCertificate(
@@ -34,6 +58,7 @@ export function loadCertificate(
 ): LoadedCertificate {
   let p12: any;
   try {
+    limitKeyDerivation();
     p12 = forge.pkcs12.pkcs12FromAsn1(
       forge.asn1.fromDer(pfx.toString('binary')),
       password,

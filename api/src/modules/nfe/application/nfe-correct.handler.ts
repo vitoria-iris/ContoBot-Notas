@@ -1,4 +1,6 @@
 import { Injectable, OnModuleInit } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { isLastTry } from '@/modules/invoice/application/outbox-last-try';
 import { OutboxHandlerRegistry } from '@/modules/invoice/application/outbox-handler.registry';
 import type { OutboxHandler } from '@/modules/invoice/domain/outbox-handler';
 import type { OutboxMessage } from '@/modules/invoice/domain/outbox-message';
@@ -16,6 +18,7 @@ export class NfeCorrectHandler implements OutboxHandler, OnModuleInit {
   constructor(
     private readonly registry: OutboxHandlerRegistry,
     private readonly sender: NfeEventSender,
+    private readonly config: ConfigService,
   ) {}
 
   onModuleInit(): void {
@@ -25,6 +28,9 @@ export class NfeCorrectHandler implements OutboxHandler, OnModuleInit {
   async handle(message: OutboxMessage): Promise<void> {
     const { eventId, tenantId, attempt } =
       message.payload as unknown as NfeEventMessagePayload;
-    await this.sender.send(eventId, tenantId, message.environment, attempt);
+    await this.sender.send(eventId, tenantId, message.environment, attempt, {
+      repeated: message.attempts > 1,
+      last: isLastTry(message, this.config),
+    });
   }
 }

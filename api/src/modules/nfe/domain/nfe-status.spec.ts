@@ -19,6 +19,7 @@ describe('NFE_VALID_TRANSITIONS (design spec 8.3)', () => {
     ['processing', 'reconciliation_required'],
     ['processing', 'contingency_pending'],
     ['contingency_pending', 'processing'],
+    ['contingency_pending', 'manual_review'],
     ['retry_pending', 'processing'],
     ['reconciliation_required', 'authorized'],
     ['reconciliation_required', 'rejected'],

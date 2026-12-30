@@ -7,7 +7,12 @@ import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 const DIST_DIR = join(import.meta.dirname, '..', 'dist');
-const ENTRY_POINTS = ['main.js', 'main.worker.js'];
+const ENTRY_POINTS = [
+  'main.js',
+  'main.worker.js',
+  // Started by path in a thread of its own, so no import would fail the build without it.
+  'infra/certificate-reader/certificate-reader.worker.js',
+];
 
 let hasErrors = false;
 

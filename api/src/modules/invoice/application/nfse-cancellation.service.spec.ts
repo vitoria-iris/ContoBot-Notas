@@ -1,3 +1,4 @@
+import { CertificateReadUnavailableError } from '@/infra/certificate-reader/certificate-reader';
 import { VALID_CNPJ } from '@/shared/fiscal/fixtures';
 import { Invoice } from '../domain/invoice';
 import { cancellationReason } from '../domain/cancellation-reason';
@@ -121,6 +122,18 @@ describe('NfseCancellationService', () => {
     await expect(ctx.service.process(job(invoice))).rejects.toThrow('timeout');
     expect(invoice.status).toBe('cancelling');
     expect(ctx.lifecycle.transition).not.toHaveBeenCalled();
+  });
+
+  it('throws so BullMQ retries when the server cannot open the certificate now', async () => {
+    const invoice = cancelling();
+    const ctx = build(invoice, undefined);
+    const busy = new CertificateReadUnavailableError();
+    ctx.provider.cancel.mockRejectedValue(busy);
+    await expect(ctx.service.process(job(invoice))).rejects.toBe(busy);
+    expect(invoice.status).toBe('cancelling');
+    // The tries end: the note goes back to its owner, still valid.
+    await ctx.service.handleExhausted(job(invoice), busy);
+    expect(invoice.status).toBe('authorized');
   });
 
   // Characterization of the accepted risk in spec section 11 ("lost response after

@@ -1,3 +1,4 @@
+import { CertificateReadUnavailableError } from '@/infra/certificate-reader/certificate-reader';
 import {
   Inject,
   Injectable,
@@ -205,6 +206,7 @@ export class NfceOfflineService {
         65,
       );
     } catch (error) {
+      if (error instanceof CertificateReadUnavailableError) throw error;
       const code =
         error instanceof CertificateNotFoundError
           ? CERTIFICATE_NOT_FOUND

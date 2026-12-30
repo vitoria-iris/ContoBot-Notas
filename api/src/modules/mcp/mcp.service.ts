@@ -288,6 +288,9 @@ import {
 
 type ToolHandler = (params: unknown, ctx: AuthContext) => Promise<unknown>;
 
+/** Same number as the HTTP routes that receive a certificate file. */
+const CERTIFICATE_FILES_PER_MINUTE = 10;
+
 /**
  * NestJS-injectable registry for the MCP server. It owns the singleton
  * `McpServer`, wires every tool to its real handler factory, and enforces
@@ -372,6 +375,24 @@ export class McpService {
         max: 5,
       })
     )?.allowed ?? true;
+
+  /**
+   * Sending a certificate file: at most 10 calls a minute per workspace, as each of its HTTP routes.
+   * Upload and replacement (preview or confirm) share the count, because all of them open the file.
+   */
+  private readonly limitCertificateFiles =
+    (handler: ToolHandler): ToolHandler =>
+    async (params, ctx) => {
+      const result = await this.rateLimiter?.check(
+        `mcp:certificate_file:${ctx.activeTenantId}`,
+        { windowMs: 60_000, max: CERTIFICATE_FILES_PER_MINUTE },
+      );
+      if (result && !result.allowed)
+        throw new Error(
+          `Limite de ${CERTIFICATE_FILES_PER_MINUTE} envios de certificado por minuto. Aguarde um minuto e tente de novo.`,
+        );
+      return handler(params, ctx);
+    };
 
   /** The notes (any type the member may read) that carry this externalId, for `nfse_get`. */
   private async findByExternalId(
@@ -615,7 +636,9 @@ export class McpService {
     this.server.registerTool(
       CERTIFICATE_REPLACE_TOOL,
       this.wrapWithScopeCheck(
-        createCertificateReplaceHandler(this.certificates),
+        this.limitCertificateFiles(
+          createCertificateReplaceHandler(this.certificates),
+        ),
         'nfse:certificates',
         toolPermission(CERTIFICATE_REPLACE_TOOL),
       ),
@@ -623,7 +646,12 @@ export class McpService {
     this.server.registerTool(
       CERTIFICATE_UPLOAD_TOOL,
       this.wrapWithScopeCheck(
-        createCertificateUploadHandler(this.companyService, this.certificates),
+        this.limitCertificateFiles(
+          createCertificateUploadHandler(
+            this.companyService,
+            this.certificates,
+          ),
+        ),
         'nfse:certificates',
         toolPermission(CERTIFICATE_UPLOAD_TOOL),
       ),

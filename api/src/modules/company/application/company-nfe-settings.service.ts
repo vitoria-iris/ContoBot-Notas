@@ -1,3 +1,4 @@
+import { CertificateReadUnavailableError } from '@/infra/certificate-reader/certificate-reader';
 import {
   Inject,
   Injectable,
@@ -319,7 +320,14 @@ export class CompanyNfeSettingsService {
             : new Decimal(input.pCredSN).toFixed(4),
     });
     // The IE just saved against the SEFAZ cadastro: a warning when it will be refused, never a block.
-    const checked = await this.assess(company, tenantId, environment, ie);
+    const checked = await this.assess(company, tenantId, environment, ie).catch(
+      (error: unknown) => {
+        // Already saved: a server that is busy now must not make it look like it was not.
+        if (error instanceof CertificateReadUnavailableError)
+          return assessRegistration(ie, { kind: 'unavailable' });
+        throw error;
+      },
+    );
     await this.rememberCheck(companyId, tenantId, ie, checked);
     // Read again: the CRT shown is the one that follows the fiscal profile when nothing was set.
     const stored = await this.settings.find(companyId, tenantId);
@@ -334,7 +342,10 @@ export class CompanyNfeSettingsService {
     );
   }
 
-  /** The cadastro consulta, as an assessment; any failure is "unavailable". */
+  /**
+   * The cadastro consulta, as an assessment; any failure of the SEFAZ is "unavailable". A certificate
+   * this server could not open now is an error (503): nothing was asked, and it is worth trying again.
+   */
   private async assess(
     company: Company,
     tenantId: string,
@@ -356,7 +367,8 @@ export class CompanyNfeSettingsService {
           cnpj,
         ),
       );
-    } catch {
+    } catch (error) {
+      if (error instanceof CertificateReadUnavailableError) throw error;
       return assessRegistration(ie, { kind: 'unavailable' });
     }
   }

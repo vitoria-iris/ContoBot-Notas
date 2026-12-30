@@ -25,100 +25,106 @@ describe('ParsedCertificateCache', () => {
     parse = jest.fn<A1Certificate, [Buffer, string]>(() => certificate());
   });
 
-  it('opens the certificate once and serves the next notes from memory', () => {
+  it('opens the certificate once and serves the next notes from memory', async () => {
     const cache = build();
     const pfx = Buffer.from('pfx-a');
 
-    const first = cache.get('tenant-1', pfx, 'secret');
-    const second = cache.get('tenant-1', Buffer.from('pfx-a'), 'secret');
+    const first = await cache.get('tenant-1', pfx, 'secret');
+    const second = await cache.get('tenant-1', Buffer.from('pfx-a'), 'secret');
 
     expect(second).toBe(first);
     expect(parse).toHaveBeenCalledTimes(1);
   });
 
-  it('opens again for a new certificate or a new password', () => {
+  it('opens again for a new certificate or a new password', async () => {
     const cache = build();
 
-    const old = cache.get('tenant-1', Buffer.from('pfx-a'), 'secret');
-    const renewed = cache.get('tenant-1', Buffer.from('pfx-b'), 'secret');
-    const otherPassword = cache.get('tenant-1', Buffer.from('pfx-a'), 'other');
+    const old = await cache.get('tenant-1', Buffer.from('pfx-a'), 'secret');
+    const renewed = await cache.get('tenant-1', Buffer.from('pfx-b'), 'secret');
+    const otherPassword = await cache.get(
+      'tenant-1',
+      Buffer.from('pfx-a'),
+      'other',
+    );
 
     expect(parse).toHaveBeenCalledTimes(3);
     expect(renewed).not.toBe(old);
     expect(otherPassword).not.toBe(old);
   });
 
-  it('never shares an entry between tenants', () => {
+  it('never shares an entry between tenants', async () => {
     const cache = build();
     const pfx = Buffer.from('same-bytes');
 
-    const a = cache.get('tenant-a', pfx, 'secret');
-    const b = cache.get('tenant-b', pfx, 'secret');
+    const a = await cache.get('tenant-a', pfx, 'secret');
+    const b = await cache.get('tenant-b', pfx, 'secret');
 
     expect(parse).toHaveBeenCalledTimes(2);
     expect(b).not.toBe(a);
-    expect(cache.get('tenant-a', pfx, 'secret')).toBe(a);
+    expect(await cache.get('tenant-a', pfx, 'secret')).toBe(a);
   });
 
-  it('forgets an entry after the time limit', () => {
+  it('forgets an entry after the time limit', async () => {
     const cache = build({ ttlMs: 10 * MINUTE });
     const pfx = Buffer.from('pfx-a');
 
-    cache.get('tenant-1', pfx, 'secret');
+    await cache.get('tenant-1', pfx, 'secret');
     now += 9 * MINUTE;
-    cache.get('tenant-1', pfx, 'secret');
+    await cache.get('tenant-1', pfx, 'secret');
     expect(parse).toHaveBeenCalledTimes(1);
 
     now += 2 * MINUTE;
-    cache.get('tenant-1', pfx, 'secret');
+    await cache.get('tenant-1', pfx, 'secret');
     expect(parse).toHaveBeenCalledTimes(2);
   });
 
-  it('does not serve a certificate that expired meanwhile', () => {
+  it('does not serve a certificate that expired meanwhile', async () => {
     parse.mockImplementation(() => certificate(5 * MINUTE));
     const cache = build({ ttlMs: 60 * MINUTE });
     const pfx = Buffer.from('pfx-a');
 
-    cache.get('tenant-1', pfx, 'secret');
+    await cache.get('tenant-1', pfx, 'secret');
     now += 6 * MINUTE;
     parse.mockImplementation(() => {
       throw new Error('certificate expired');
     });
 
-    expect(() => cache.get('tenant-1', pfx, 'secret')).toThrow(
+    await expect(cache.get('tenant-1', pfx, 'secret')).rejects.toThrow(
       'certificate expired',
     );
     expect(cache.size).toBe(0);
   });
 
-  it('keeps at most the limit and drops the least recently used first', () => {
+  it('keeps at most the limit and drops the least recently used first', async () => {
     const cache = build({ maxEntries: 2 });
     const [a, b, c] = ['a', 'b', 'c'].map((name) => Buffer.from(`pfx-${name}`));
 
-    cache.get('t', a, 'x');
-    cache.get('t', b, 'x');
-    cache.get('t', a, 'x'); // a is now newer than b
-    cache.get('t', c, 'x'); // evicts b
+    await cache.get('t', a, 'x');
+    await cache.get('t', b, 'x');
+    await cache.get('t', a, 'x'); // a is now newer than b
+    await cache.get('t', c, 'x'); // evicts b
     expect(cache.size).toBe(2);
     expect(parse).toHaveBeenCalledTimes(3);
 
-    cache.get('t', a, 'x');
+    await cache.get('t', a, 'x');
     expect(parse).toHaveBeenCalledTimes(3);
-    cache.get('t', b, 'x');
+    await cache.get('t', b, 'x');
     expect(parse).toHaveBeenCalledTimes(4);
   });
 
-  it('does not remember a certificate that failed to open (wrong password)', () => {
+  it('does not remember a certificate that failed to open (wrong password)', async () => {
     const cache = build();
     parse.mockImplementationOnce(() => {
       throw new Error('wrong password');
     });
 
-    expect(() => cache.get('t', Buffer.from('pfx-a'), 'bad')).toThrow(
+    await expect(cache.get('t', Buffer.from('pfx-a'), 'bad')).rejects.toThrow(
       'wrong password',
     );
     expect(cache.size).toBe(0);
-    expect(() => cache.get('t', Buffer.from('pfx-a'), 'good')).not.toThrow();
+    await expect(
+      cache.get('t', Buffer.from('pfx-a'), 'good'),
+    ).resolves.toBeDefined();
   });
 
   it('gives the client a provider that opens through the cache and rejects like parsePfx', async () => {
@@ -140,9 +146,9 @@ describe('ParsedCertificateCache', () => {
     ).rejects.toThrow('boom');
   });
 
-  it('clear empties the cache', () => {
+  it('clear empties the cache', async () => {
     const cache = build();
-    cache.get('t', Buffer.from('pfx-a'), 'x');
+    await cache.get('t', Buffer.from('pfx-a'), 'x');
     cache.clear();
     expect(cache.size).toBe(0);
   });

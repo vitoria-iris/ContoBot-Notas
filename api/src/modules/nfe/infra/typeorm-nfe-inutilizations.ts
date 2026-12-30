@@ -5,7 +5,7 @@ import { TypeOrmRepositoryHelper } from '@/infra/persistence/typeorm/typeorm-rep
 import type { ExecutionEnvironment } from '@/shared/domain/execution-environment';
 import { queryCursorPage } from '@/shared/http/keyset-pagination';
 import { CursorPage, type CursorQuery } from '@/shared/http/pagination';
-import type { NfeInutilization } from '../domain/nfe-event';
+import { sefazCStat, type NfeInutilization } from '../domain/nfe-event';
 import type { NfeInutilizationStatus } from '../domain/nfe-event-status';
 import { NfeDocumentOrmEntity } from './nfe-document.orm-entity';
 import { NfeInutilizationOrmEntity } from './nfe-inutilization.orm-entity';
@@ -220,7 +220,12 @@ export class TypeormNfeInutilizations {
       const outcome = await this.rows
         .createQueryBuilder()
         .update()
-        .set({ status: to, ...result, updatedAt: () => 'now()' })
+        .set({
+          status: to,
+          ...result,
+          ...(result.cStat && { cStat: sefazCStat(result.cStat) }),
+          updatedAt: () => 'now()',
+        })
         .where("id = :id AND tenant_id = :tenantId AND status = 'pending'", {
           id,
           tenantId,

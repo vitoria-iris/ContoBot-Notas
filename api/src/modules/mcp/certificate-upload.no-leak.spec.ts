@@ -37,7 +37,7 @@ function parsed() {
 
 type Mock = { mockImplementation: (fn: () => unknown) => unknown };
 type Parser = {
-  parseP12: Mock & { mockReturnValue: (value: unknown) => unknown };
+  readP12: Mock & { mockReturnValue: (value: unknown) => unknown };
 };
 type Encryptor = {
   encrypt: { mockRejectedValue: (value: unknown) => unknown };
@@ -54,14 +54,14 @@ const scenarios: Scenario[] = [
   {
     name: 'wrong password',
     setup: (parser) =>
-      parser.parseP12.mockImplementation(() => {
+      parser.readP12.mockImplementation(() => {
         throw new CertificateInvalidError(`bad mac ${PASSWORD}`);
       }),
   },
   {
     name: 'expired',
     setup: (parser) =>
-      parser.parseP12.mockReturnValue({
+      parser.readP12.mockReturnValue({
         ...parsed(),
         validUntil: new Date('2020-01-01T12:00:00Z'),
       }),
@@ -69,7 +69,7 @@ const scenarios: Scenario[] = [
   {
     name: 'cnpj mismatch',
     setup: (parser) =>
-      parser.parseP12.mockReturnValue({ ...parsed(), taxId: '99888777000166' }),
+      parser.readP12.mockReturnValue({ ...parsed(), taxId: '99888777000166' }),
   },
   {
     name: 'unknown error that carries the password',
@@ -86,8 +86,8 @@ const scenarios: Scenario[] = [
 ];
 
 function build(fakeAudit: FakeAccountAudit) {
-  const parser = { parseP12: jest.fn(), extractCNPJFromSubject: jest.fn() };
-  parser.parseP12.mockReturnValue(parsed());
+  const parser = { readP12: jest.fn(), extractCNPJFromSubject: jest.fn() };
+  parser.readP12.mockReturnValue(parsed());
   parser.extractCNPJFromSubject.mockReturnValue('11222333000181');
   const encryptor = {
     encrypt: jest.fn().mockResolvedValue({
@@ -125,6 +125,7 @@ function build(fakeAudit: FakeAccountAudit) {
   const deps: unknown[] = Array.from({ length: McpService.length }, () => ({}));
   deps[10] = { findByTaxId: jest.fn().mockResolvedValue(company) };
   deps[21] = certificates;
+  deps[deps.length - 1] = undefined; // The optional rate limiter.
   deps[membershipSlot()] = {
     findByAuthUserAndTenant: () =>
       Promise.resolve({ role: 'admin', isActive: true }),
@@ -207,7 +208,7 @@ describe('certificate_upload never leaks the password or the file', () => {
 
   it('still reports an expired certificate to the agent', async () => {
     const { mcp, parser } = build(new FakeAccountAudit());
-    parser.parseP12.mockReturnValue({
+    parser.readP12.mockReturnValue({
       ...parsed(),
       validUntil: new Date('2020-01-01T12:00:00Z'),
     });

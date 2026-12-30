@@ -1,9 +1,13 @@
-import { assertIcpBrasilChain } from './icp-chain';
+import { checkIcpBrasilChain } from './icp-chain';
 import { CursorQuery } from '@/shared/http/pagination';
 import type { ExecutionEnvironment } from '@/shared/domain/execution-environment';
 import { normalizeTaxID } from '@/shared/tax-id';
 import { Injectable } from '@nestjs/common';
-import { Certificate, CertificateMetadata } from '../domain/certificate';
+import {
+  Certificate,
+  CertificateMetadata,
+  ParsedP12,
+} from '../domain/certificate';
 import { ICertificateRepository } from '../domain/certificate.repository';
 import { ICompanyRepository } from '@/modules/company/domain/company.repository';
 import { CertificateParserService } from '../domain/certificate-parser.service';
@@ -138,7 +142,9 @@ export class CertificateService {
     }
 
     // 1. Parse P12 using domain service
-    const parsed = this.parser.parseP12(p12File, password);
+    const parsed = await this.parser.readP12(p12File, password, {
+      uploadedBy: tenantId,
+    });
 
     // 2. Check expiry
     if (parsed.validUntil < new Date()) {
@@ -148,7 +154,9 @@ export class CertificateService {
     // Only a certificate from an ICP-Brasil authority can work with the government. Test fixtures
     // are self-signed, so NODE_ENV=test is the only way around this check.
     if (process.env.NODE_ENV !== 'test')
-      assertIcpBrasilChain(parsed.p12Buffer, password);
+      await checkIcpBrasilChain(parsed.p12Buffer, password, {
+        uploadedBy: tenantId,
+      });
 
     // 4. Extract CNPJ from certificate subject and compare with company taxId
     const certCNPJ =
@@ -428,14 +436,22 @@ export class CertificateService {
   // ─── Office (proxy) certificates ─────────────────────────────────────────────
 
   /** Parses and checks a PKCS#12 file (password, validity, ICP-Brasil chain). Saves and encrypts nothing. */
-  private parseProxyFile(p12File: Buffer, password: string) {
-    const parsed = this.parser.parseP12(p12File, password);
+  private async parseProxyFile(
+    p12File: Buffer,
+    password: string,
+    tenantId: string,
+  ): Promise<ParsedP12> {
+    const parsed = await this.parser.readP12(p12File, password, {
+      uploadedBy: tenantId,
+    });
     if (parsed.validUntil < new Date()) {
       throw new CertificateExpiredError(parsed.validUntil);
     }
     // Same rule as the company upload: only ICP-Brasil works with the government.
     if (process.env.NODE_ENV !== 'test')
-      assertIcpBrasilChain(parsed.p12Buffer, password);
+      await checkIcpBrasilChain(parsed.p12Buffer, password, {
+        uploadedBy: tenantId,
+      });
     return parsed;
   }
 
@@ -446,7 +462,7 @@ export class CertificateService {
     tenantId: string,
     environment: ExecutionEnvironment,
   ): Promise<Certificate> {
-    const parsed = this.parseProxyFile(p12File, password);
+    const parsed = await this.parseProxyFile(p12File, password, tenantId);
     const { encryptedBlob, encryptedDek, dekIv } = await this.encryptor.encrypt(
       Buffer.from(
         JSON.stringify({
@@ -572,7 +588,7 @@ export class CertificateService {
       tenantId,
       environment,
     );
-    const parsed = this.parseProxyFile(p12File, password);
+    const parsed = await this.parseProxyFile(p12File, password, tenantId);
     return {
       holderName: parsed.holder.name,
       holderKind: parsed.holder.kind,

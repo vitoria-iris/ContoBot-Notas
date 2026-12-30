@@ -85,7 +85,7 @@ function build() {
     batchRecomputeStatus: jest.fn(),
   };
   const parser = {
-    parseP12: jest.fn().mockReturnValue(parsedFile()),
+    readP12: jest.fn().mockReturnValue(parsedFile()),
     extractCNPJFromSubject: jest.fn(),
   };
   const encryptor = {
@@ -169,7 +169,7 @@ describe('CertificateService office certificates', () => {
 
     it('accepts an e-CPF', async () => {
       const { service, parser } = build();
-      parser.parseP12.mockReturnValue(parsedFile('52998224725'));
+      parser.readP12.mockReturnValue(parsedFile('52998224725'));
       const view = await service.uploadProxy(
         tenantId,
         'live',
@@ -216,7 +216,7 @@ describe('CertificateService office certificates', () => {
     it('validates file and password and says who the new holder is, saving nothing', async () => {
       const { service, certRepo, parser } = build();
       certRepo.findById.mockResolvedValue(makeCert());
-      parser.parseP12.mockReturnValue(parsedFile('99888777000166'));
+      parser.readP12.mockReturnValue(parsedFile('99888777000166'));
       const result = await service.checkProxyReplacement(
         'cert-1',
         tenantId,
@@ -245,7 +245,7 @@ describe('CertificateService office certificates', () => {
         ),
       ).rejects.toBeInstanceOf(CertificateNotFoundError);
       certRepo.findById.mockResolvedValue(makeCert());
-      parser.parseP12.mockReturnValue({
+      parser.readP12.mockReturnValue({
         ...parsedFile(),
         validUntil: new Date(Date.now() - 1000),
       });
@@ -351,7 +351,7 @@ describe('CertificateService office certificates', () => {
       const { service, certRepo, parser } = build();
       certRepo.findById.mockResolvedValue(makeCert());
       certRepo.repointCompanies.mockResolvedValue([]);
-      parser.parseP12.mockReturnValue(parsedFile('99888777000166'));
+      parser.readP12.mockReturnValue(parsedFile('99888777000166'));
       const result = await service.replaceProxy(
         'cert-1',
         tenantId,
@@ -705,7 +705,7 @@ describe('CertificateService office certificates', () => {
       const { service, certRepo, companyRepo, parser } = build();
       const c = company('cert-1');
       companyRepo.findByIdAndTenantId.mockResolvedValue(c);
-      parser.parseP12.mockReturnValue(parsedFile('12345678000190'));
+      parser.readP12.mockReturnValue(parsedFile('12345678000190'));
       parser.extractCNPJFromSubject.mockReturnValue('12345678000190');
       const proxy = makeCert();
 
@@ -732,7 +732,7 @@ describe('CertificateService office certificates', () => {
     it('keeps requiring the certificate CNPJ to match the company (mode 1)', async () => {
       const { service, companyRepo, parser, certRepo } = build();
       companyRepo.findByIdAndTenantId.mockResolvedValue(company(null));
-      parser.parseP12.mockReturnValue(parsedFile('99888777000166'));
+      parser.readP12.mockReturnValue(parsedFile('99888777000166'));
       parser.extractCNPJFromSubject.mockReturnValue('99888777000166');
       await expect(
         service.upload(companyId, tenantId, Buffer.from('p'), 'pw', 'live'),

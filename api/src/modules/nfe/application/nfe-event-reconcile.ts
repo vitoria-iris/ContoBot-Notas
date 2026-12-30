@@ -13,9 +13,10 @@ import {
 } from '@/modules/invoice/application/fiscal-portal-breaker';
 import type { ExecutionEnvironment } from '@/shared/domain/execution-environment';
 import { INfeDocumentRepository } from '../domain/nfe-document.repository';
-import { CANCEL_TP_EVENTO } from '../domain/nfe-event';
+import type { NfeDocument } from '../domain/nfe-document';
+import { CANCEL_TP_EVENTO, type NfeFiscalEvent } from '../domain/nfe-event';
 import { TypeormNfeEvents } from '../infra/typeorm-nfe-events';
-import { NfeEventContext, certificateProblemOf } from './nfe-event-context';
+import { NfeEventContext, certificateRetryAt } from './nfe-event-context';
 import {
   NfeEventOutcomeService,
   isDuplicateCancel,
@@ -99,9 +100,9 @@ export class NfeEventReconcile {
         tenantId,
         environment,
       );
-    } catch (error) {
-      const problem = certificateProblemOf(error);
-      return this.outcomes.rejected(event, doc, problem.code, problem.message);
+    } catch {
+      // The SEFAZ may have the event already: without a certificate to ask with, it is never refused.
+      return this.waitForCertificate(event, doc, look);
     }
     const ctx = this.access.context(
       issuer.uf,
@@ -166,9 +167,28 @@ export class NfeEventReconcile {
     return this.lookAgain(event, doc, look);
   }
 
+  /** Nothing was asked: the same look waits for a certificate that opens, for some days. */
+  private async waitForCertificate(
+    event: NfeFiscalEvent,
+    doc: NfeDocument,
+    look: number,
+  ): Promise<void> {
+    const at = certificateRetryAt(event.updatedAt);
+    if (at)
+      return this.outcomes.later(
+        doc,
+        eventReconcileMessage(doc, event, look, at, true),
+      );
+    // Left `pending_check`, as when the SEFAZ never confirms.
+    this.logger.warn(
+      { documentId: doc.id, eventId: event.id },
+      'No certificate to look for the event at the SEFAZ',
+    );
+  }
+
   private async lookAgain(
-    event: Parameters<NfeEventOutcomeService['pendingCheck']>[0],
-    doc: Parameters<NfeEventOutcomeService['pendingCheck']>[1],
+    event: NfeFiscalEvent,
+    doc: NfeDocument,
     look: number,
   ): Promise<void> {
     if (look >= MAX_EVENT_LOOKS) {

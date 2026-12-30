@@ -1,3 +1,4 @@
+import { CertificateReadUnavailableError } from '@/infra/certificate-reader/certificate-reader';
 import { UnprocessableEntityException } from '@nestjs/common';
 import { parseRetConsCad } from '@/infra/external/nfe/sefaz/cadastro';
 import { Company } from '../domain/company';
@@ -95,6 +96,31 @@ const settingsRow = (companyId: string): NfeSettings => ({
 });
 
 describe('CompanyNfeSettingsService', () => {
+  describe('when the server cannot open the certificate now', () => {
+    const busy = new CertificateReadUnavailableError();
+
+    it('says so in a check asked by a person, instead of "no certificate"', async () => {
+      const c = company('SP');
+      const { service, cadastro } = build(c, undefined, settingsRow(c.id));
+      cadastro.lookup.mockRejectedValue(busy);
+      await expect(
+        service.get('c', tenantId, 'test', { check: true }),
+      ).rejects.toBe(busy);
+    });
+
+    it('still answers that the settings were saved', async () => {
+      const c = company('SP');
+      const { service, cadastro, repo } = build(c);
+      cadastro.lookup.mockRejectedValue(busy);
+      await expect(
+        service.update('c', tenantId, 'test', {
+          stateRegistration: '110042490114',
+        }),
+      ).resolves.toBeDefined();
+      expect(repo.upsert.mock.calls).toHaveLength(1);
+    });
+  });
+
   it('shows the defaults and what is missing before any setting', async () => {
     const { service } = build(company('SP'));
     const view = await service.get('c', tenantId, 'test');

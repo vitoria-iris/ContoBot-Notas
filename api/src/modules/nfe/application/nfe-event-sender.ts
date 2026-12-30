@@ -1,3 +1,4 @@
+import { CertificateReadUnavailableError } from '@/infra/certificate-reader/certificate-reader';
 import { endpointTpEmis } from '@/infra/external/nfe/sefaz/endpoints';
 import { Inject, Injectable } from '@nestjs/common';
 import type { SignedNfe } from '@/infra/external/nfe/sefaz/signed-nfe';
@@ -24,6 +25,14 @@ import { gatewayTypeOf } from './nfe-transition.service';
 
 /** The breaker is open (or the service said 108/109): the same send is put off this long. */
 const RETRY_DELAY_MS = 60_000;
+
+/** Which delivery of the message this is. */
+export interface EventDelivery {
+  /** An earlier one may have sent the event and died before keeping the answer. */
+  repeated: boolean;
+  /** The relay will not deliver it again. */
+  last: boolean;
+}
 
 /** An event the SEFAZ said it registered, as the outcome service stores it. */
 export function receiptOf(value: EventReceipt) {
@@ -58,6 +67,7 @@ export class NfeEventSender {
     tenantId: string,
     environment: ExecutionEnvironment,
     attempt = 0,
+    delivery: EventDelivery = { repeated: false, last: false },
   ): Promise<void> {
     this.context.assertEnvironment(environment);
     const event = await this.events.find(eventId, tenantId);
@@ -85,6 +95,22 @@ export class NfeEventSender {
         environment,
       );
     } catch (error) {
+      const ours = error instanceof CertificateReadUnavailableError;
+      if (ours && !delivery.last) throw error;
+      // A failure of ours, or an event that an earlier send may have taken to the SEFAZ, is never
+      // refused: the look by the key tells, and sends the same request if the SEFAZ has not got it.
+      if (ours || delivery.repeated || attempt > 0)
+        return this.outcomes.pendingCheck(
+          event,
+          doc,
+          eventReconcileMessage(
+            doc,
+            event,
+            1,
+            new Date(Date.now() + reconciliationDelayMs(1)),
+            true,
+          ),
+        );
       const problem = certificateProblemOf(error);
       return this.outcomes.rejected(event, doc, problem.code, problem.message);
     }

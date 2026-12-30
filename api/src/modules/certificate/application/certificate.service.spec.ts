@@ -68,7 +68,7 @@ function createMockEncryptor() {
 
 function createMockParser() {
   return {
-    parseP12: jest.fn(),
+    readP12: jest.fn(),
     extractTaxId: jest.fn(),
     extractCNPJFromSubject: jest.fn(),
   } as unknown as jest.Mocked<CertificateParserService>;
@@ -146,7 +146,7 @@ describe('CertificateService', () => {
     };
 
     beforeEach(() => {
-      mockParser.parseP12.mockReturnValue(validParsedP12);
+      mockParser.readP12.mockResolvedValue(validParsedP12);
       mockParser.extractCNPJFromSubject.mockReturnValue('12345678000190');
     });
 
@@ -266,7 +266,9 @@ describe('CertificateService', () => {
 
       expect(result.companyId).toBe(companyId);
       expect(result.status).toBe('active');
-      expect(mockParser.parseP12).toHaveBeenCalledWith(p12Buffer, 'password');
+      expect(mockParser.readP12).toHaveBeenCalledWith(p12Buffer, 'password', {
+        uploadedBy: tenantId,
+      });
       expect(mockEncryptor.encrypt).toHaveBeenCalled();
       expect(mockRepo.save).toHaveBeenCalled();
     });
@@ -298,7 +300,7 @@ describe('CertificateService', () => {
     });
 
     it('prefers the tax id the parser read from the certificate itself', async () => {
-      mockParser.parseP12.mockReturnValue({
+      mockParser.readP12.mockResolvedValue({
         serialNumber: 'AB',
         issuer: 'CN=AC',
         subject: 'CN=SOMETHING',
@@ -330,7 +332,7 @@ describe('CertificateService', () => {
 
     it('rejects expired certificate', async () => {
       const p12Buffer = Buffer.from('fake-p12-file');
-      mockParser.parseP12.mockReturnValue({
+      mockParser.readP12.mockResolvedValue({
         ...validParsedP12,
         validUntil: new Date(Date.now() - 86400000), // Expired yesterday
       });
@@ -344,7 +346,7 @@ describe('CertificateService', () => {
 
     it('throws CertificateInvalidError for bad P12 password', async () => {
       const p12Buffer = Buffer.from('fake-p12-file');
-      mockParser.parseP12.mockImplementation(() => {
+      mockParser.readP12.mockImplementation(() => {
         throw new CertificateInvalidError('Invalid password');
       });
 
