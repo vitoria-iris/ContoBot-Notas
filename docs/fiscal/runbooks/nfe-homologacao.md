@@ -42,6 +42,8 @@ Roteiro de aceite do PR 5, em **SP** e numa UF da **SVRS**, sempre em homologaç
 2. **Duas cartas de correção.** Em outra nota autorizada, `POST /v1/invoices/{id}/corrections` duas vezes
    seguidas. Esperado: `sequence` 1 e 2, as duas `registered`, webhook `nfe.document.corrected` para
    cada uma, a nota continua `authorized`.
+   Se a SEFAZ responder 573 (já existe carta com essa sequência), a carta fica `pending_check` até a
+   consulta mostrar o conteúdo: a mesma carta vira `registered`; outra carta, `rejected`.
 3. **Inutilização.** Descarte uma NF-e rejeitada (`POST /v1/invoices/{id}/discard`) e inutilize o número
    dela com `POST /v1/invoices/inutilizations` (com `type: "nfe"`). Esperado: `pending` e depois `homologada` (cStat 102),
    webhook `nfe.inutilization.completed`. Em `GET /v1/invoices/number-gaps?type=nfe` a faixa some. Inutilize também

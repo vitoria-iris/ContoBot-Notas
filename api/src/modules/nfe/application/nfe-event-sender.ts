@@ -20,6 +20,7 @@ import {
   isDuplicateCancel,
 } from './nfe-event-outcome.service';
 import { eventReconcileMessage, eventSendMessage } from './nfe-messages';
+import { isDuplicateLetter } from './nfe-same-letter';
 import { NfeSefazAccess } from './nfe-sefaz-access';
 import { gatewayTypeOf } from './nfe-transition.service';
 
@@ -178,7 +179,11 @@ export class NfeEventSender {
       case 'rejected':
         await this.breaker.recordSuccess(environment, authority);
         // "Already registered / already cancelled" is not a refusal: the SEFAZ has it, so ask by key.
-        if (isDuplicateCancel(event, outcome.code))
+        // For a letter, the look also tells if what the SEFAZ has is this same letter.
+        if (
+          isDuplicateCancel(event, outcome.code) ||
+          isDuplicateLetter(event, outcome.code)
+        )
           return this.outcomes.pendingCheck(
             event,
             doc,

@@ -14,7 +14,11 @@ import {
 import type { ExecutionEnvironment } from '@/shared/domain/execution-environment';
 import { INfeDocumentRepository } from '../domain/nfe-document.repository';
 import type { NfeDocument } from '../domain/nfe-document';
-import { CANCEL_TP_EVENTO, type NfeFiscalEvent } from '../domain/nfe-event';
+import {
+  CANCEL_TP_EVENTO,
+  CORRECTION_TP_EVENTO,
+  type NfeFiscalEvent,
+} from '../domain/nfe-event';
 import { TypeormNfeEvents } from '../infra/typeorm-nfe-events';
 import { NfeEventContext, certificateRetryAt } from './nfe-event-context';
 import {
@@ -22,18 +26,26 @@ import {
   isDuplicateCancel,
 } from './nfe-event-outcome.service';
 import { eventReconcileMessage, eventSendMessage } from './nfe-messages';
+import {
+  DUPLICATE_LETTER_CSTAT,
+  compareLetters,
+  isDuplicateLetter,
+} from './nfe-same-letter';
 import { NfeSefazAccess } from './nfe-sefaz-access';
 import { gatewayTypeOf } from './nfe-transition.service';
 
 /** Looks at the SEFAZ for an event before a person has to step in (same schedule as the NF-e). */
 export const MAX_EVENT_LOOKS = 5;
 
+const OTHER_LETTER_MESSAGE =
+  'A SEFAZ já tem outra carta de correção com este número de sequência. Envie a correção de novo: ela recebe o próximo número.';
+
 /**
  * An event whose answer was lost (`pending_check`): asks the SEFAZ for the NF-e by its key (the
  * answer lists the registered events as `procEventoNFe`). The event is registered when it is
- * there; when the SEFAZ answers and it is not there, it goes back to `pending` and the SAME signed
- * request is sent again (never a new one). While the SEFAZ does not answer, the looks go on, up to
- * `MAX_EVENT_LOOKS`.
+ * there (a correction letter, only when it is the same letter); when the SEFAZ answers and it is
+ * not there, it goes back to `pending` and the SAME signed request is sent again (never a new one).
+ * While the SEFAZ does not answer, the looks go on, up to `MAX_EVENT_LOOKS`.
  */
 @Injectable()
 export class NfeEventReconcile {
@@ -133,6 +145,24 @@ export class NfeEventReconcile {
     const found = answer.value.events.find(
       (e) => e.tpEvento === event.tpEvento && e.nSeq === event.nSeq,
     );
+    if (event.tpEvento === CORRECTION_TP_EVENTO) {
+      const match =
+        found && compareLetters(event.requestXml, found.procEventoXml);
+      // The sequence belongs to another letter, so this one was not registered.
+      if (match === 'different')
+        return this.outcomes.rejected(
+          event,
+          doc,
+          DUPLICATE_LETTER_CSTAT,
+          OTHER_LETTER_MESSAGE,
+        );
+      // Not known to be this letter, or said to exist and not shown: neither registered nor refused.
+      if (
+        match === 'unknown' ||
+        (!found && isDuplicateLetter(event, event.cStat ?? ''))
+      )
+        return this.lookAgain(event, doc, look);
+    }
     if (found)
       return this.outcomes.registered(event, doc, {
         protocol: found.protocol || null,

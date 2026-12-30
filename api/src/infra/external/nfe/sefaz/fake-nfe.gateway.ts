@@ -33,7 +33,7 @@ import type {
  *  - FAKE-204: duplicate. Issue answers `rejected` with code 204 and a hint to consult; the
  *    consultation returns the original authorization.
  *  - FAKE-108: the service is down (`unavailable`).
- *  - FAKE-EVT-REJ: the event services (cancel, CC-e, inutilization) answer `rejected` 573 (the cancellation answers 501, because 573 on a cancellation means "already registered").
+ *  - FAKE-EVT-REJ: the event services (cancel, CC-e, inutilization) answer `rejected`: 573 for the inutilization, 501 for the cancellation and 225 for the CC-e (573 on an event means "already registered").
  *  - FAKE-EVT-TIMEOUT in the justification or correction text: the event is registered, but the
  *    answer is lost (`uncertain`); the consultation by key then shows it (`procEventoNFe`).
  *
@@ -86,7 +86,9 @@ export class FakeNfeGateway implements FiscalDocumentGateway<SignedNfe> {
 
   readonly correct: CorrectCapability = {
     correct: (req: CorrectionRequest) =>
-      Promise.resolve(this.event(req.accessKey, req.correction, req.signedXml)),
+      Promise.resolve(
+        this.event(req.accessKey, req.correction, req.signedXml, '225'),
+      ),
   };
 
   readonly inutilize: InutilizeCapability = {
@@ -181,8 +183,8 @@ export class FakeNfeGateway implements FiscalDocumentGateway<SignedNfe> {
   private event(
     accessKey: string | undefined,
     text: string,
-    signedXml?: string,
-    refusal = '573',
+    signedXml: string | undefined,
+    refusal: string,
   ): GatewayOutcome<EventReceipt> {
     const scenario = accessKey
       ? this.store.get(accessKey)?.scenario
@@ -205,7 +207,7 @@ export class FakeNfeGateway implements FiscalDocumentGateway<SignedNfe> {
           tpEvento,
           nSeq,
           protocol,
-          procEventoXml: `<procEventoNFe xmlns="http://www.portalfiscal.inf.br/nfe" versao="1.00">${signedXml ?? ''}</procEventoNFe>`,
+          procEventoXml: procEventoOf(signedXml),
         },
       ]);
     }
@@ -217,7 +219,7 @@ export class FakeNfeGateway implements FiscalDocumentGateway<SignedNfe> {
         protocol,
         cStat: '135',
         xMotivo: CSTAT_MESSAGES['135'],
-        procXml: `<procEventoNFe xmlns="http://www.portalfiscal.inf.br/nfe" versao="1.00">${signedXml ?? ''}</procEventoNFe>`,
+        procXml: procEventoOf(signedXml),
         registeredAt: this.now(),
       },
     };
@@ -275,4 +277,10 @@ function scenarioOf(signedXml: string): string {
 function spTimestamp(date: Date): string {
   const shifted = new Date(date.getTime() - 3 * 3_600_000);
   return `${shifted.toISOString().slice(0, 19)}-03:00`;
+}
+
+/** Like the SEFAZ, keeps the `<evento>` alone, without the lot it was sent in. */
+function procEventoOf(signedXml = ''): string {
+  const evento = /<evento\b[\s\S]*<\/evento>/.exec(signedXml)?.[0] ?? signedXml;
+  return `<procEventoNFe xmlns="http://www.portalfiscal.inf.br/nfe" versao="1.00">${evento}</procEventoNFe>`;
 }

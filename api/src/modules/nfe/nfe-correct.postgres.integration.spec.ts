@@ -1,3 +1,8 @@
+import type {
+  NfeConsultResult,
+  NfeEventRecord,
+} from '@/infra/external/nfe/sefaz/signed-nfe';
+import { MAX_EVENT_LOOKS } from './application/nfe-event-reconcile';
 import {
   createPostgresHarness,
   describePostgres,
@@ -108,7 +113,7 @@ describePostgres(
       await s.dispatch('nfe.correct', id);
       expect((await eventsOf(id))[0]).toMatchObject({
         status: 'rejected',
-        c_stat: '573',
+        c_stat: '225',
       });
       const next = await s.correctService.correct(
         id,
@@ -173,6 +178,142 @@ describePostgres(
       expect((await eventsOf(id))[0].status).toBe('pending_check');
       await s.dispatch('nfe.reconcile', id);
       expect((await eventsOf(id))[0].status).toBe('registered');
+    });
+
+    describe('when the SEFAZ says it already has a letter with the sequence', () => {
+      const corrected = (id: string) =>
+        s.deliveries.filter(
+          (d) =>
+            d.eventType === 'nfe.document.corrected' &&
+            d.data.documentId === id,
+        );
+      const consult = async (id: string) => {
+        const { access_key: key } = await s.row(id);
+        const answer = await s.fake.consult.consultByKey(
+          String(key),
+          {} as never,
+        );
+        return (answer as unknown as { value: NfeConsultResult }).value;
+      };
+      /** The SEFAZ shows its events with this change. */
+      const shows = async (
+        id: string,
+        change: (event: NfeEventRecord) => NfeEventRecord[],
+      ) => {
+        const value = await consult(id);
+        s.hooks.consult = () => ({
+          kind: 'ok',
+          value: { ...value, events: value.events.flatMap(change) },
+        });
+      };
+      const otherLetter = (event: NfeEventRecord): NfeEventRecord[] => [
+        {
+          ...event,
+          procEventoXml: event.procEventoXml
+            .replace(
+              /<xCorrecao>.*<\/xCorrecao>/,
+              '<xCorrecao>Outra carta, de outro sistema</xCorrecao>',
+            )
+            .replace(
+              /<DigestValue>.*?<\/DigestValue>/,
+              '<DigestValue>b3V0cmE=</DigestValue>',
+            ),
+        },
+      ];
+      afterEach(() => {
+        s.hooks.consult = undefined;
+      });
+
+      /** Registered at the SEFAZ, delivered again before the answer was kept. */
+      const deliverTwice = async (id: string) => {
+        const [message] = await s.messages('nfe.correct', id);
+        const lost = jest
+          .spyOn(s.breaker, 'recordSuccess')
+          .mockRejectedValueOnce(new Error('worker lost'));
+        await expect(
+          s.correctHandler.handle({ ...message, attempts: 1 }),
+        ).rejects.toThrow('worker lost');
+        lost.mockRestore();
+        await s.correctHandler.handle({ ...message, attempts: 2 });
+      };
+
+      it('registers it after a look shows the same letter', async () => {
+        const id = await s.issue('FAKE-100');
+        await s.correctService.correct(
+          id,
+          h.tenantId,
+          'test',
+          `${CORRECTION} & "fundos" <bloco 2>`,
+        );
+        await deliverTwice(id);
+        expect((await eventsOf(id))[0]).toMatchObject({
+          status: 'pending_check',
+          c_stat: '573',
+        });
+        expect(corrected(id)).toHaveLength(0);
+        await s.dispatch('nfe.reconcile', id);
+        expect((await eventsOf(id))[0]).toMatchObject({
+          status: 'registered',
+          c_stat: '135',
+        });
+        expect(corrected(id)).toHaveLength(1);
+      });
+
+      it('refuses it when the sequence belongs to another letter, and the next one goes on', async () => {
+        const id = await s.issue('FAKE-100');
+        await s.correctService.correct(id, h.tenantId, 'test', CORRECTION);
+        await deliverTwice(id);
+        await shows(id, otherLetter);
+        await s.dispatch('nfe.reconcile', id);
+        expect((await eventsOf(id))[0]).toMatchObject({
+          status: 'rejected',
+          c_stat: '573',
+          protocol: null,
+        });
+        expect(corrected(id)).toHaveLength(0);
+        s.hooks.consult = undefined;
+        await s.correctService.correct(id, h.tenantId, 'test', CORRECTION);
+        await s.dispatch('nfe.correct', id);
+        expect((await eventsOf(id))[1]).toMatchObject({
+          n_seq: 2,
+          status: 'registered',
+        });
+      });
+
+      it.each<[string, (event: NfeEventRecord) => NfeEventRecord[]]>([
+        ['is not shown', () => []],
+        [
+          'comes without its content',
+          (event) => [{ ...event, procEventoXml: '' }],
+        ],
+      ])('keeps it waiting when the letter %s', async (_name, change) => {
+        const id = await s.issue('FAKE-100');
+        await s.correctService.correct(id, h.tenantId, 'test', CORRECTION);
+        await deliverTwice(id);
+        const sent = (await s.messages('nfe.correct', id)).length;
+        await shows(id, change);
+        for (let look = 1; look <= MAX_EVENT_LOOKS + 1; look += 1)
+          await s.dispatch('nfe.reconcile', id);
+        expect((await eventsOf(id))[0].status).toBe('pending_check');
+        expect(corrected(id)).toHaveLength(0);
+        // A request the SEFAZ called a duplicate is not sent again.
+        expect(await s.messages('nfe.correct', id)).toHaveLength(sent);
+      });
+
+      it('does not take another letter for one whose answer was lost', async () => {
+        const id = await s.issue('FAKE-100');
+        await s.correctService.correct(
+          id,
+          h.tenantId,
+          'test',
+          `${CORRECTION} FAKE-EVT-TIMEOUT`,
+        );
+        await s.dispatch('nfe.correct', id);
+        await shows(id, otherLetter);
+        await s.dispatch('nfe.reconcile', id);
+        expect((await eventsOf(id))[0].status).toBe('rejected');
+        expect(corrected(id)).toHaveLength(0);
+      });
     });
 
     it('GET events: the states and the letters in time order', async () => {
