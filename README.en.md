@@ -81,8 +81,8 @@ You need **Docker with Compose v2** and **Node.js 24**. Docker installs the appl
 ### 1. Clone and generate your configuration
 
 ```bash
-git clone https://github.com/corvo-technology/corvo-nfse.git
-cd corvo-nfse
+git clone https://github.com/vitoria-iris/ContoBot-Notas.git
+cd ContoBot-Notas
 node scripts/setup-env.mjs
 ```
 

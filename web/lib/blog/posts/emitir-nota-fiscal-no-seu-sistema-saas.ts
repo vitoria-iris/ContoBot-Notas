@@ -136,7 +136,7 @@ export const post: BlogPost = {
     { kind: "h2", text: "Código aberto e hospedagem própria" },
     {
       kind: "p",
-      text: "A API, o processador de notas e o painel são públicos sob a licença AGPL-3.0 no [repositório da ContoBot no GitHub](https://github.com/corvo-technology/corvo-nfse). Quem prefere pode hospedar por conta própria com Docker Compose, seguindo o arquivo SELF_HOSTING.md.",
+      text: "A API, o processador de notas e o painel são públicos sob a licença AGPL-3.0 no [repositório da ContoBot no GitHub](https://github.com/vitoria-iris/ContoBot-Notas). Quem prefere pode hospedar por conta própria com Docker Compose, seguindo o arquivo SELF_HOSTING.md.",
     },
   ],
   faq: [

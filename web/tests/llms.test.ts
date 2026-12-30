@@ -62,7 +62,7 @@ describe("llms.txt and llms-full.txt", () => {
     it(`says the project is open source under AGPL-3.0 and links the repository in ${locale}`, () => {
       const index = buildLlmsTxt(locale);
       expect(index).toMatch(/AGPL-3\.0/);
-      expect(index).toContain("https://github.com/corvo-technology/corvo-nfse");
+      expect(index).toContain("https://github.com/vitoria-iris/ContoBot-Notas");
     });
 
     it(`lists the 6 MCP clients and the legal links in ${locale}`, () => {

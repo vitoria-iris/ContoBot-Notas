@@ -19,8 +19,8 @@ The local containers use `NODE_ENV=development` so browser sessions work over HT
 Install Docker with Compose v2 and Node.js 24. Yarn is optional for Docker; install Yarn 1.22.22 if you want to use the root command shortcuts.
 
 ```bash
-git clone https://github.com/corvo-technology/corvo-nfse.git
-cd corvo-nfse
+git clone https://github.com/vitoria-iris/ContoBot-Notas.git
+cd ContoBot-Notas
 node scripts/setup-env.mjs
 ```
 

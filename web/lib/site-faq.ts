@@ -115,8 +115,8 @@ function rawSections(live: boolean): RawSection[] {
           id: "quem-esta-por-tras",
           q: { pt: "Quem está por trás da ContoBot?", en: "Who is behind ContoBot?" },
           a: {
-            pt: `A ContoBot é operada pela ${COMPANY_NAME} (CNPJ ${COMPANY_TAX_ID}), conforme os Termos de uso. O código é público no GitHub, na organização corvo-technology, e o contato é contato@contobot.com.br.`,
-            en: `ContoBot is operated by ${COMPANY_NAME} (CNPJ ${COMPANY_TAX_ID}), as stated in the Terms of service. The code is public on GitHub, in the corvo-technology organization, and the contact is contato@contobot.com.br.`,
+            pt: `A ContoBot é operada pela ${COMPANY_NAME} (CNPJ ${COMPANY_TAX_ID}), conforme os Termos de uso. O código é público no GitHub, no repositório vitoria-iris/ContoBot-Notas, e o contato é contato@contobot.com.br.`,
+            en: `ContoBot is operated by ${COMPANY_NAME} (CNPJ ${COMPANY_TAX_ID}), as stated in the Terms of service. The code is public on GitHub, in the vitoria-iris/ContoBot-Notas repository, and the contact is contato@contobot.com.br.`,
           },
           link: { path: "/terms", label: { pt: "Ler os Termos de uso", en: "Read the Terms of service" } },
         },

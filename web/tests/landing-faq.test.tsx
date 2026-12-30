@@ -43,7 +43,7 @@ describe("landing FAQ", () => {
     expect(link("Ver como conectar")).toBe("/pt/docs/payment-integrations");
     expect(link("Ver os SDKs")).toBe("/pt/docs/sdks");
     expect(link("Ver o MCP")).toBe("/pt/docs/mcp");
-    expect(link("Ver o código no GitHub")).toBe("https://github.com/corvo-technology/corvo-nfse");
+    expect(link("Ver o código no GitHub")).toBe("https://github.com/vitoria-iris/ContoBot-Notas");
   });
 
   it("covers municipalities, issuing (with email, certificate and regimes), several CNPJs, payment platforms and SDKs", () => {
