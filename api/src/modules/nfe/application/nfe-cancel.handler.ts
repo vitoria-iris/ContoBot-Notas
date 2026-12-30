@@ -28,12 +28,9 @@ export class NfeCancelHandler implements OutboxHandler, OnModuleInit {
   async handle(message: OutboxMessage): Promise<void> {
     const { eventId, tenantId, attempt } =
       message.payload as unknown as NfeEventMessagePayload;
-    await this.sender.send(
-      eventId,
-      tenantId,
-      message.environment,
-      attempt,
-      isLastTry(message, this.config),
-    );
+    await this.sender.send(eventId, tenantId, message.environment, attempt, {
+      repeated: message.attempts > 1,
+      last: isLastTry(message, this.config),
+    });
   }
 }

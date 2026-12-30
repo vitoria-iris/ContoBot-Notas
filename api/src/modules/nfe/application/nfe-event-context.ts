@@ -1,6 +1,12 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { CertificateReadUnavailableError } from '@/infra/certificate-reader/certificate-reader';
-import { CertificateNotFoundError } from '@/modules/certificate/domain/errors';
+import { CertificateLoadError } from '@/infra/external/nfe/sefaz/certificate-loader';
+import {
+  CertificateExpiredError,
+  CertificateInvalidError,
+  CertificateNotFoundError,
+} from '@/modules/certificate/domain/errors';
+import { ProxyCertificateNotAllowedError } from '@/modules/certificate/domain/proxy-errors';
 import { CompanyService } from '@/modules/company/application/company.service';
 import { ICompanyNfeSettingsRepository } from '@/modules/company/domain/company-nfe-settings.repository';
 import type { Uf } from '@/modules/fiscal-core/domain/ports/authority.port';
@@ -39,6 +45,35 @@ export function certificateProblemOf(error: unknown): CertificateProblem {
         message:
           'O certificado digital da empresa está vencido ou inválido; envie outro',
       };
+}
+
+/** True when the error is about the certificate itself. Any other one may be a failure of ours. */
+export function isCertificateProblem(error: unknown): boolean {
+  return [
+    CertificateNotFoundError,
+    CertificateExpiredError,
+    CertificateInvalidError,
+    CertificateLoadError,
+    ProxyCertificateNotAllowedError,
+  ].some((type) => error instanceof type);
+}
+
+const MINUTE_MS = 60_000;
+const CERTIFICATE_WAIT_MS = 7 * 24 * 60 * MINUTE_MS;
+
+/**
+ * When to try again a request that may already be at the SEFAZ and has no certificate to ask with:
+ * the customer may still send another one, so it waits for days, not for a few tries. The pause grows
+ * with the time already waited since `since`. `null`: waited long enough, it is left as it is.
+ */
+export function certificateRetryAt(
+  since: Date,
+  now: Date = new Date(),
+): Date | null {
+  const waited = now.getTime() - since.getTime();
+  if (waited >= CERTIFICATE_WAIT_MS) return null;
+  const pause = Math.min(30 * MINUTE_MS, Math.max(2 * MINUTE_MS, waited));
+  return new Date(now.getTime() + pause);
 }
 
 /**

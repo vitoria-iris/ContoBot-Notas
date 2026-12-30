@@ -2,7 +2,6 @@ import { CertificateReadUnavailableError } from '@/infra/certificate-reader/cert
 import { CertificateLoadError } from '@/infra/external/nfe/sefaz/certificate-loader';
 import type { OutboxMessage } from '@/modules/invoice/domain/outbox-message';
 import { MAX_EVENT_LOOKS } from './application/nfe-event-reconcile';
-import { MAX_INUTILIZATION_ATTEMPTS } from './application/nfe-inutilize.handler';
 import { NfeSefazAccess } from './application/nfe-sefaz-access';
 import {
   createPostgresHarness,
@@ -14,6 +13,16 @@ import { createNfeStack, type NfeStack } from './testing/nfe-stack';
 const REASON = 'Cancelamento por erro na digitação do pedido';
 /** The `outbox.maxAttempts` of the stack: the relay does not deliver a message again after it. */
 const MAX_ATTEMPTS = 10;
+
+function deferred<T>() {
+  let resolve!: (value: T) => void;
+  let reject!: (error: Error) => void;
+  const promise = new Promise<T>((yes, no) => {
+    resolve = yes;
+    reject = no;
+  });
+  return { promise, resolve, reject };
+}
 
 describePostgres('NF-e and NFC-e when a certificate cannot be opened', () => {
   let h: PostgresHarness;
@@ -28,6 +37,7 @@ describePostgres('NF-e and NFC-e when a certificate cannot be opened', () => {
   beforeEach(() => {
     s.redis.values.clear();
     s.redis.sets.clear();
+    s.hooks.beforeIssue = undefined;
     certificate = jest.spyOn(NfeSefazAccess.prototype, 'certificate');
   });
   afterEach(() => jest.restoreAllMocks());
@@ -97,6 +107,172 @@ describePostgres('NF-e and NFC-e when a certificate cannot be opened', () => {
         last_error_code: 'CERTIFICATE_UNUSABLE',
       });
     });
+
+    it('looks up by the key a note that may have reached the SEFAZ, even with an unusable certificate', async () => {
+      const id = await s.issue('FAKE-108');
+      certificate.mockRejectedValue(new CertificateLoadError('expired'));
+      await s.emit.handle(await newest('nfe.emit', id));
+      expect(await s.row(id)).toMatchObject({
+        status: 'reconciliation_required',
+        last_error_code: 'CERTIFICATE_UNUSABLE',
+      });
+      while ((await s.row(id)).status === 'reconciliation_required')
+        await s.reconcile.handle(await newest('nfe.reconcile', id));
+      expect((await s.row(id)).status).toBe('manual_review');
+    });
+
+    it.each([
+      ['cannot be opened', new CertificateReadUnavailableError()],
+      ['is unusable', new CertificateLoadError('expired')],
+    ])(
+      'leaves the note to another delivery that is sending it when the certificate %s',
+      async (_, error) => {
+        const id = await accept();
+        const message = await newest('nfe.emit', id, MAX_ATTEMPTS);
+        certificate.mockRestore();
+        const opened = await s.access.certificate(
+          h.companyId,
+          h.tenantId,
+          'test',
+        );
+        const slow = deferred<typeof opened>();
+        const asked = deferred<void>();
+        certificate = jest
+          .spyOn(NfeSefazAccess.prototype, 'certificate')
+          .mockImplementationOnce(() => {
+            asked.resolve();
+            return slow.promise;
+          })
+          .mockResolvedValue(opened);
+        const sending = deferred<void>();
+        const answer = deferred<void>();
+        s.hooks.beforeIssue = () => {
+          sending.resolve();
+          return answer.promise;
+        };
+        const first = s.emit.handle(message);
+        await asked.promise;
+        const second = s.emit.handle(message);
+        await sending.promise;
+        slow.reject(error);
+        await first;
+        expect((await s.row(id)).status).toBe('processing');
+        answer.resolve();
+        await second;
+        expect((await s.row(id)).status).toBe('authorized');
+      },
+    );
+
+    it('does not refuse a note that another delivery sent and put back in line meanwhile', async () => {
+      const id = await accept('FAKE-108');
+      const message = await newest('nfe.emit', id, MAX_ATTEMPTS);
+      const slow = deferred<never>();
+      const asked = deferred<void>();
+      certificate.mockImplementationOnce(() => {
+        asked.resolve();
+        return slow.promise;
+      });
+      const first = s.emit.handle(message);
+      await asked.promise;
+      await s.emit.handle(message);
+      expect((await s.row(id)).status).toBe('retry_pending');
+      slow.reject(new CertificateReadUnavailableError());
+      await first;
+      expect((await s.row(id)).status).toBe('retry_pending');
+    });
+  });
+
+  describe('off-line NFC-e, already with the consumer', () => {
+    const HOUR = 3_600_000;
+    const offline = (hoursAgo = 0) =>
+      s.issueNfceOffline(
+        'FAKE-100',
+        'test',
+        `cert-${Math.random()}`,
+        new Date(Date.now() - hoursAgo * HOUR),
+      );
+
+    it.each([
+      [
+        'the certificate cannot be opened',
+        new CertificateReadUnavailableError(),
+      ],
+      ['the server fails in another way', new Error('connection lost')],
+    ])('stays in line and is sent later when %s', async (_, error) => {
+      const id = await offline();
+      certificate.mockRejectedValue(error);
+      await s.emit.handle(await newest('nfe.emit', id, MAX_ATTEMPTS));
+      expect((await s.row(id)).status).toBe('contingency_pending');
+      const again = await newest('nfe.emit', id);
+      expect(again.availableAt.getTime()).toBeGreaterThan(Date.now());
+
+      certificate.mockRestore();
+      await s.emit.handle(again);
+      expect((await s.row(id)).status).toBe('authorized');
+    });
+
+    it('still warns about the deadline', async () => {
+      const id = await offline(21);
+      unavailable();
+      await s.emit.handle(await newest('nfe.emit', id, MAX_ATTEMPTS));
+      await s.alertHandler.process(id, h.tenantId, 'test');
+      expect(
+        s.deliveries.filter(
+          (d) =>
+            d.eventType === 'nfce.contingency.deadline_near' &&
+            d.data.documentId === id,
+        ),
+      ).toHaveLength(1);
+    });
+
+    it('goes to a person after the deadline, never refused, and can still be sent', async () => {
+      const id = await offline(25);
+      const { access_key: key } = await s.row(id);
+      unavailable();
+      let rounds = 0;
+      while ((await s.row(id)).status === 'contingency_pending') {
+        expect(++rounds).toBeLessThan(20);
+        await s.emit.handle(await newest('nfe.emit', id, MAX_ATTEMPTS));
+      }
+      expect(rounds).toBeGreaterThan(1);
+      expect((await s.row(id)).status).toBe('manual_review');
+      expect(s.deliveries.at(-1)).toMatchObject({
+        eventType: 'nfce.document.manual_review',
+        data: { documentId: id },
+      });
+
+      certificate.mockRestore();
+      await s.consult.sync(id, h.tenantId, 'test');
+      expect(await s.row(id)).toMatchObject({
+        status: 'authorized',
+        access_key: key,
+      });
+    });
+
+    it('is not put back in line when another delivery already sent it', async () => {
+      const id = await offline();
+      const message = await newest('nfe.emit', id, MAX_ATTEMPTS);
+      const slow = deferred<never>();
+      const asked = deferred<void>();
+      certificate.mockImplementationOnce(() => {
+        asked.resolve();
+        return slow.promise;
+      });
+      const first = s.emit.handle(message);
+      await asked.promise;
+      await s.emit.handle(message);
+      slow.reject(new CertificateReadUnavailableError());
+      await first;
+      expect((await s.row(id)).status).toBe('authorized');
+      expect(await s.messages('nfe.emit', id)).toHaveLength(1);
+    });
+
+    it('still refuses at once a certificate that is really unusable', async () => {
+      const id = await offline();
+      certificate.mockRejectedValue(new CertificateLoadError('expired'));
+      await s.emit.handle(await newest('nfe.emit', id));
+      expect((await s.row(id)).status).toBe('rejected');
+    });
   });
 
   it('looks for a lost answer a limited number of times, then leaves it to a person', async () => {
@@ -118,13 +294,16 @@ describePostgres('NF-e and NFC-e when a certificate cannot be opened', () => {
       );
       return row;
     };
-    const inutilize = (series: number) =>
+    const inutilize = (
+      series: number,
+      justification = 'Numeração pulada por falha do sistema emissor',
+    ) =>
       s.inutilizeService.create(h.tenantId, 'test', {
         companyId: h.companyId,
         series,
         start: 1,
         end: 1,
-        justification: 'Numeração pulada por falha do sistema emissor',
+        justification,
       });
     const inutilizationOf = async (id: string) => {
       const [row] = await h.admin.query<Array<Record<string, unknown>>>(
@@ -139,33 +318,59 @@ describePostgres('NF-e and NFC-e when a certificate cannot be opened', () => {
       return id;
     };
 
-    it('tries a cancellation again, and on the last try gives the note back as authorized', async () => {
+    /** The SEFAZ got the stored request, and the worker died before keeping the answer. */
+    const arriveWithoutAnswer = async (id: string) =>
+      s.fake.cancel.cancel(
+        {
+          accessKey: String((await s.row(id)).access_key),
+          reason: REASON,
+          justification: REASON,
+          signedXml: String((await eventOf(id)).request_xml),
+        },
+        {} as never,
+      );
+    /** As if the event or the inutilization had been waiting for more than a week. */
+    const age = (table: string, column: string, id: string) =>
+      h.admin.query(
+        `UPDATE "${h.schema}".${table} SET created_at = now() - interval '8 days', updated_at = now() - interval '8 days' WHERE ${column} = $1`,
+        [id],
+      );
+
+    it('tries a cancellation again, then waits for the certificate and sends the same request', async () => {
       const id = await askToCancel();
       unavailable();
       await expect(
         s.cancelHandler.handle(await newest('nfe.cancel', id)),
       ).rejects.toBeInstanceOf(CertificateReadUnavailableError);
-      expect((await s.row(id)).status).toBe('cancelling');
-
       await s.cancelHandler.handle(
         await newest('nfe.cancel', id, MAX_ATTEMPTS),
       );
-      expect((await s.row(id)).status).toBe('authorized');
-      expect(await eventOf(id)).toMatchObject({
-        status: 'rejected',
-        c_stat: null,
-        x_motivo: expect.stringContaining('peça de novo') as string,
-      });
-      expect(s.deliveries.at(-1)).toMatchObject({
-        eventType: 'nfe.document.cancellation_rejected',
-        data: { documentId: id, cStat: 'CERTIFICATE_NOT_OPENED' },
-      });
+      expect((await s.row(id)).status).toBe('cancelling');
+      expect((await eventOf(id)).status).toBe('pending_check');
 
       certificate.mockRestore();
-      await s.cancelService.cancel(id, h.tenantId, 'test', REASON);
+      await s.reconcile.handle(await newest('nfe.reconcile', id));
       await s.cancelHandler.handle(await newest('nfe.cancel', id));
       expect((await s.row(id)).status).toBe('cancelled');
     });
+
+    it.each([
+      ['cannot be opened', new CertificateReadUnavailableError(), MAX_ATTEMPTS],
+      ['is unusable', new CertificateLoadError('expired'), 2],
+    ])(
+      'finds a cancellation the SEFAZ already has when the certificate %s after a lost worker',
+      async (_, error, attempts) => {
+        const id = await askToCancel();
+        await arriveWithoutAnswer(id);
+        certificate.mockRejectedValue(error);
+        await s.cancelHandler.handle(await newest('nfe.cancel', id, attempts));
+        expect((await s.row(id)).status).toBe('cancelling');
+
+        certificate.mockRestore();
+        await s.reconcile.handle(await newest('nfe.reconcile', id));
+        expect((await s.row(id)).status).toBe('cancelled');
+      },
+    );
 
     it('still refuses at once an event or an inutilization with a certificate that is really unusable', async () => {
       const id = await askToCancel();
@@ -186,32 +391,77 @@ describePostgres('NF-e and NFC-e when a certificate cannot be opened', () => {
       });
     });
 
-    it('never refuses an event whose answer was lost: it looks again, up to the limit', async () => {
+    it.each([
+      ['cannot be opened', new CertificateReadUnavailableError()],
+      ['is unusable', new CertificateLoadError('expired')],
+    ])(
+      'never refuses an event whose answer was lost when the certificate %s',
+      async (_, error) => {
+        const id = await askToCancel(`${REASON} FAKE-EVT-TIMEOUT`);
+        await s.cancelHandler.handle(await newest('nfe.cancel', id));
+        certificate.mockRejectedValue(error);
+        for (let i = 0; i <= MAX_EVENT_LOOKS; i++)
+          await s.reconcile.handle(await newest('nfe.reconcile', id));
+        expect((await eventOf(id)).status).toBe('pending_check');
+        expect((await s.row(id)).status).toBe('cancelling');
+
+        certificate.mockRestore();
+        await s.reconcile.handle(await newest('nfe.reconcile', id));
+        expect((await s.row(id)).status).toBe('cancelled');
+      },
+    );
+
+    it('stops looking for an event after some days, and leaves it pending', async () => {
       const id = await askToCancel(`${REASON} FAKE-EVT-TIMEOUT`);
       await s.cancelHandler.handle(await newest('nfe.cancel', id));
-      expect((await eventOf(id)).status).toBe('pending_check');
       unavailable();
-      for (let look = 1; look <= MAX_EVENT_LOOKS; look++)
-        await s.reconcile.handle(await newest('nfe.reconcile', id));
-      expect(await s.messages('nfe.reconcile', id)).toHaveLength(
-        MAX_EVENT_LOOKS,
-      );
+      await age('nfe_document_events', 'document_id', id);
+      const before = await s.messages('nfe.reconcile', id);
+      await s.reconcile.handle(before.at(-1)!);
+      expect(await s.messages('nfe.reconcile', id)).toHaveLength(before.length);
       expect((await eventOf(id)).status).toBe('pending_check');
-      expect((await s.row(id)).status).toBe('cancelling');
     });
 
-    it('tries an inutilization again a limited number of times, without refusing it', async () => {
-      const { inutilization } = await inutilize(900);
-      const { id } = inutilization;
+    it('tries an inutilization again when a certificate opens, and stops after some days', async () => {
+      const { id } = (await inutilize(900)).inutilization;
       unavailable();
-      for (let i = 0; i < MAX_INUTILIZATION_ATTEMPTS; i++)
-        await s.inutilizeHandler.handle(await newest('nfe.inutilize', id));
-      expect(await s.messages('nfe.inutilize', id)).toHaveLength(
-        MAX_INUTILIZATION_ATTEMPTS,
-      );
+      await s.inutilizeHandler.handle(await newest('nfe.inutilize', id));
+      await s.inutilizeHandler.handle(await newest('nfe.inutilize', id));
+      expect(await s.messages('nfe.inutilize', id)).toHaveLength(3);
+      expect((await inutilizationOf(id)).status).toBe('pending');
+
+      await age('nfe_inutilizations', 'id', id);
+      await s.inutilizeHandler.handle(await newest('nfe.inutilize', id));
+      expect(await s.messages('nfe.inutilize', id)).toHaveLength(3);
+      expect((await inutilizationOf(id)).status).toBe('pending');
+
       certificate.mockRestore();
       await s.inutilizeHandler.handle(await newest('nfe.inutilize', id));
       expect((await inutilizationOf(id)).status).toBe('homologada');
     });
+
+    it.each([
+      ['the answer was lost', 'Numeração pulada FAKE-EVT-TIMEOUT', 1],
+      ['the worker was lost', 'Numeração pulada por falha do emissor', 2],
+    ])(
+      'keeps pending, with an unusable certificate, an inutilization when %s',
+      async (_, justification, attempts) => {
+        const { id } = (await inutilize(902 + attempts, justification))
+          .inutilization;
+        if (attempts === 1)
+          await s.inutilizeHandler.handle(await newest('nfe.inutilize', id));
+        certificate.mockRejectedValue(new CertificateLoadError('expired'));
+        await s.inutilizeHandler.handle(
+          await newest('nfe.inutilize', id, attempts),
+        );
+        // The next one is a first delivery: what the earlier one may have sent is not forgotten.
+        await s.inutilizeHandler.handle(await newest('nfe.inutilize', id));
+        expect((await inutilizationOf(id)).status).toBe('pending');
+
+        certificate.mockRestore();
+        await s.inutilizeHandler.handle(await newest('nfe.inutilize', id));
+        expect((await inutilizationOf(id)).status).toBe('homologada');
+      },
+    );
   });
 });

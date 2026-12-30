@@ -246,13 +246,17 @@ export function eventReconcileMessage(
   };
 }
 
-/** `nfe.inutilize`; `attempt` > 0 is the same request sent again after a timeout or a service pause. */
+/**
+ * `nfe.inutilize`; `attempt` > 0 is the same request sent again after a timeout or a service pause.
+ * `paused` marks one put off before sending, so it never takes the key of the next real try.
+ */
 export function inutilizeMessage(
   inutilization: Pick<NfeInutilization, 'id' | 'tenantId' | 'companyId'> & {
     environment: NfeInutilization['environment'];
   },
   attempt = 0,
   availableAt?: Date,
+  paused = false,
 ): NewOutboxMessage {
   const payload: NfeInutilizeMessagePayload = {
     inutilizationId: inutilization.id,
@@ -266,7 +270,7 @@ export function inutilizeMessage(
     type: NFE_INUTILIZE,
     aggregateId: inutilization.id,
     payload: { ...payload },
-    dedupeKey: `${NFE_INUTILIZE}:${inutilization.id}:${attempt}`,
+    dedupeKey: `${NFE_INUTILIZE}:${inutilization.id}:${attempt}${paused && availableAt ? `p${availableAt.getTime()}` : ''}`,
     ...(availableAt ? { availableAt } : {}),
   };
 }

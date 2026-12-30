@@ -14,11 +14,7 @@ import type { ExecutionEnvironment } from '@/shared/domain/execution-environment
 import { INfeDocumentRepository } from '../domain/nfe-document.repository';
 import { CANCEL_TP_EVENTO } from '../domain/nfe-event';
 import { TypeormNfeEvents } from '../infra/typeorm-nfe-events';
-import {
-  CERTIFICATE_NOT_OPENED,
-  NfeEventContext,
-  certificateProblemOf,
-} from './nfe-event-context';
+import { NfeEventContext, certificateProblemOf } from './nfe-event-context';
 import {
   NfeEventOutcomeService,
   isDuplicateCancel,
@@ -29,6 +25,14 @@ import { gatewayTypeOf } from './nfe-transition.service';
 
 /** The breaker is open (or the service said 108/109): the same send is put off this long. */
 const RETRY_DELAY_MS = 60_000;
+
+/** Which delivery of the message this is. */
+export interface EventDelivery {
+  /** An earlier one may have sent the event and died before keeping the answer. */
+  repeated: boolean;
+  /** The relay will not deliver it again. */
+  last: boolean;
+}
 
 /** An event the SEFAZ said it registered, as the outcome service stores it. */
 export function receiptOf(value: EventReceipt) {
@@ -63,7 +67,7 @@ export class NfeEventSender {
     tenantId: string,
     environment: ExecutionEnvironment,
     attempt = 0,
-    lastTry = false,
+    delivery: EventDelivery = { repeated: false, last: false },
   ): Promise<void> {
     this.context.assertEnvironment(environment);
     const event = await this.events.find(eventId, tenantId);
@@ -91,13 +95,21 @@ export class NfeEventSender {
         environment,
       );
     } catch (error) {
-      // Delivered again while there are tries left. After that the request ends, and can be made again.
-      if (error instanceof CertificateReadUnavailableError && lastTry)
-        return this.outcomes.rejected(
+      const ours = error instanceof CertificateReadUnavailableError;
+      if (ours && !delivery.last) throw error;
+      // A failure of ours, or an event that an earlier send may have taken to the SEFAZ, is never
+      // refused: the look by the key tells, and sends the same request if the SEFAZ has not got it.
+      if (ours || delivery.repeated || attempt > 0)
+        return this.outcomes.pendingCheck(
           event,
           doc,
-          CERTIFICATE_NOT_OPENED,
-          'Não conseguimos abrir o certificado digital agora, por uma falha nossa. Nada foi enviado à SEFAZ; peça de novo.',
+          eventReconcileMessage(
+            doc,
+            event,
+            1,
+            new Date(Date.now() + reconciliationDelayMs(1)),
+            true,
+          ),
         );
       const problem = certificateProblemOf(error);
       return this.outcomes.rejected(event, doc, problem.code, problem.message);

@@ -35,7 +35,8 @@ export const NFE_STATUSES: readonly NfeStatus[] = [
 export const NFE_VALID_TRANSITIONS: Record<NfeStatus, NfeStatus[]> = {
   queued: ['processing'],
   // NFC-e issued off-line (`tpEmis` 9): delivered to the consumer already, waiting to be transmitted.
-  contingency_pending: ['processing'],
+  // A failure of ours never rejects it: when it lasts too long, a person has to look.
+  contingency_pending: ['processing', 'manual_review'],
   processing: [
     'authorized',
     'rejected',

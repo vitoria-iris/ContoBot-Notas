@@ -1,5 +1,4 @@
 import { CertificateReadUnavailableError } from '@/infra/certificate-reader/certificate-reader';
-import { CERTIFICATE_NOT_OPENED } from './nfe-event-context';
 import { isLastTry } from '@/modules/invoice/application/outbox-last-try';
 import { Inject, Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -11,7 +10,6 @@ import type {
   SignedNfe,
 } from '@/infra/external/nfe/sefaz/signed-nfe';
 import type { GatewayOutcome } from '@/modules/fiscal-core/domain/gateway-outcome';
-import { CertificateNotFoundError } from '@/modules/certificate/domain/errors';
 import { CompanyService } from '@/modules/company/application/company.service';
 import { ICompanyNfeSettingsRepository } from '@/modules/company/domain/company-nfe-settings.repository';
 import { FiscalDocumentRegistry } from '@/modules/fiscal-core/application/fiscal-document.registry';
@@ -24,16 +22,30 @@ import {
   PortalUnavailableError,
 } from '@/modules/invoice/application/fiscal-portal-breaker';
 import type { OutboxHandler } from '@/modules/invoice/domain/outbox-handler';
-import type { OutboxMessage } from '@/modules/invoice/domain/outbox-message';
+import type {
+  NewOutboxMessage,
+  OutboxMessage,
+} from '@/modules/invoice/domain/outbox-message';
+import { NFCE_CONTINGENCY_DEADLINE_MS } from '@/modules/nfce/domain/contingency';
 import type { ExecutionEnvironment } from '@/shared/domain/execution-environment';
 import { randomCnf } from '../domain/access-key';
 import { NfeXmlBuilder } from '../domain/builder/nfe-xml-builder';
-import type { NfeDocument, SvcEmission } from '../domain/nfe-document';
+import type {
+  NfeDocument,
+  NfeLastError,
+  SvcEmission,
+} from '../domain/nfe-document';
 import { INfeDocumentRepository } from '../domain/nfe-document.repository';
 import { draftFromDocument } from '../domain/nfe-draft-mapper';
 import { NFE_EMIT, type NfeMessagePayload } from '../domain/nfe-message-types';
 import { TypeormNfeContingencyStates } from '../infra/typeorm-nfe-contingency-states';
 import { TypeormNfeNumbering } from '../infra/typeorm-nfe-numbering';
+import { MAX_RECONCILE_ATTEMPTS } from './nfe-consult.service';
+import {
+  CERTIFICATE_NOT_OPENED,
+  certificateProblemOf,
+  isCertificateProblem,
+} from './nfe-event-context';
 import { nfeIssuerOf, nfeRespTec, nfeVerProc } from './nfe-issuer';
 import { emitRetryMessage, reconcileMessage } from './nfe-messages';
 import {
@@ -47,10 +59,6 @@ import { NfeTransitionService, gatewayTypeOf } from './nfe-transition.service';
 
 /** After this long without an answer from an open breaker, the job waits instead of failing. */
 const RETRY_DELAY_MS = 60_000;
-
-/** `certificate` problems end the document: the customer has to fix the company, not retry. */
-const CERTIFICATE_NOT_FOUND = 'CERTIFICATE_NOT_FOUND';
-const CERTIFICATE_UNUSABLE = 'CERTIFICATE_UNUSABLE';
 
 /**
  * Emits one NF-e or NFC-e (outbox `nfe.emit`; the model is the document's).
@@ -155,12 +163,28 @@ export class NfeEmitHandler implements OutboxHandler, OnModuleInit {
         model,
       );
     } catch (error) {
-      // This try sent nothing: the message is delivered again, while there are tries left.
-      if (error instanceof CertificateReadUnavailableError) {
+      // An off-line NFC-e is with the consumer: only a problem of the certificate itself refuses it.
+      const offline = doc.toSnapshot().tpEmis === 9;
+      if (
+        error instanceof CertificateReadUnavailableError ||
+        (offline && !isCertificateProblem(error))
+      ) {
+        // This try sent nothing: the message is delivered again, while there are tries left.
         if (!lastTry) throw error;
-        return this.stopWaitingForCertificate(doc);
+        return offline
+          ? this.keepOffline(doc)
+          : this.endWithoutSending(doc, {
+              type: 'communication',
+              code: CERTIFICATE_NOT_OPENED,
+              message:
+                'Não conseguimos abrir o certificado digital agora, por uma falha nossa. A nota não foi enviada; envie de novo.',
+            });
       }
-      return this.failConfiguration(doc, error);
+      // No usable certificate: the customer has to fix the company (the credit is refunded).
+      return this.endWithoutSending(doc, {
+        type: 'configuration',
+        ...certificateProblemOf(error),
+      });
     }
 
     // A retry and an off-line NFC-e (already numbered, keyed and signed) send the very same XML.
@@ -306,7 +330,7 @@ export class NfeEmitHandler implements OutboxHandler, OnModuleInit {
         doc,
         new Date(Date.now() + (resolution.retryAfterMs ?? RETRY_DELAY_MS)),
       );
-    await this.toReconciliation(doc, NO_ANSWER_CODE);
+    await this.toReconciliation(doc);
   }
 
   /**
@@ -375,7 +399,12 @@ export class NfeEmitHandler implements OutboxHandler, OnModuleInit {
   /** The send may have reached the SEFAZ: from now on only a consultation by key can tell. */
   private async toReconciliation(
     doc: NfeDocument,
-    code: string,
+    error: NfeLastError = {
+      type: 'communication',
+      code: NO_ANSWER_CODE,
+      message:
+        'Não houve resposta da SEFAZ; estamos conferindo pela chave, sem reenviar',
+    },
   ): Promise<void> {
     const delay = reconciliationDelayMs(1);
     const at = new Date(Date.now() + delay);
@@ -383,12 +412,7 @@ export class NfeEmitHandler implements OutboxHandler, OnModuleInit {
       from: ['processing'],
       change: (d) => {
         d.scheduleCheck(at, 1);
-        d.recordError({
-          type: 'communication',
-          code,
-          message:
-            'Não houve resposta da SEFAZ; estamos conferindo pela chave, sem reenviar',
-        });
+        d.recordError(error);
       },
       messages: [reconcileMessage(doc, 1, at)],
     });
@@ -400,48 +424,77 @@ export class NfeEmitHandler implements OutboxHandler, OnModuleInit {
       { documentId: doc.id },
       'NF-e left processing by a lost worker; reconciling by key',
     );
-    await this.toReconciliation(doc, NO_ANSWER_CODE);
+    await this.toReconciliation(doc);
   }
 
   /**
-   * The tries are over and the server never opened the certificate. A note that never left ends
-   * `rejected` and can be sent again. One that may have reached the SEFAZ is looked up by its key.
+   * This delivery gives up before sending. A note that never left ends `rejected`: it can be sent
+   * again and the credit comes back. One that may have reached the SEFAZ is looked up by its key.
+   * Another delivery of the same note may be sending it right now: each step only goes ahead from the
+   * state this one saw, so it never decides for the other.
    */
-  private async stopWaitingForCertificate(doc: NfeDocument): Promise<void> {
-    await this.transitions.apply(keyOf(doc), 'processing', {
-      from: ['queued', 'retry_pending', 'contingency_pending'],
+  private async endWithoutSending(
+    doc: NfeDocument,
+    error: NfeLastError,
+  ): Promise<void> {
+    let mayHaveArrived = false;
+    const taken = await this.transitions.apply(keyOf(doc), 'processing', {
+      from: [doc.status],
+      change: (locked) => {
+        // `queued` is a new attempt: what was transmitted before it was already answered.
+        mayHaveArrived =
+          doc.status !== 'queued' && locked.toSnapshot().transmittedAt !== null;
+      },
     });
-    if (doc.status !== 'queued' && doc.toSnapshot().transmittedAt)
-      return this.toReconciliation(doc, NO_ANSWER_CODE);
+    if (!taken.applied) return;
+    if (mayHaveArrived) return this.toReconciliation(doc, error);
     await this.transitions.apply(keyOf(doc), 'rejected', {
-      change: (d) =>
-        d.recordError({
-          type: 'communication',
-          code: CERTIFICATE_NOT_OPENED,
-          message:
-            'Não conseguimos abrir o certificado digital agora, por uma falha nossa. A nota não foi enviada; envie de novo.',
-        }),
+      from: ['processing'],
+      change: (d) => d.recordError(error),
     });
   }
 
-  /** No usable certificate: the document ends `rejected` with a `configuration` error (credit refunded). */
-  private async failConfiguration(
-    doc: NfeDocument,
-    error: unknown,
-  ): Promise<void> {
-    const code =
-      error instanceof CertificateNotFoundError
-        ? CERTIFICATE_NOT_FOUND
-        : CERTIFICATE_UNUSABLE;
-    const message =
-      code === CERTIFICATE_NOT_FOUND
-        ? 'Cadastre o certificado digital da empresa neste ambiente para emitir'
-        : 'O certificado digital da empresa está vencido ou inválido; envie outro';
-    await this.transitions.apply(keyOf(doc), 'processing', {
-      from: ['queued', 'retry_pending', 'contingency_pending'],
+  /**
+   * An off-line NFC-e that could not be sent for a failure of ours stays `contingency_pending` and is
+   * tried again, so the warning of the deadline still goes out. Past the deadline, a person has to look:
+   * from `manual_review` a synchronization still sends the same XML.
+   */
+  private async keepOffline(doc: NfeDocument): Promise<void> {
+    const s = doc.toSnapshot();
+    const rounds = s.reconcileAttempts + 1;
+    const issuedAt = s.contingencyAt ?? s.createdAt;
+    const late =
+      Date.now() - issuedAt.getTime() >= NFCE_CONTINGENCY_DEADLINE_MS;
+    const error = (message: string): NfeLastError => ({
+      type: 'communication',
+      code: CERTIFICATE_NOT_OPENED,
+      message: `Não conseguimos abrir o certificado digital agora, por uma falha nossa. ${message}`,
     });
-    await this.transitions.apply(keyOf(doc), 'rejected', {
-      change: (d) => d.recordError({ type: 'configuration', code, message }),
+    if (late && rounds >= MAX_RECONCILE_ATTEMPTS) {
+      await this.transitions.apply(keyOf(doc), 'manual_review', {
+        from: ['contingency_pending'],
+        change: (d) => {
+          d.scheduleCheck(null);
+          d.recordError(
+            error(
+              'A nota ainda não foi transmitida; sincronize para enviar de novo.',
+            ),
+          );
+        },
+      });
+      return;
+    }
+    const at = new Date(Date.now() + reconciliationDelayMs(rounds));
+    // Filled under the lock: a note that moved on meanwhile gets no other send.
+    const messages: NewOutboxMessage[] = [];
+    await this.transitions.touch(keyOf(doc), {
+      change: (locked) => {
+        if (locked.status !== 'contingency_pending') return;
+        locked.scheduleCheck(at, rounds);
+        locked.recordError(error('Vamos transmitir a nota assim que der.'));
+        messages.push(emitRetryMessage(locked, at));
+      },
+      messages,
     });
   }
 }
