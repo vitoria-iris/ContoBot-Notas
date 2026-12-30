@@ -31,13 +31,16 @@ export const ICP_BRASIL_CA: string = readFileSync(
 
 const parser = new CertificateParserService();
 
-/** `loadCertificate` in a separate thread, with a time limit. Use this one. */
+/** `loadCertificate` in a separate thread, with a time limit and the share of the workspace. Use this one. */
 export async function openCertificate(
   pfx: Buffer,
   password: string,
+  tenantId: string,
 ): Promise<LoadedCertificate> {
   try {
-    return await readCertificate('sefaz', pfx, password, 'stored');
+    return await readCertificate('sefaz', pfx, password, {
+      storedOf: tenantId,
+    });
   } catch (error) {
     if (!(error instanceof CertificateReadError)) throw error;
     throw new CertificateLoadError(

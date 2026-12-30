@@ -13,11 +13,12 @@ interface Entry {
 type Parse = (
   pfx: Buffer,
   password: string,
+  tenantId: string,
 ) => A1Certificate | Promise<A1Certificate>;
 
 /** `parsePfx` of open-nfse, in a separate thread and with a time limit. */
-const readInThread: Parse = (pfx, password) =>
-  readCertificate('nfse', pfx, password, 'stored');
+const readInThread: Parse = (pfx, password, tenantId) =>
+  readCertificate('nfse', pfx, password, { storedOf: tenantId });
 
 interface CacheOptions {
   readonly ttlMs?: number;
@@ -84,7 +85,7 @@ export class ParsedCertificateCache {
     }
     let opening = this.opening.get(key);
     if (!opening) {
-      opening = this.open(key, pfx, password).finally(() =>
+      opening = this.open(key, pfx, password, tenantId ?? '').finally(() =>
         this.opening.delete(key),
       );
       this.opening.set(key, opening);
@@ -96,8 +97,9 @@ export class ParsedCertificateCache {
     key: string,
     pfx: Buffer,
     password: string,
+    tenantId: string,
   ): Promise<A1Certificate> {
-    const certificate = await this.parse(pfx, password);
+    const certificate = await this.parse(pfx, password, tenantId);
     this.entries.set(key, { certificate, storedAt: this.now() });
     while (this.entries.size > this.maxEntries) {
       const [oldest] = this.entries.keys();

@@ -20,22 +20,20 @@ jest.mock('node:worker_threads', () => ({ Worker: FakeWorker }));
 import {
   CertificateReadUnavailableError,
   readCertificate,
+  type CertificateSource,
 } from './certificate-reader';
 
 const pfx = Buffer.from('arquivo-ficticio');
 let workspaces = 0;
-/** `upload` comes from a workspace of its own; any other name is the workspace that sends. */
-const read = (from: string) => {
-  const result = readCertificate(
-    'describe',
-    pfx,
-    'senha-ficticia',
-    from === 'stored'
-      ? 'stored'
-      : { uploadedBy: from === 'upload' ? `w-${++workspaces}` : from },
-  );
+const open = (source: CertificateSource) => {
+  const result = readCertificate('describe', pfx, 'senha-ficticia', source);
   result.catch(() => undefined);
   return result;
+};
+/** `upload` and `stored` come from a workspace of their own; any other name is the workspace that sends. */
+const read = (from: string) => {
+  if (from === 'stored') return open({ storedOf: `w-${++workspaces}` });
+  return open({ uploadedBy: from === 'upload' ? `w-${++workspaces}` : from });
 };
 const settle = () => jest.advanceTimersByTimeAsync(0);
 /** Lets every read end, so nothing is left in line for the next test. */
@@ -171,6 +169,91 @@ describe('limits of the certificate reader', () => {
     await expect(stored).resolves.toBe('stored');
     await drain();
     await Promise.allSettled(line);
+  });
+
+  describe('stored certificates', () => {
+    const BUSY = 'CertificateReadUnavailableError';
+    const stored = (workspace: string) => open({ storedOf: workspace });
+    /** The thread that reads for `workspace` answers `ms` after it starts. */
+    const answerAfter = (ms: number) => {
+      const seen = FakeWorker.all.length;
+      return setInterval(() => {
+        for (const worker of FakeWorker.all.slice(seen))
+          if (!answered.has(worker)) {
+            answered.add(worker);
+            setTimeout(
+              () => worker.emit('message', { ok: true, value: 1 }),
+              ms,
+            );
+          }
+      }, 10);
+    };
+    const answered = new Set<FakeWorker>();
+    let answers: NodeJS.Timeout | undefined;
+    afterEach(async () => {
+      await drain();
+      clearInterval(answers);
+    });
+
+    it('leaves places for the other workspaces when one has a lot to open', async () => {
+      Array.from({ length: 20 }, () => stored('escritorio-a'));
+      await settle();
+      expect(FakeWorker.all).toHaveLength(2);
+      const other = stored('escritorio-b');
+      await settle();
+      expect(FakeWorker.all).toHaveLength(3);
+      FakeWorker.all[2].emit('message', { ok: true, value: 'b' });
+      await expect(other).resolves.toBe('b');
+    });
+
+    it('gives the next free place to the workspace that holds the fewest', async () => {
+      for (const workspace of ['a', 'b'])
+        Array.from({ length: 10 }, () => stored(workspace));
+      const other = stored('c');
+      await settle();
+      expect(FakeWorker.all).toHaveLength(4);
+      FakeWorker.all[0].emit('message', { ok: true, value: 'a' });
+      await settle();
+      FakeWorker.all[4].emit('message', { ok: true, value: 'c' });
+      await expect(other).resolves.toBe('c');
+    });
+
+    it('takes turns when more workspaces have a lot to open than there are places', async () => {
+      answers = answerAfter(5_000);
+      for (const workspace of ['a', 'b', 'c', 'd', 'e', 'f'])
+        Array.from({ length: 10 }, () => stored(workspace));
+      let other = 'waiting';
+      void outcomeOf(stored('escritorio-b')).then((o) => (other = o));
+      await jest.advanceTimersByTimeAsync(20_000);
+      expect(other).toBe('ok');
+    });
+
+    it('asks only the workspace that filled its part to try again, and takes it back later', async () => {
+      answers = answerAfter(1_000);
+      const many = Array.from({ length: 60 }, () =>
+        outcomeOf(stored('escritorio-a')),
+      );
+      const other = outcomeOf(stored('escritorio-b'));
+      await jest.advanceTimersByTimeAsync(30_000);
+      const outcomes = await Promise.all(many);
+      expect(new Set(outcomes)).toEqual(new Set(['ok', BUSY]));
+      expect(outcomes.filter((o) => o === 'ok').length).toBeGreaterThan(20);
+      await expect(other).resolves.toBe('ok');
+      const again = outcomeOf(stored('escritorio-a'));
+      await jest.advanceTimersByTimeAsync(2_000);
+      await expect(again).resolves.toBe('ok');
+    });
+
+    it('holds fewer requests than one process takes, however many workspaces ask', async () => {
+      let waiting = 0;
+      for (let i = 0; i < 400; i++) {
+        waiting++;
+        void outcomeOf(stored(`escritorio-${i % 20}`)).then(() => waiting--);
+      }
+      await settle();
+      expect(waiting).toBeGreaterThan(50);
+      expect(waiting).toBeLessThan(200);
+    });
   });
 
   it('tells a thread that ended without an answer from a refused stored certificate', async () => {

@@ -87,7 +87,7 @@ export async function runHolderBackfill(
         ({ holder } = await deps.parser.readP12(
           Buffer.from(bundle.pfx, 'base64'),
           bundle.password,
-          'stored',
+          { storedOf: stored.tenantId },
         ));
       } catch {
         result.unreadable++;

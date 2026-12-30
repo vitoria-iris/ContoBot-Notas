@@ -5,7 +5,7 @@ const MINUTE = 60_000;
 
 describe('ParsedCertificateCache', () => {
   let now: number;
-  let parse: jest.Mock<A1Certificate, [Buffer, string]>;
+  let parse: jest.Mock<A1Certificate, [Buffer, string, string]>;
 
   const certificate = (
     expiresInMs = 365 * 24 * 60 * MINUTE,
@@ -22,7 +22,9 @@ describe('ParsedCertificateCache', () => {
 
   beforeEach(() => {
     now = Date.parse('2026-11-28T12:00:00Z');
-    parse = jest.fn<A1Certificate, [Buffer, string]>(() => certificate());
+    parse = jest.fn<A1Certificate, [Buffer, string, string]>(() =>
+      certificate(),
+    );
   });
 
   it('opens the certificate once and serves the next notes from memory', async () => {
