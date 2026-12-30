@@ -21,6 +21,11 @@ WORKDIR /src
 # A tag pode ser movida; o build para se o commit baixado não for o fixado.
 RUN git clone --depth 1 --branch "$RTC_TAG" "$RTC_REPO" . \
  && test "$(git rev-parse HEAD)" = "$RTC_COMMIT"
+# Correção do Spring Boot dentro da mesma linha 4.1 que a Receita usa (a tag 1.7.2 vem com a 4.1.2).
+# Ao trocar RTC_TAG, veja a versão do pom.xml novo: se já for igual ou maior, apague este bloco.
+ARG SPRING_BOOT_VERSION=4.1.4
+RUN sed -i "/<artifactId>spring-boot-starter-parent</{n;s|<version>4\.1\.[0-9]*</version>|<version>$SPRING_BOOT_VERSION</version>|;}" pom.xml \
+ && grep -A1 '<artifactId>spring-boot-starter-parent<' pom.xml | grep -qF "<version>$SPRING_BOOT_VERSION</version>"
 # Gera o banco (SQLite) com as migrações do próprio repositório e empacota o jar.
 # Erro de migração ou de compilação falha na hora. Só as dependências (repositório Maven) vêm da rede, com cache do BuildKit.
 RUN --mount=type=cache,target=/root/.m2 \
@@ -30,9 +35,13 @@ RUN --mount=type=cache,target=/root/.m2 \
  && mvn -B -ntp clean package -DskipTests
 
 FROM eclipse-temurin:${JAVA_VERSION}-jre
+# Atualiza os pacotes do Ubuntu, porque a imagem base é publicada com menos frequência que eles, e tira o pebble
+# (gerenciador de serviços que vem na base e a calculadora não usa). O curl é o do healthcheck dos arquivos compose.
+# O Docker guarda esta camada em cache: para atualizar de novo sem mudar este arquivo, construa com --no-cache.
 RUN apt-get update \
- && apt-get install -y --no-install-recommends curl \
- && rm -rf /var/lib/apt/lists/*
+ && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y \
+ && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends curl \
+ && rm -rf /var/lib/apt/lists/* /usr/bin/pebble /var/lib/pebble
 WORKDIR /app
 COPY --from=build /src/target/api-regime-geral.jar ./api-regime-geral.jar
 COPY --from=build /src/calculadora/db ./calculadora/db
