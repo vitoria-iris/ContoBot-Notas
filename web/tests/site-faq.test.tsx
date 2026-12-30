@@ -92,7 +92,7 @@ describe("site FAQ data", () => {
   it("links every answer that has a link to the same language, or to GitHub", () => {
     for (const locale of LOCALES) {
       for (const item of siteFaqItems(locale)) {
-        if (item.link) expect(item.link.url.startsWith(`https://notas.contobot.com.br/${locale}/`) || item.link.url.startsWith("https://github.com/corvo-technology/")).toBe(true);
+        if (item.link) expect(item.link.url.startsWith(`https://notas.contobot.com.br/${locale}/`) || item.link.url.startsWith("https://github.com/vitoria-iris/ContoBot-Notas")).toBe(true);
       }
     }
   });
