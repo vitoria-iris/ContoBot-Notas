@@ -203,6 +203,70 @@ describePostgres('NF-e cancellation on PostgreSQL (simulated SEFAZ)', () => {
     expect(sent[1]).toBe(stored);
   });
 
+  describe('an answer lost more than once', () => {
+    const lost = () => ({ kind: 'uncertain', reason: 'timeout' }) as const;
+    const newest = async (type: string, id: string) =>
+      (await s.messages(type, id)).at(-1)!;
+    /** The breaker opens after a few lost answers; here only the event is under test. */
+    const closeBreaker = () => {
+      s.redis.values.clear();
+      s.redis.sets.clear();
+    };
+    const askedToCancel = async () => {
+      const id = (current = await s.issue('FAKE-100'));
+      await s.cancelService.cancel(id, h.tenantId, 'test', JUSTIFICATION);
+      return id;
+    };
+    beforeEach(closeBreaker);
+    afterEach(() => {
+      s.hooks.beforeEvent = undefined;
+      closeBreaker();
+    });
+
+    it('is looked up after every send, until the event is registered', async () => {
+      const id = await askedToCancel();
+      s.hooks.beforeEvent = lost;
+      for (let sends = 1; sends <= 3; sends++) {
+        closeBreaker();
+        await s.cancelHandler.handle(await newest('nfe.cancel', id));
+        expect((await eventsOf(id))[0].status).toBe('pending_check');
+        expect(await s.messages('nfe.reconcile', id)).toHaveLength(sends);
+        await s.reconcile.handle(await newest('nfe.reconcile', id));
+        expect((await eventsOf(id))[0].status).toBe('pending');
+      }
+      closeBreaker();
+      s.hooks.beforeEvent = undefined;
+      await s.cancelHandler.handle(await newest('nfe.cancel', id));
+      expect(await statusOf(id)).toBe('cancelled');
+    });
+
+    it('queues one look when the same send is delivered twice', async () => {
+      const id = await askedToCancel();
+      s.hooks.beforeEvent = lost;
+      const message = await newest('nfe.cancel', id);
+      await Promise.all([
+        s.cancelHandler.handle(message),
+        s.cancelHandler.handle(message),
+      ]);
+      expect((await eventsOf(id))[0].status).toBe('pending_check');
+      expect(await s.messages('nfe.reconcile', id)).toHaveLength(1);
+    });
+
+    it('waits longer before the look when the request is older', async () => {
+      const id = await askedToCancel();
+      await h.admin.query(
+        `UPDATE "${h.schema}".nfe_documents SET cancel_requested_at = now() - interval '10 minutes' WHERE id = $1`,
+        [id],
+      );
+      s.hooks.beforeEvent = lost;
+      await s.cancelHandler.handle(await newest('nfe.cancel', id));
+      const { availableAt } = await newest('nfe.reconcile', id);
+      const minutes = (availableAt.getTime() - Date.now()) / 60_000;
+      expect(minutes).toBeGreaterThan(9);
+      expect(minutes).toBeLessThan(11);
+    });
+  });
+
   it('while the SEFAZ does not answer the look, it looks again (up to the limit)', async () => {
     const id = (current = await s.issue('FAKE-100'));
     await s.cancelService.cancel(

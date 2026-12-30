@@ -18,7 +18,7 @@ import {
   type NfePrepareInutilizationPayload,
   type NfeResendEmailPayload,
 } from '../domain/nfe-message-types';
-import type { NfeInutilization } from '../domain/nfe-event';
+import type { NfeFiscalEvent, NfeInutilization } from '../domain/nfe-event';
 import { CANCEL_TP_EVENTO } from '../domain/nfe-event';
 
 /**
@@ -220,10 +220,12 @@ export function eventSendMessage(
 /**
  * The look at the SEFAZ for an event whose answer was lost. `attempt` is the number of the look;
  * `paused` marks one put off (nothing was asked), so it never takes the key of the next real look.
+ * `updatedAt` changes when the event goes out again and not from one look to the next: the looks of
+ * each send have their own keys, and two deliveries of the same send still queue one look.
  */
 export function eventReconcileMessage(
   doc: NfeDocument,
-  event: { id: string },
+  event: Pick<NfeFiscalEvent, 'id' | 'updatedAt'>,
   attempt: number,
   availableAt: Date,
   paused = false,
@@ -241,7 +243,7 @@ export function eventReconcileMessage(
     type: NFE_RECONCILE,
     aggregateId: doc.id,
     payload: { ...payload },
-    dedupeKey: `reconcile:event:${event.id}:${attempt}${paused ? `p${availableAt.getTime()}` : ''}`,
+    dedupeKey: `reconcile:event:${event.id}:${event.updatedAt.getTime()}:${attempt}${paused ? `p${availableAt.getTime()}` : ''}`,
     availableAt,
   };
 }
