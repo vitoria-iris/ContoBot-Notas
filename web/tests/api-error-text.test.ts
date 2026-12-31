@@ -58,6 +58,12 @@ describe("invoiceErrorText", () => {
     const reason = "Perfil de serviço incompleto: falta o indicador de operação (cIndOp). Preencha CST, cClassTrib e cIndOp juntos ou deixe os três vazios.";
     expect(invoiceErrorText("FISCAL_VALIDATION_FAILED", reason, has, text)).toBe(reason);
   });
+  it("shows the real reason of an IBS/CBS refusal instead of blaming the registration", () => {
+    const reason = "IBS e CBS: ainda não temos as alíquotas oficiais para a data desta nota.";
+    const rates = table({ tax_rate_not_found: "Confira o cadastro do serviço." });
+    expect(invoiceErrorText("TAX_RATE_NOT_FOUND", reason, rates.has, rates.text)).toBe(reason);
+    expect(invoiceErrorText("TAX_RATE_NOT_FOUND", "ISS rate missing", rates.has, rates.text)).toBe("Confira o cadastro do serviço.");
+  });
   it("keeps the authority's own Portuguese wording for a Sefin rejection", () => {
     expect(invoiceErrorText("E0120", "Rejeição da Receita [E0120]: IM do prestador não deve ser informado", has, text)).toBe("Rejeição da Receita [E0120]: IM do prestador não deve ser informado");
   });

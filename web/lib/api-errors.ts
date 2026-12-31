@@ -30,8 +30,13 @@ export function invoiceErrorText(code: string | null | undefined, message: strin
   const key = code ? errorCodeKey(code) : codelessMessageKey(message);
   // The fiscal validator says which field is wrong, in Portuguese; that beats the generic text.
   if (key === "fiscal_validation_failed" && message && FISCAL_VALIDATION_PT.test(message)) return message;
+  // Our own IBS/CBS refusals say the real reason too; the code alone would blame the service.
+  if (message?.startsWith(IBS_CBS_REFUSAL_PREFIX)) return message;
   return key && has(key) ? text(key) : (message ?? code ?? "");
 }
+
+/** Start of the API's IBS/CBS refusals (`ibs-cbs-rate-scope.ts`), already in Portuguese. */
+const IBS_CBS_REFUSAL_PREFIX = "IBS e CBS: ";
 
 /** Sentences the API builds for a blocked fiscal validation (the English fallback is not shown). */
 const FISCAL_VALIDATION_PT = /^(Perfil de serviço incompleto|O código do serviço da nota|A data de competência da nota|Algum valor da nota)/;

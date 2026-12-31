@@ -13,9 +13,9 @@
   {
     "date": "2026-12-09",
     "title": "Senado fixou a alíquota da CBS de 2027 (Resolução 61/2026, já ocorreu)",
-    "what": "O prazo do Senado era 15/12/2026 (não 22/12) e foi cumprido em 09/12/2026: a Resolução do Senado nº 61/2026 (PRS 76/2026) fixou a alíquota de referência da CBS de 2027 em 10,5% (o cálculo do TCU era 11,3%). Falta a Calculadora RTC publicar as alíquotas de 2027; enquanto isso ela não calcula o regime regular em 2027. Fontes: https://www25.senado.leg.br/web/atividade/materias/-/materia/176876 e https://github.com/ReceitaFederal/calculadora-rtc-regime-regular/issues/28",
-    "who": "Regime regular (bloqueado em 2027 sem alíquotas).",
-    "check": "Ver se a RTC publicou alíquotas de 2027. Não adotar a RTC 1.7.3/V0074 (aplica alíquotas de 2027 desde 01/11/2026, ver a issue 28 do repositório da Receita); seguimos na 1.7.2/V0073.",
+    "what": "O prazo do Senado era 15/12/2026 (não 22/12) e foi cumprido em 09/12/2026: a Resolução do Senado nº 61/2026 (PRS 76/2026) fixou a alíquota de referência da CBS de 2027 em 10,5% (o cálculo do TCU era 11,3%). A Calculadora RTC não tem as alíquotas de 2027 na base dela; desde 30/12/2026 a Corvo informa as oficiais (Ato Conjunto RFB/CGIBS nº 29/2026: CBS 10,4%, IBS 0,05% + 0,05%). Fontes: https://www25.senado.leg.br/web/atividade/materias/-/materia/176876 e https://github.com/ReceitaFederal/calculadora-rtc-regime-regular/issues/28",
+    "who": "Regime regular e Simples com a opção pelo regime regular.",
+    "check": "Abrir a página oficial do Ato Conjunto nº 29/2026 e conferir as alíquotas da regra ibscbs.nominal-rates. Não adotar a RTC 1.7.3/V0074 (aplica alíquotas de 2027 desde 01/11/2026, ver a issue 28 do repositório da Receita); seguimos na 1.7.2/V0073.",
     "sources": [
       "docs/fiscal/limitations.md"
     ]
@@ -67,9 +67,9 @@
   {
     "date": "2027-01-01",
     "title": "IBS/CBS passam a valer (Ato Conjunto nº 7/2026)",
-    "what": "Pelo Ato Conjunto RFB/CGIBS nº 7/2026 (11/11/2026, DOU 13/11), a NFS-e do regime regular (bens imateriais, condomínio, locações e demais serviços) e as alíneas \"d\" a \"h\" do Simples passam a exigir IBS/CBS; a nota sem IBS/CBS vira \"desconformidade\" depois de 31/12/2026. Também em 2027: CBS cheia (alíquota de referência de 10,5%, Resolução do Senado 61/2026) e fim do PIS/COFINS. A Calculadora RTC ainda não tem alíquotas de 2027, então o regime regular recebe TAX_RATE_NOT_FOUND. A regra simples.ibscbs-effective começa. Continua aberta a decisão se MEI e Simples precisam destacar IBS/CBS. Fonte: https://www.gov.br/nfse/pt-br/noticias/cgnfs-e-informa-ato-conjunto-rfb-cgibs-no-7-2026-atualiza-o-cronograma-de-obrigatoriedade-de-emissao-da-nfs-e-para-ibs-e-cbs",
-    "who": "Regime regular (bloqueado sem alíquotas), Simples Nacional e MEI.",
-    "check": "Conseguir a resposta do contador sobre MEI/Simples antes desta data. Ver se a RTC publicou alíquotas de 2027. Se o teste real do nt009-r1 estiver ok, o corte para o leiaute 1.02 em produção acontece nesta data (FISCAL_NT009_CUTOVER_AT).",
+    "what": "Pelo Ato Conjunto RFB/CGIBS nº 7/2026 (11/11/2026, DOU 13/11), a NFS-e do regime regular (bens imateriais, condomínio, locações e demais serviços) e as alíneas \"d\" a \"h\" do Simples passam a exigir IBS/CBS; a nota sem IBS/CBS vira \"desconformidade\" depois de 31/12/2026. Também em 2027: CBS cheia (alíquota de referência de 10,5%, Resolução do Senado 61/2026) e fim do PIS/COFINS. As alíquotas gerais de 2027 (CBS 10,4%, IBS 0,05% + 0,05%, Ato Conjunto RFB/CGIBS nº 29/2026) estão na regra ibscbs.nominal-rates; reduções e alíquotas próprias são recusadas com o motivo. A regra simples.ibscbs-effective começa. Continua aberta a decisão se MEI e Simples precisam destacar IBS/CBS. Fonte: https://www.gov.br/nfse/pt-br/noticias/cgnfs-e-informa-ato-conjunto-rfb-cgibs-no-7-2026-atualiza-o-cronograma-de-obrigatoriedade-de-emissao-da-nfs-e-para-ibs-e-cbs",
+    "who": "Regime regular, Simples Nacional e MEI.",
+    "check": "Conseguir a resposta do contador sobre MEI/Simples antes desta data. Se o teste real do nt009-r1 estiver ok, o corte para o leiaute 1.02 em produção acontece nesta data (FISCAL_NT009_CUTOVER_AT).",
     "sources": [
       "docs/fiscal/limitations.md",
       "docs/fiscal/mvp-mei-simples-pendencias.md",
@@ -101,9 +101,9 @@
   {
     "date": "2028-01-01",
     "title": "Janela fixa de 2027 no código acaba",
-    "what": "O código tem a janela de 2027 escrita fixa (date >= '2027-01-01' && date < '2028-01-01'). Em 2028 o pedido de revisão do resultado fiscal some em silêncio.",
+    "what": "O código tem a janela de 2027 escrita fixa (date >= '2027-01-01' && date < '2028-01-01'). Em 2028 o pedido de revisão do resultado fiscal some em silêncio. As alíquotas de IBS/CBS guardadas (regra ibscbs.nominal-rates) também valem só até 31/12/2027: sem as de 2028, a nota do regime regular é recusada com TAX_RATE_NOT_FOUND.",
     "who": "Todas as notas com competência a partir de 2028.",
-    "check": "Decidir a regra de revisão para 2028 e atualizar result-builder.ts e o teste que fixa o comportamento atual.",
+    "check": "Incluir as alíquotas oficiais de 2028 na regra ibscbs.nominal-rates. Decidir a regra de revisão para 2028 e atualizar result-builder.ts e o teste que fixa o comportamento atual.",
     "sources": [
       "api/src/modules/invoice/domain/fiscal/result-builder.ts",
       "api/src/modules/invoice/domain/fiscal/result-builder.spec.ts"

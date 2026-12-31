@@ -14,6 +14,8 @@ export interface FiscalCustomer {
   municipalityCode: string | null;
   /** True when the tomador has the full national address the DPS needs (cMun, CEP, street, number, district). */
   hasNationalAddress?: boolean;
+  /** True when the name reads as a public body (government purchases have their own IBS/CBS rates). */
+  publicBody?: boolean;
 }
 
 export interface NormalizedInvoice {

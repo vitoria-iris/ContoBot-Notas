@@ -73,7 +73,7 @@ describeLive(`RTC contract against the live calculator (${url ?? ''})`, () => {
     expect(mapper.fromBaseResponse(body)).toEqual(ok(f.expected.baseCalculo));
   });
 
-  it.each(['ok-consultoria-2026', 'ok-reducao-60-2026'])(
+  it.each(['ok-consultoria-2026', 'ok-reducao-60-2026', 'ok-consultoria-2027'])(
     '%s: replays the exact calc request and maps the expected result',
     async (name) => {
       const f = load(`${name}.json`);

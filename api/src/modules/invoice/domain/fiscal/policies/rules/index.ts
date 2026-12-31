@@ -1,6 +1,6 @@
 import type { TaxRule } from '../tax-rule';
 
-export const RULES_VERSION = '2026.12-r1';
+export const RULES_VERSION = '2026.12-r2';
 
 /**
  * Versioned fiscal rules as code.
@@ -13,8 +13,19 @@ export const RULES_VERSION = '2026.12-r1';
  *   monocratic decision (collection of CBS/IBS starts 01/03/2027; PIS/Cofins go
  *   on until 28/02/2027), with referendum by the STF plenary until 22/12/2026.
  *   Source so far is secondary (press); confirm against the official text.
+ *   Split at the turn of the year because the rates shown on the notes change:
+ *   0,9% + 0,1% in 2026 and, in the Jan/Feb 2027 extension, the rates of
+ *   ibscbs.nominal-rates (joint notice of RFB/CGIBS, 28/12/2026).
  *   Collection dates are NOT field dates: nfse.ibscbs-information and
  *   simples.ibscbs-effective below keep the Atos Conjuntos calendar;
+ * - ibscbs.nominal-rates: Ato Conjunto RFB/CGIBS nº 29/2026 (DOU extra
+ *   29/12/2026), arts. 2 and 3 (CBS 10,5% minus 0,1 point) and 4 (IBS 0,05%
+ *   state + 0,05% municipal), for taxable events from 01/01 to 31/12/2027. The
+ *   act does not split the year: the same rates hold before and after
+ *   01/03/2027. Nothing is published for 2028. They are the GENERAL rates
+ *   only: the operations with a reduction or rates of their own (art. 5:
+ *   financial services and real estate; art. 6: government purchases) are
+ *   refused by ibs-cbs-rate-scope.ts;
  * - nfse.ibscbs-information: Ato Conjunto RFB/CGIBS nº 4/2026 art. 1º, III, as
  *   amended by the Ato Conjunto RFB/CGIBS nº 7/2026 (11/11/2026, DOU 13/11):
  *   general rule (alínea "d") 01/10/2026; alíneas "e" to "h" 01/01/2027;
@@ -39,7 +50,7 @@ export const TAX_RULES: readonly TaxRule[] = [
   {
     ruleKey: 'ibscbs.test-phase',
     validFrom: '2026-01-01',
-    validUntil: '2027-02-28',
+    validUntil: '2026-12-31',
     legalReference:
       'LC 214/2025 (fase de teste até 28/02/2027, acordo homologado no STF em 21/12/2026)',
     sourceUrl: 'https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm',
@@ -50,6 +61,32 @@ export const TAX_RULES: readonly TaxRule[] = [
       collectionWaived: true,
       excludesSimplesNacional: true,
     },
+  },
+  {
+    ruleKey: 'ibscbs.test-phase',
+    validFrom: '2027-01-01',
+    validUntil: '2027-02-28',
+    legalReference:
+      'LC 214/2025 (fase de teste até 28/02/2027, acordo homologado no STF em 21/12/2026)',
+    sourceUrl: 'https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm',
+    status: 'in_production',
+    parameters: {
+      cbsNominalPercent: '10.4',
+      ibsNominalPercent: '0.1',
+      collectionWaived: true,
+      excludesSimplesNacional: true,
+    },
+  },
+  {
+    ruleKey: 'ibscbs.nominal-rates',
+    validFrom: '2027-01-01',
+    validUntil: '2027-12-31',
+    legalReference:
+      'Ato Conjunto RFB/CGIBS nº 29/2026, arts. 2º a 4º (alíquotas de 2027)',
+    sourceUrl:
+      'https://www.in.gov.br/web/dou/-/ato-conjunto-rfb/cgibs-n-29-de-29-de-dezembro-de-2026-753086818',
+    status: 'published',
+    parameters: { cbs: '10.4', ibsState: '0.05', ibsCity: '0.05' },
   },
   {
     ruleKey: 'nfse.ibscbs-information',

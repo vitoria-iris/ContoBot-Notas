@@ -92,6 +92,16 @@ export class TaxTransitionPolicy {
     return err(this.noRuleError(ruleKey, date));
   }
 
+  /**
+   * The official nominal IBS/CBS rates in force on the date, or null. Unlike
+   * `select`, a rule that only takes effect later (or already ended) never
+   * answers: a rate is either official for the date or it does not exist.
+   */
+  nominalRates(date: string): TaxRuleFor<'ibscbs.nominal-rates'> | null {
+    const selected = this.select('ibscbs.nominal-rates', date);
+    return selected.ok && covers(selected.value, date) ? selected.value : null;
+  }
+
   ibsCbsInformation(
     serviceCode: string,
     date: string,

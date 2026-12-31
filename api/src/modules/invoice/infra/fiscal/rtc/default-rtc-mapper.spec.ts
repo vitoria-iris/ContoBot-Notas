@@ -59,7 +59,7 @@ describe('DefaultRtcMapper (real captured fixtures)', () => {
     expect(r.ok && r.value.ibsState).toEqual(f.expected.ibsState);
   });
 
-  it('never sends nominal rates', () => {
+  it('sends no nominal rates in 2026: the engine has its own', () => {
     const f = load('ok-consultoria-2026');
     expect(
       JSON.stringify(mapper.toCalcRequest(f.input, '1000.00').body),
@@ -93,6 +93,62 @@ describe('DefaultRtcMapper (real captured fixtures)', () => {
     expect(mapper.fromCalcResponse(body, f.input, 'v')).toMatchObject({
       ok: false,
       error: { code: 'TAX_RATE_NOT_FOUND', retryable: false },
+    });
+  });
+
+  describe('informed official rates (2027)', () => {
+    const f = load('ok-consultoria-2027');
+    const answer = () => JSON.parse(JSON.stringify(f.steps[0].response));
+
+    it('sends the rates exactly as the engine accepted them', () => {
+      expect(mapper.toCalcRequest(f.input, '1000.00').body).toEqual({
+        ...f.steps[0].request,
+        id: expect.any(String),
+      });
+    });
+
+    it('accepts the simulated mark and maps the result', () => {
+      expect(answer().objetos[0].calculoSimulado).toBe(true);
+      expect(
+        mapper.fromCalcResponse(answer(), f.input, '1.7.2/V0073'),
+      ).toMatchObject({ ok: true, value: f.expected });
+    });
+
+    it('refuses the same simulated answer when no rate was informed, with the real reason', () => {
+      const { nominalRates: _rates, ...input } = f.input;
+      const r = mapper.fromCalcResponse(answer(), input, 'v');
+      expect(r).toMatchObject({
+        ok: false,
+        error: { code: 'TAX_RATE_NOT_FOUND', retryable: false },
+      });
+      expect(!r.ok && r.error.message).toMatch(
+        /^IBS e CBS: .*alíquotas oficiais/,
+      );
+    });
+
+    it.each([
+      ['CBS', 'gCBS', 'pCBS'],
+      ['state IBS', 'gIBSUF', 'pIBSUF'],
+      ['city IBS', 'gIBSMun', 'pIBSMun'],
+    ])('refuses an answer with another %s rate', (_name, group, field) => {
+      const body = answer();
+      body.objetos[0].tribCalc.IBSCBS.gIBSCBS[group][field] = '0.90';
+      expect(mapper.fromCalcResponse(body, f.input, 'v')).toMatchObject({
+        ok: false,
+        error: { code: 'FISCAL_VALIDATION_FAILED' },
+      });
+    });
+
+    it('refuses an answer with a reduction on top of the informed rate', () => {
+      const body = answer();
+      body.objetos[0].tribCalc.IBSCBS.gIBSCBS.gCBS.gRed = {
+        pRedAliq: '60.00',
+        pAliqEfet: '4.16',
+      };
+      expect(mapper.fromCalcResponse(body, f.input, 'v')).toMatchObject({
+        ok: false,
+        error: { code: 'FISCAL_VALIDATION_FAILED' },
+      });
     });
   });
 

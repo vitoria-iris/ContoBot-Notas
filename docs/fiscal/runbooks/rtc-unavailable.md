@@ -31,4 +31,4 @@
    WHERE id = ANY(ARRAY['<ids revisados>']::uuid[]);
   ```
 - Queda prolongada e clientes impactados: avisar. O motor fiscal está sempre ligado (não há flag para desligá-lo); empresas MEI/Simples continuam emitindo normalmente porque não dependem da Calculadora.
-- Competência ≥ 2027-01-01 no regime regular **não** é indisponibilidade: o motor exige alíquotas nominais que sua base ainda não tem (`TAX_RATE_NOT_FOUND`, não retryable). Ver `docs/fiscal/limitations.md`.
+- Recusa por alíquota **não** é indisponibilidade e não adianta repetir: `TAX_RATE_NOT_FOUND` com a mensagem "IBS e CBS: …" quer dizer que não há alíquota oficial para a data (2028 em diante), e `TAX_CALCULATION_UNSUPPORTED` que a operação tem redução ou alíquota própria em 2027. Ver `docs/fiscal/limitations.md`, seção 5.2.

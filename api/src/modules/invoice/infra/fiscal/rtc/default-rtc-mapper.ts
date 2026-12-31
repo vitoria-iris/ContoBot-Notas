@@ -2,6 +2,7 @@ import {
   fiscalError,
   type FiscalError,
 } from '@/modules/invoice/domain/fiscal/fiscal-error';
+import { ibsCbsRefusalText } from '@/modules/invoice/domain/fiscal/policies/ibs-cbs-rate-scope';
 import type { Decimal } from '@/modules/invoice/domain/fiscal/money';
 import { moneyString, toDecimal } from '@/modules/invoice/domain/fiscal/money';
 import { err, ok, type Result } from '@/modules/invoice/domain/fiscal/result';
@@ -99,6 +100,23 @@ const taxAmountOf = (
   });
 };
 
+/** The group must carry exactly the rate we asked for, with no reduction on top. */
+const appliedRateErrorOf = (
+  tax: TaxAmount,
+  sent: string,
+  path: string,
+): FiscalError | null => {
+  const nominal = tax.rate ?? '0';
+  const effective = tax.effectiveRate ?? nominal;
+  const asked = toDecimal(sent);
+  return toDecimal(nominal).eq(asked) && toDecimal(effective).eq(asked)
+    ? null
+    : invalidResponse(
+        path,
+        `expected the informed rate ${sent}, got ${nominal} (effective ${effective})`,
+      );
+};
+
 /** Qualquer diferimento (`gDif`) com valor é fora do contrato da Corvo. */
 const deferralErrorOf = (
   group: Record<string, unknown>,
@@ -131,9 +149,13 @@ const deferralErrorOf = (
  * `RtcMapper` do contrato oficial verificado (`docs/fiscal/rtc/README.md` e
  * fixtures reais em `docs/fiscal/rtc/fixtures/`). Converte o input de domínio
  * nos corpos aceitos pela Calculadora — a base da NFS-e primeiro (deduz ISS
- * em 2026; nunca PIS/COFINS) e o cálculo do regime-geral depois (nunca
- * `aliquotasNominais`) — e mapeia a resposta tipada, rejeitando resultados
- * simulados, diferimentos e corpos fora do contrato.
+ * em 2026; nunca PIS/COFINS) e o cálculo do regime-geral depois — e mapeia a
+ * resposta tipada, rejeitando diferimentos e corpos fora do contrato.
+ *
+ * `aliquotasNominais` só vai quando o input traz as alíquotas oficiais da data
+ * (2027). O motor marca como `calculoSimulado` toda conta com alíquota
+ * informada: a marca só é aceita nesse caso, e só se a resposta usou
+ * exatamente as alíquotas enviadas. Sem elas, resultado simulado é recusado.
  */
 export class DefaultRtcMapper implements RtcMapper {
   toBaseRequest(input: RtcCalculationInput): {
@@ -164,6 +186,7 @@ export class DefaultRtcMapper implements RtcMapper {
     input: RtcCalculationInput,
     baseCalculo: string,
   ): { path: '/calculadora/regime-geral'; body: unknown } {
+    const rates = input.nominalRates ?? null;
     const body: Record<string, unknown> = {
       id: PREVIEW_ID,
       versao: CALC_VERSION,
@@ -176,6 +199,15 @@ export class DefaultRtcMapper implements RtcMapper {
           cst: input.cst,
           cClassTrib: input.classCode,
           baseCalculo: toDecimal(baseCalculo).toNumber(),
+          ...(rates === null
+            ? {}
+            : {
+                aliquotasNominais: {
+                  cbs: toDecimal(rates.cbs).toNumber(),
+                  ibsEstadual: toDecimal(rates.ibsState).toNumber(),
+                  ibsMunicipal: toDecimal(rates.ibsCity).toNumber(),
+                },
+              }),
         },
       ],
     };
@@ -186,7 +218,7 @@ export class DefaultRtcMapper implements RtcMapper {
 
   fromCalcResponse(
     body: unknown,
-    _input: RtcCalculationInput,
+    input: RtcCalculationInput,
     calculatorVersion: string,
   ): Result<RtcTaxResult, FiscalError> {
     const root = asRecord(body);
@@ -198,12 +230,12 @@ export class DefaultRtcMapper implements RtcMapper {
     if (item === null) {
       return err(invalidResponse('objetos[0]', 'expected an object'));
     }
-    if (item.calculoSimulado === true) {
+    const rates = input.nominalRates ?? null;
+    if (item.calculoSimulado === true && rates === null) {
       return err(
         fiscalError({
           code: 'TAX_RATE_NOT_FOUND',
-          message:
-            'The RTC engine answered with a simulated result (calculoSimulado) instead of nominal rates',
+          message: ibsCbsRefusalText('nominal_rates_unavailable'),
           category: 'CONFIGURATION',
           step: STEP_NAME,
           details: { reason: 'simulated_result' },
@@ -263,6 +295,22 @@ export class DefaultRtcMapper implements RtcMapper {
     });
     if (!ibsCity.ok) return ibsCity;
 
+    if (rates !== null) {
+      const wrongRate =
+        appliedRateErrorOf(cbs.value, rates.cbs, `${ibscbsPath}.gCBS`) ??
+        appliedRateErrorOf(
+          ibsState.value,
+          rates.ibsState,
+          `${ibscbsPath}.gIBSUF`,
+        ) ??
+        appliedRateErrorOf(
+          ibsCity.value,
+          rates.ibsCity,
+          `${ibscbsPath}.gIBSMun`,
+        );
+      if (wrongRate !== null) return err(wrongRate);
+    }
+
     // Desde a 1.7.0 a memória vem num objeto único em tribCalc.IBSCBS.memoriaCalculo
     // ({ cbs, ibsUF, ibsMun }). Aceitamos também gIBSCBS.memoriaCalculo e, nas
     // versões antigas, a memoriaCalculo dentro de cada grupo.
@@ -295,7 +343,7 @@ export class DefaultRtcMapper implements RtcMapper {
     ) {
       return fiscalError({
         code: 'TAX_RATE_NOT_FOUND',
-        message: `The RTC engine has no nominal rates for this operation yet (HTTP ${status})`,
+        message: ibsCbsRefusalText('nominal_rates_unavailable'),
         category: 'CONFIGURATION',
         step: STEP_NAME,
         details: { status, type },

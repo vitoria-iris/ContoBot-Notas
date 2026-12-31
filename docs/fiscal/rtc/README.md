@@ -30,11 +30,11 @@ Contrato verificado em 2026-10-15 (app `1.6.0`); fixtures recapturados em **2026
 - `gIBSUF.{pIBSUF, vIBSUF, gRed?, gDif?}`; `gIBSMun.{pIBSMun, vIBSMun, gRed?, gDif?}`
 - `objetos[0].tribCalc.IBSCBS.memoriaCalculo.{cbs, ibsUF, ibsMun}`: desde a 1.7.0 a memória fica aqui, fora dos grupos (antes ficava em cada grupo). O mapper aceita os dois formatos.
 - Arredondamento (1.7.2): cada valor publicado é arredondado uma vez e os totais são a soma dos itens exibidos (evita a rejeição 1091 da SEFIN). A Corvo não recalcula totais: usa os valores do motor.
-- `objetos[0].calculoSimulado` (boolean): **`true` ⇒ a Corvo rejeita** (nunca aceita valor simulado).
+- `objetos[0].calculoSimulado` (boolean): `true` em toda conta com `aliquotasNominais`. A Corvo só aceita `true` quando enviou as alíquotas oficiais da data e a resposta usou exatamente essas; em qualquer outro caso rejeita.
 - Totais em `total.tribCalc.IBSCBSTot`. Valores monetários e percentuais chegam como **strings**.
 
 ## Comportamentos que moldam o projeto
-1. **2027+**: sem `aliquotasNominais` o motor responde **422** `aliquotas-nominais-nao-informadas` (a base dele não tem alíquotas de 2027). Com alíquotas informadas ele calcula, mas marca `calculoSimulado: true`. A Corvo **nunca** envia alíquotas estimadas ⇒ erro não retryable `TAX_RATE_NOT_FOUND`.
+1. **2027+**: sem `aliquotasNominais` o motor responde **422** `aliquotas-nominais-nao-informadas` (a base dele não tem alíquotas de 2027); em 2026 é o contrário, ele recusa a conta que as traz. A Corvo envia as alíquotas oficiais da regra `ibscbs.nominal-rates` só para as datas que ela cobre (2027), e **nunca** uma estimada: sem regra para a data ⇒ erro não retryable `TAX_RATE_NOT_FOUND`, sem chamar o motor. Exemplo real: `fixtures/ok-consultoria-2027.json`.
 2. A **base de IBS/CBS** vem de `nfse/base-calculo` (ex.: 1000 − 100 desconto − 30 ISS = 870), não do valor bruto. Fluxo: base → regime-geral.
 3. Catálogos não trazem vigência: as respostas valem para o parâmetro `data` informado ⇒ validação por consulta com a data da competência.
 4. Erros vêm em `application/problem+json` (`type`, `title`, `status`, `detail`); classificar pelo sufixo de `type` (`classificacao-tributaria-nao-encontrada`, `aliquota-nao-encontrada`, `aliquotas-nominais-nao-informadas`).

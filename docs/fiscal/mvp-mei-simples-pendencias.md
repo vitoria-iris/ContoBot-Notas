@@ -116,7 +116,7 @@ Para MEI e Simples em 2026 o plano 2 deixa a emissão seguir sem IBS/CBS (a aus�
 
 ### P7. Calculadora RTC — o que ficou decidido e o que não
 - **Verificado em 2026-10-15** (app `1.6.0`, dados `V0059`; detalhes em `docs/fiscal/rtc/`): programa oficial distribuído como zip com jar Java 21 e banco SQLite; roda offline na porta 8080; partida ~4 min; ~714 MiB; 25–440 ms por cálculo; Simples é um campo do pedido, não outro componente.
-- **Competências de 2027 em diante:** o motor exige alíquotas nominais que a base dele ainda não tem. Sem elas ⇒ erro 422; com alíquotas informadas ⇒ calcula, mas marca `calculoSimulado: true`. A Corvo não pode estimar alíquotas, então 2027+ fica bloqueado para **cálculo de valores** até o governo publicar as alíquotas. Isso é separado de P2 (declarar o grupo não exige calcular).
+- **Competências de 2027 em diante:** resolvido para as alíquotas gerais em 2026-12-30 (Ato Conjunto RFB/CGIBS nº 29/2026); ver `limitations.md`, seção 5.2. Isso é separado de P2 (declarar o grupo não exige calcular).
 - **Uso:** para o MVP de MEI/Simples a Calculadora serve sobretudo para **validar/descobrir a classificação** (CST, cClassTrib, cIndOp). O cálculo de valores só funciona de verdade em 2026.
 - **Em aberto:** licença de uso em produção (o pacote não traz arquivo de licença; o governo descreve a ferramenta como gratuita e de código aberto), quem opera a atualização de versão, e se vale hospedar a Calculadora já no MVP.
 

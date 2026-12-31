@@ -4,8 +4,8 @@ import { RULES_VERSION, TAX_RULES } from './rules';
 describe('TaxTransitionPolicy', () => {
   it('constructs from TAX_RULES and exposes the version', () => {
     const policy = new TaxTransitionPolicy();
-    expect(policy.rulesVersion).toBe('2026.12-r1');
-    expect(RULES_VERSION).toBe('2026.12-r1');
+    expect(policy.rulesVersion).toBe('2026.12-r2');
+    expect(RULES_VERSION).toBe('2026.12-r2');
   });
 
   it('selects the 2026 test-phase rule on dates inside its validity', () => {
@@ -31,6 +31,49 @@ describe('TaxTransitionPolicy', () => {
     }
     const cobranca = policy.select('ibscbs.test-phase', '2027-03-01');
     expect(cobranca.ok).toBe(false);
+  });
+
+  describe('alíquotas oficiais de 2027 (Ato Conjunto RFB/CGIBS nº 29/2026)', () => {
+    const rates = (date: string) =>
+      new TaxTransitionPolicy().nominalRates(date)?.parameters ?? null;
+
+    it.each(['2027-01-01', '2027-02-28', '2027-03-01', '2027-12-31'])(
+      'vale em %s: CBS 10,4%, IBS 0,05% + 0,05%',
+      (date) => {
+        expect(rates(date)).toEqual({
+          cbs: '10.4',
+          ibsState: '0.05',
+          ibsCity: '0.05',
+        });
+      },
+    );
+
+    it.each(['2026-01-01', '2026-12-31', '2028-01-01'])(
+      'não existe em %s: nunca usa a de outro ano',
+      (date) => {
+        expect(rates(date)).toBeNull();
+      },
+    );
+
+    it('guarda a data de início e a fonte oficial', () => {
+      const rule = new TaxTransitionPolicy().nominalRates('2027-01-01');
+      expect(rule?.validFrom).toBe('2027-01-01');
+      expect(rule?.legalReference).toContain('29/2026');
+      expect(rule?.sourceUrl).toMatch(/^https:\/\/www\.in\.gov\.br\//);
+    });
+
+    it('a fase de teste mostra 0,9% + 0,1% em 2026 e as alíquotas de 2027 em janeiro e fevereiro', () => {
+      const policy = new TaxTransitionPolicy();
+      const at = (date: string) => {
+        const rule = policy.select('ibscbs.test-phase', date);
+        if (!rule.ok) throw new Error(rule.error.message);
+        const { cbsNominalPercent, ibsNominalPercent } = rule.value.parameters;
+        return [cbsNominalPercent, ibsNominalPercent];
+      };
+      expect(at('2026-12-31')).toEqual(['0.9', '0.1']);
+      expect(at('2027-01-01')).toEqual(['10.4', '0.1']);
+      expect(at('2027-02-28')).toEqual(['10.4', '0.1']);
+    });
   });
 
   it('não muda a tolerância do portal (31/12/2026) nem o calendário de campos', () => {

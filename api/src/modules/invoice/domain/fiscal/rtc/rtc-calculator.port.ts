@@ -2,6 +2,7 @@ import type { TaxRegimeKind } from '@/modules/company/domain/fiscal-profile';
 import type { FiscalError } from '../fiscal-error';
 import type { DecimalString } from '../money';
 import type { FiscalCustomer } from '../normalized-invoice';
+import type { IbsCbsNominalRates } from '../policies/tax-rule';
 import type { Result } from '../result';
 import type { RtcTaxResult } from './rtc-tax-result';
 
@@ -27,6 +28,12 @@ export interface RtcCalculationInput {
   readonly incidenceMunicipalityCode: string;
   readonly customer: FiscalCustomer | null;
   readonly regime: TaxRegimeKind;
+  /**
+   * Official rates for the engine to apply, from 2027 on (its own database has
+   * none for that year). Null or absent in 2026, when the engine uses its own
+   * rates and refuses to be told.
+   */
+  readonly nominalRates?: Readonly<IbsCbsNominalRates> | null;
 }
 
 /**
