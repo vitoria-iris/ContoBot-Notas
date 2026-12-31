@@ -1,6 +1,6 @@
 # S3 local (VersityGW) para plataformas que não aceitam trocar o comando de inicialização, como a Guara Cloud.
 # Faz o mesmo que o serviço `s3` dos arquivos docker-compose: cria a pasta do bucket e liga o servidor.
 # Os arquivos ficam em S3_DATA_DIR, que precisa ser um volume persistente. Mantenha a versão igual à dos compose.
-FROM versity/versitygw:v1.11.0
+FROM versity/versitygw:v1.12.0
 ENV S3_DATA_DIR=/data/gw
 ENTRYPOINT ["/bin/sh", "-ec", "mkdir -p \"$S3_DATA_DIR/${STORAGE_S3_BUCKET:-contobot-notas}\" && exec versitygw --port \":${PORT:-3000}\" --health /health posix \"$S3_DATA_DIR\""]
