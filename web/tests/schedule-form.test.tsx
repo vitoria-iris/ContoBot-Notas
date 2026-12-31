@@ -67,6 +67,23 @@ describe("ScheduleForm: create", () => {
     expect(onClose).toHaveBeenCalled();
   });
 
+  it("a schedule saved with a warning is handed back and stays open until the person reads why", async () => {
+    mocks.create.mockResolvedValue({ ...saved, warnings: [{ code: "SCHEDULE_NO_PLAN", message: "no plan" }, { code: "SOMETHING_NEW", message: "text from the API" }] });
+    renderForm();
+    fireEvent.change(screen.getByLabelText(/Company/), { target: { value: "c1" } });
+    type(/Date of the first run/, "2026-11-09");
+    type(/^Amount/, "150");
+    submit(/Create schedule/);
+    await screen.findByText(messages.Schedules.warning.noPlan);
+    expect(screen.getByText("text from the API")).toBeTruthy();
+    expect(screen.getByText(messages.Schedules.warning.intro)).toBeTruthy();
+    expect(screen.queryByText(messages.Schedules.warning.alreadySent)).toBeNull();
+    expect(onSaved).toHaveBeenCalledTimes(1);
+    expect(onClose).not.toHaveBeenCalled();
+    submit(new RegExp(messages.Schedules.warning.confirm));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
   it("a deadline and a customer go into the payload; a single one is created as SCHEDULE", async () => {
     mocks.create.mockResolvedValue(saved);
     renderForm();

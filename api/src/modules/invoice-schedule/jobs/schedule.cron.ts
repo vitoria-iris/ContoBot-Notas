@@ -1,10 +1,14 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { Cron } from '@nestjs/schedule';
 import { ScheduleRunner } from '../application/schedule-runner.service';
-import { SCHEDULE_ZONE, todayInSaoPaulo } from '../domain/recurrence';
+import {
+  SCHEDULE_RUN_HOUR,
+  SCHEDULE_ZONE,
+  todayInSaoPaulo,
+} from '../domain/recurrence';
 
 /** Monday to Friday at 09:00 São Paulo: weekend occurrences are simply picked up on Monday. */
-export const SCHEDULE_CRON_EXPRESSION = '0 9 * * 1-5';
+export const SCHEDULE_CRON_EXPRESSION = `0 ${SCHEDULE_RUN_HOUR} * * 1-5`;
 
 @Injectable()
 export class ScheduleCron {

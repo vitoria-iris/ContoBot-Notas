@@ -102,7 +102,7 @@ export class ScheduleController {
       { limit, offset },
     );
     return pageOf(
-      result.items.map(toScheduleResponse),
+      result.items.map((schedule) => toScheduleResponse(schedule)),
       result.total,
       limit,
       offset,

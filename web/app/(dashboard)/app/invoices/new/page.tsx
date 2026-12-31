@@ -14,7 +14,8 @@ import { useAuth } from "@/lib/auth";
 import { apiErrorMessage, errorCodeKey, fieldIssues, mapIssues } from "@/lib/api-errors";
 import { ApiError, companies as companiesApi, invoices as invoicesApi, schedules as schedulesApi, type CreateScheduleInput } from "@/lib/api";
 import { firstRecurringDate, todayInSaoPaulo } from "@/lib/recurrence";
-import type { ScheduleFrequency } from "@/lib/types";
+import type { ScheduleFrequency, ScheduleWarning } from "@/lib/types";
+import { ScheduleWarningDialog } from "@/components/schedules/schedule-warning-dialog";
 import { isValidCnpj, isValidCpf, maskCurrency, maskDigits, maskState, cleanTaxId, maskTaxId, parseCurrency } from "@/lib/masks";
 import type { Company, CustomerRegistryInfo, InvoiceCalculation, SavedCustomer } from "@/lib/types";
 import { InvoiceCalculationPanel } from "@/components/dashboard/invoice-calculation-panel";
@@ -170,6 +171,8 @@ export default function NewInvoicePage() {
   const [repeat, setRepeat] = useState(false);
   const [frequency, setFrequency] = useState<ScheduleFrequency>("MONTHLY");
   const [endsOn, setEndsOn] = useState("");
+  /** The note was issued and the recurrence saved, but its next note may not go out on the day. */
+  const [repeated, setRepeated] = useState<{ invoiceId: string; warnings: ScheduleWarning[] } | null>(null);
   const [calculating, setCalculating] = useState(false);
   const [calc, setCalc] = useState<{ key: string; result: InvoiceCalculation } | null>(null);
   const [calcError, setCalcError] = useState<string | null>(null);
@@ -340,10 +343,11 @@ export default function NewInvoicePage() {
       const input = buildInput(amount, form.externalId || `dashboard-${key}`);
       attempt.current = { key, payload: formSnapshot };
       const created = await invoicesApi.create(input, key);
+      let warnings: ScheduleWarning[] = [];
       if (repeat) {
         // The first note is already issued; the recurrence takes over from the next period. Same key
         // on a retry: the note is not issued twice and the schedule is not created twice.
-        try { await schedulesApi.create(recurrenceInput(input), `${key}:recurrence`); }
+        try { warnings = (await schedulesApi.create(recurrenceInput(input), `${key}:recurrence`))?.warnings ?? []; }
         catch (cause) {
           const reason = apiErrorMessage(cause, te.has, te, "");
           setError(reason ? t("repeat.createdButFailedWith", { reason }) : t("repeat.createdButFailed"));
@@ -359,7 +363,8 @@ export default function NewInvoicePage() {
       }
       clearInvoiceDraft();
       rememberNbs(form.companyId, serviceCode, nbsCode);
-      router.push(`/app/invoices/${created.id}`);
+      if (warnings.length > 0) setRepeated({ invoiceId: created.id, warnings });
+      else router.push(`/app/invoices/${created.id}`);
     } catch (err: unknown) {
       if (err instanceof ApiError && [0, 409, 502, 503].includes(err.status)) setUncertain(true);
       const { _form, ...perField } = mapIssues(err, { "customer.taxId": "customerTaxId", "customer.name": "customerName", "customer.email": "customerEmail", "customer.address": "city", "customer.address.city": "city", "customer.address.state": "state", "customer.foreign": "foreignTaxId", "customer.foreign.taxId": "foreignTaxId", "customer.foreign.noTaxIdReason": "foreignTaxId", "customer.foreign.country": "country", "customer.foreign.postalCode": "postalCode", "customer.foreign.city": "foreignCity", "customer.foreign.region": "region", "customer.foreign.street": "street", "customer.foreign.number": "number", "customer.foreign.district": "district", "customer.foreign.complement": "complement", ...Object.fromEntries(Object.keys(emptyForeignTrade()).map((key) => [`service.foreignTrade.${key}`, `ft.${key}`])), "service.code": "serviceCode", "service.fiscal.nbsCode": "nbsCode", "service.municipalityCode": "municipalityCode", "service.description": "serviceDescription", amount: "amount", deduction: "deduction", purchaseOrder: "purchaseOrder", notes: "notes", competenceDate: "competenceDate", companyId: "companyId", companyTaxId: "companyId", "company.municipalityCode": "companyId" }, (code) => (te.has(code) ? te(code) : te("invalid")));
@@ -675,6 +680,7 @@ export default function NewInvoicePage() {
             </div>
           </details>
 
+          {repeated && <ScheduleWarningDialog alreadySent warnings={repeated.warnings} onClose={() => router.push(`/app/invoices/${repeated.invoiceId}`)} />}
           {uncertain && <div className="banner banner-warn flex-col"><p>{t("fields.uncertain")}</p><Button onClick={() => router.push("/app/invoices")}>{t("fields.checkInvoices")}</Button></div>}
           {error && (
             <div role="alert" className="banner banner-danger">

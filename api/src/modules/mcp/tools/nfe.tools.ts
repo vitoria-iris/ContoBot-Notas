@@ -23,8 +23,10 @@ import {
 } from '@/modules/company/domain/nfe-settings';
 import { executionEnvironment } from '@/modules/auth/execution-environment.guard';
 import type { NfeSettingsView } from '@/modules/company/application/company-nfe-settings.service';
-import type { EmissionRouterService } from '@/modules/invoice-schedule/application/emission-router.service';
-import type { InvoiceSchedule } from '@/modules/invoice-schedule/domain/invoice-schedule';
+import type {
+  EmissionRouterService,
+  ScheduledEmission,
+} from '@/modules/invoice-schedule/application/emission-router.service';
 import {
   INUTILIZATION_MAX_AHEAD,
   INUTILIZATION_MAX_RANGE,
@@ -260,7 +262,7 @@ async function scheduleNfe(
       ? { sendEmail: params.send_email }
       : {}),
   };
-  const schedule = await nfe.run<InvoiceSchedule>(
+  const { schedule, warnings } = await nfe.run<ScheduledEmission>(
     ctx,
     'nfe.documents.issue',
     () =>
@@ -275,6 +277,7 @@ async function scheduleNfe(
     status: p.status,
     next_run_on: p.nextRunOn,
     ends_on: p.endsOn,
+    ...(warnings?.length && { warnings }),
   };
 }
 

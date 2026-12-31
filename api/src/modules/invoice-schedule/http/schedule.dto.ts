@@ -9,6 +9,21 @@ import {
 } from 'class-validator';
 import { CursorQuery } from '@/shared/http/pagination';
 import type { InvoiceSchedule } from '../domain/invoice-schedule';
+import {
+  SCHEDULE_WARNING_CODES,
+  type ScheduleWarning,
+} from '../domain/schedule-warning';
+
+export class ScheduleWarningDto {
+  @ApiProperty({
+    enum: SCHEDULE_WARNING_CODES,
+    description:
+      '`SCHEDULE_MONTH_FULL`: the plan has no notes left for everything issued and scheduled in the month the note goes out. `SCHEDULE_ACCOUNT_PAUSED`: issuing new notes is paused for the account. `SCHEDULE_NO_PLAN`: the account has no plan to issue real notes. New codes may be added.',
+  })
+  code!: string;
+  @ApiProperty({ description: 'Plain text in Portuguese and English.' })
+  message!: string;
+}
 
 export class ScheduleResponseDto {
   @ApiProperty() id!: string;
@@ -37,10 +52,17 @@ export class ScheduleResponseDto {
   @ApiProperty({ description: 'The invoice body each run issues.' })
   invoice!: Record<string, unknown>;
   @ApiProperty() created_at!: string;
+  @ApiPropertyOptional({
+    type: [ScheduleWarningDto],
+    description:
+      'Only in the answer that creates the schedule (`POST /invoices`), and only when its note may not go out on the day. The schedule is saved all the same.',
+  })
+  warnings?: ScheduleWarningDto[];
 }
 
 export function toScheduleResponse(
   schedule: InvoiceSchedule,
+  warnings?: ScheduleWarning[],
 ): ScheduleResponseDto {
   const p = schedule.props;
   return {
@@ -58,6 +80,7 @@ export function toScheduleResponse(
     last_run_on: p.lastRunOn,
     invoice: p.invoiceInput,
     created_at: p.createdAt.toISOString(),
+    ...(warnings?.length && { warnings }),
   };
 }
 

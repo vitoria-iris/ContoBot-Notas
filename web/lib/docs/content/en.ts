@@ -1104,6 +1104,7 @@ console.log(data.status, data.netReceivableAmount); // "ready" "50.00"`,
           ["`SCHEDULE` or `RECURRING` beyond the limit", "`422` with `schedule_horizon_exceeded`."],
           ["`RECURRING` without `options.recurrence.frequency`", "`422` with `required`. A `recurrence` with `SCHEDULE` or `IMMEDIATE` gives `422` with `not_allowed`."],
           ["`options.recurrence.endsOn` equal to or before the first date", "`422` with `ends_before_start`."],
+          ["The note may not go out on the day: the plan is full in the month it would go out, or the account is paused or has no plan", "`202` with the schedule and the field `warnings` (`code` and `message`). The schedule is saved all the same."],
           ["More than 200 active schedules in the account", "`422` with `ERROR_SCHEDULE_LIMIT`."],
         ] },
         { kind: "code", label: "Create a monthly recurrence", language: "bash", code: `curl -X POST "$BASE_URL/invoices" \\
@@ -1138,6 +1139,14 @@ console.log(data.status, data.netReceivableAmount); // "ready" "50.00"`,
 }` },
         { kind: "callout", tone: "warn", body: "Contract change: `SCHEDULE` used to return the invoice (with `scheduledFor`); it now returns the schedule. The `id` in the response is the schedule's, and the invoice shows up in `GET /v1/invoices` when the schedule runs. The credit is no longer reserved when you create it: it is used when the schedule runs. Invoices scheduled before the change are still issued normally. Schedules are not accepted in a batch (`POST /v1/invoices/batches`)." },
         { kind: "callout", tone: "accent", body: "Runs happen at 09:00 `America/Sao_Paulo`, Monday to Friday. A Saturday or Sunday date runs on Monday. The invoice takes the competence of the day it runs and uses the schedule's data at that moment. If a run cannot issue (for example, no notes available), it tries again on the next business day and you get an e-mail; after 3 failed attempts the schedule is paused and you get another e-mail. `POST /v1/schedules/:id/resume` continues from the next date, without catching up on what passed." },
+        { kind: "heading", level: 3, body: "Warning when scheduling" },
+        { kind: "text", body: "The response that creates the schedule (NFS-e or NF-e, single or recurring) brings `warnings` when the note may not go out on the day. It is only a warning: the schedule is active, nothing is reserved, and what counts is the state of the account when the note is issued. With nothing to warn about, the field is absent. It does not appear in `GET /v1/schedules` either. In the MCP, `nfse_issue` returns the same field." },
+        { kind: "table", head: ["`code`", "When"], rows: [
+          ["`SCHEDULE_MONTH_FULL`", "The notes already issued or in progress, plus all the ones the active schedules still issue in that month (the new one included), are more than the plan has. The month is the one of the day the note really goes out, in Brasília time: a Saturday or Sunday date counts on Monday. For a recurrence, it is the month of the next note."],
+          ["`SCHEDULE_ACCOUNT_PAUSED`", "Issuing new notes is paused for the account."],
+          ["`SCHEDULE_NO_PLAN`", "The account has no plan to issue real notes."],
+        ] },
+        { kind: "text", body: "Test schedules never bring a warning, because the plan only limits real notes. New codes may be added: handle an unknown code by its `message`." },
         { kind: "heading", level: 3, body: "Manage schedules" },
         { kind: "table", head: ["Method", "Route", "Description", "Status"], rows: [
           ["GET", "`/v1/schedules`", "List schedules (filters `status` and `companyId`)", "200"],
@@ -3249,7 +3258,7 @@ curl -X POST "$BASE_URL/v1/integrations/connections/$CONNECTION_ID/activate" -H 
               "`nfse_issue`",
               "`nfse:write`",
               "`company_tax_id` (CNPJ) or `company_id`, `amount` (or `services [{description, quantity, unit_price}]`), `customer? {tax_id, name?, email?, address? {street, number, complement?, district, city, city_code (IBGE, 7 digits), state, zip}}` (the full address is required with ISS withheld) or `customer {name, foreign {tax_id | no_tax_id_reason, country, postal_code, city, region, street, number, district}}` for a customer abroad (`tax_id` required when the customer is in Brazil), which also needs `foreign_trade {service_mode, relationship, currency, amount_in_currency, support_mechanism_provider, support_mechanism_taker, temporary_goods_movement, import_declaration_number?, export_registration_number?, invoice_number?, exchange_contract_number?, send_to_mdic?, result_country?}` (without it `422`, Sefin E0330; same in `nfse_issue_batch` and `nfse_calculate`), `description?`, `discount?`, `deduction?` (ISS base deduction declared by the issuer), `purchase_order?` (purchase order number, up to 60 characters), `notes?` (free text printed on the invoice), `competence_date?` (default: today), `emission_type?` (`IMMEDIATE`/`SCHEDULE`/`RECURRING`), `recurrence_frequency?` (`WEEKLY`/`BIWEEKLY`/`MONTHLY`, required with `RECURRING`), `recurrence_ends_on?`, `send_email?`, `service_code?`, `external_id?`, `idempotency_key?`",
-              "`{ invoice_id, access_key, status }`; with `SCHEDULE` or `RECURRING`, `{ schedule_id, kind, frequency, status, next_run_on, ends_on }`"
+              "`{ invoice_id, access_key, status }`; with `SCHEDULE` or `RECURRING`, `{ schedule_id, kind, frequency, status, next_run_on, ends_on, warnings? }`"
             ],
             [
               "`schedule_list`",

@@ -39,6 +39,12 @@ outbox message. Once a queue publication is acknowledged, a Redis reset can
 lose the job while the invoice stays queued; document recovery does not recover
 queued invoices.
 
+The answer that creates a schedule (POST /v1/invoices and MCP nfse_issue, NFS-e or
+NF-e) brings warnings: [{code, message}] when the note may not go out on the day:
+SCHEDULE_MONTH_FULL, SCHEDULE_ACCOUNT_PAUSED or SCHEDULE_NO_PLAN. The schedule is
+saved all the same, the limit is still applied when the note is issued, and a
+warning that cannot be worked out is left out (ScheduleWarningService).
+
 ## Complementary info, saved customers, customer abroad and substitution
 
 purchaseOrder (max 60 chars, one line) and notes (max 2000) on POST /v1/invoices

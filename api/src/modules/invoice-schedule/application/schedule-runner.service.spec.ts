@@ -72,6 +72,12 @@ class MemoryRepo extends InvoiceScheduleRepository {
     this.rows.set(s.props.id, s);
     return Promise.resolve();
   }
+  activeDates(): Promise<never[]> {
+    return Promise.resolve([]);
+  }
+  readUntil<T>(_t: string, _deadline: number, read: () => Promise<T>) {
+    return read();
+  }
   countActive() {
     return Promise.resolve(0);
   }

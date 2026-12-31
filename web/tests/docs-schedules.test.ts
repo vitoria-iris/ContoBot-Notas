@@ -33,6 +33,11 @@ describe.each(["en", "pt"] as const)("schedules in the docs (%s)", (locale) => {
     expect(tree(locale)).toMatch(locale === "pt" ? /antes devolvia a nota/ : /used to return the invoice/);
   });
 
+  it("documents the warnings of a new schedule", () => {
+    const docs = tree(locale);
+    for (const part of ["`warnings`", "SCHEDULE_MONTH_FULL", "SCHEDULE_ACCOUNT_PAUSED", "SCHEDULE_NO_PLAN"]) expect(docs).toContain(part);
+  });
+
   it("lists the MCP schedule tools and the new nfse_issue fields", () => {
     const docs = tree(locale);
     for (const tool of ["schedule_list", "schedule_get", "schedule_runs", "schedule_update", "schedule_pause", "schedule_resume", "schedule_cancel", "recurrence_frequency"])

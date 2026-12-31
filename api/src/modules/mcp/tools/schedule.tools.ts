@@ -194,7 +194,7 @@ export function createScheduleListHandler(service: Service) {
       { limit, offset },
     );
     return {
-      schedules: result.items.map(toScheduleResponse),
+      schedules: result.items.map((schedule) => toScheduleResponse(schedule)),
       total: result.total,
       limit,
       offset,

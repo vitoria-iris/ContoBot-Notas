@@ -14,6 +14,8 @@ import type { Company } from "@/lib/types";
 import { useAuth } from "@/lib/auth";
 import { useApiErrorText } from "@/lib/use-api-error";
 import { MeiLimitNotice } from "@/components/companies/mei-limit-notice";
+import { ScheduleWarningDialog } from "@/components/schedules/schedule-warning-dialog";
+import type { ScheduleWarning } from "@/lib/types";
 import { useTaxCalculation } from "@/components/nfe/tax-preview";
 import { NfeSummary } from "@/components/nfe/nfe-summary";
 import { NfeItemsEditor } from "@/components/nfe/nfe-items-editor";
@@ -54,6 +56,7 @@ export function NfeForm({ companies, initial, resubmitId }: NfeFormProps) {
   const scheduling = resubmitId === undefined && when.mode !== "now";
   const [preview, setPreview] = useState<string | null>(null);
   const [validateWarnings, setValidateWarnings] = useState<{ code: string; message: string }[]>([]);
+  const [scheduled, setScheduled] = useState<{ id: string; warnings: ScheduleWarning[] } | null>(null);
   const [busy, setBusy] = useState<"validate" | "submit" | null>(null);
   const inFlight = useRef(false);
   // One key for what is on the screen: a double click or a retry sends the same key (so the same note);
@@ -146,7 +149,8 @@ export function NfeForm({ companies, initial, resubmitId }: NfeFormProps) {
         if (!when.firstDate) { setErrors({ firstDate: t("schedule.dateRequired") }); setBanner(t("fixFields")); return; }
         // The NF-e is checked now, as a dry-run would: it never becomes a schedule while it is broken.
         const created = await schedulesApi.createNfe(input, { firstDate: when.firstDate, ...(when.mode === "recurring" ? { frequency: when.frequency, ...(when.endsOn ? { endsOn: when.endsOn } : {}) } : {}) }, key.current.value);
-        router.push(`/app/schedules/${created.id}`);
+        if (created.warnings?.length) setScheduled({ id: created.id, warnings: created.warnings });
+        else router.push(`/app/schedules/${created.id}`);
         return;
       }
       const accepted = resubmitId ? await resubmitNfe(resubmitId, input, key.current.value) : await createNfe(input, key.current.value);
@@ -173,6 +177,7 @@ export function NfeForm({ companies, initial, resubmitId }: NfeFormProps) {
       {fiscalEnvironment === "test" && <p role="note" className="banner">{t("homologation")}</p>}
       {productionLocked && <p role="note" className="banner banner-warn">{t("productionLocked")}</p>}
       {banner && <p role="alert" className="banner banner-danger">{banner}</p>}
+      {scheduled && <ScheduleWarningDialog warnings={scheduled.warnings} onClose={() => router.push(`/app/schedules/${scheduled.id}`)} />}
       {preview && <p role="status" className="banner banner-ok">{t("validOk", { key: preview })}</p>}
       <MeiLimitNotice warnings={validateWarnings} />
 

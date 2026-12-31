@@ -3955,6 +3955,16 @@
       "nfse": "NFS-e",
       "nfe": "NF-e"
     },
+    "warning": {
+      "title": "Agendamento salvo, com um aviso",
+      "intro": "O agendamento está ativo, mas a nota pode não sair no dia marcado:",
+      "alreadySent": "A nota de hoje já foi enviada para emissão. O resultado aparece na página dela.",
+      "introNext": "A repetição está ativa, mas a próxima nota pode não sair no dia marcado:",
+      "monthFull": "O plano não tem notas para tudo o que já foi emitido e agendado no mês em que ela sairia.",
+      "accountPaused": "A emissão de notas novas está pausada nesta conta. Enquanto continuar pausada, a nota não sai.",
+      "noPlan": "Esta conta está sem plano para emitir notas reais. Sem um plano, a nota não sai.",
+      "confirm": "Entendi"
+    },
     "stockWarning": "Os itens e o preço ficam como estão hoje: a ContoBot não controla estoque.",
     "unknownCompany": "Empresa",
     "form": {

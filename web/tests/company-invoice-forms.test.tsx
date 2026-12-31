@@ -289,6 +289,18 @@ describe("Invoice company defaults", () => {
     expect(body.competenceDate > new Date().toLocaleDateString("sv-SE")).toBe(true);
     await waitFor(() => expect(mocks.push).toHaveBeenCalledWith("/app/invoices/invoice-1"));
   });
+  it("shows the warning of the recurrence before leaving for the issued note", async () => {
+    mocks.schedule.mockResolvedValueOnce({ id: "sch-1", warnings: [{ code: "SCHEDULE_ACCOUNT_PAUSED", message: "paused" }] });
+    await prepareInvoice(); fireEvent.click(screen.getByRole("checkbox", { name: new RegExp(messages.Invoices.repeat.label) }));
+    fireEvent.click(screen.getByRole("button", { name: "Issue NFS-e" }));
+    await screen.findByText(messages.Schedules.warning.accountPaused);
+    // Today's note was sent, which is not the same as authorized; the warning is about the next one.
+    expect(screen.getByText(messages.Schedules.warning.alreadySent)).toBeTruthy();
+    expect(screen.getByText(messages.Schedules.warning.introNext)).toBeTruthy();
+    expect(mocks.push).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: messages.Schedules.warning.confirm }));
+    expect(mocks.push).toHaveBeenCalledWith("/app/invoices/invoice-1");
+  });
   it("explains a missing Simples rate in the user's language and links to the company, never the API's English", async () => {
     mocks.create.mockRejectedValueOnce(new ApiError(422, "Request validation failed", "ERROR_VALIDATION", undefined, [{ field: "simplesRate", code: "ERROR_SIMPLES_RATE_REQUIRED", message: "The company's Simples Nacional rate is required to issue (set simplesRate with PATCH /companies/x)" }]));
     await prepareInvoice(); fireEvent.click(screen.getByRole("button", { name: "Issue NFS-e" }));

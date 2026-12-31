@@ -1,4 +1,5 @@
 import type { InvoiceSchedule, ScheduleStatus } from './invoice-schedule';
+import type { RunningSchedule } from './schedule-warning';
 
 export interface ScheduleRun {
   id: string;
@@ -54,6 +55,20 @@ export abstract class InvoiceScheduleRepository {
   ): Promise<ScheduleListResult<InvoiceSchedule>>;
   abstract save(schedule: InvoiceSchedule): Promise<void>;
   abstract countActive(tenantId: string): Promise<number>;
+  /** The dates of the workspace's active `live` schedules, without the content of their notes. */
+  abstract activeDates(
+    tenantId: string,
+    options: { exceptId: string; limit: number },
+  ): Promise<RunningSchedule[]>;
+  /**
+   * Runs reads in a short transaction of their own, unless `deadline` (epoch ms) has passed. The
+   * time left until it is the most each statement may take: PostgreSQL ends one that takes longer.
+   */
+  abstract readUntil<T>(
+    tenantId: string,
+    deadline: number,
+    read: () => Promise<T>,
+  ): Promise<T>;
   /**
    * System scope: tenants that have something due today or earlier, ordered by id. Pass the last
    * id of the previous page as `afterTenantId`: a tenant whose schedules stay due after a failed

@@ -600,6 +600,8 @@ export interface InvoiceCalculation {
 
 export type ScheduleStatus = "active" | "paused" | "completed" | "cancelled";
 export type ScheduleFrequency = "WEEKLY" | "BIWEEKLY" | "MONTHLY";
+/** Why the note of a new schedule may not go out on the day. The schedule is saved all the same. */
+export interface ScheduleWarning { code: string; message: string }
 /** A scheduled (once) or recurring invoice. Dates are plain YYYY-MM-DD. */
 export interface InvoiceSchedule {
   id: string;
@@ -618,6 +620,8 @@ export interface InvoiceSchedule {
   /** The invoice body each run issues. */
   invoice: Record<string, unknown>;
   createdAt: string;
+  /** Only right after creating: the note may not go out on the day. */
+  warnings?: ScheduleWarning[];
 }
 export interface ScheduleRun {
   id: string;
