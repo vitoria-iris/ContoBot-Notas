@@ -20,7 +20,8 @@ beforeEach(() => {
   // Everything is "in view" and the user prefers reduced motion, so the scripted chat renders at once.
   vi.stubGlobal("IntersectionObserver", class {
     constructor(private readonly callback: IntersectionObserverCallback) {}
-    observe(target: Element) { this.callback([{ isIntersecting: true, target } as IntersectionObserverEntry], this as unknown as IntersectionObserver); }
+    // Like the browser: the answer always comes after `observe` returns.
+    observe(target: Element) { queueMicrotask(() => this.callback([{ isIntersecting: true, target } as IntersectionObserverEntry], this as unknown as IntersectionObserver)); }
     unobserve() {}
     disconnect() {}
   });
@@ -45,8 +46,8 @@ describe("landing AI agents section", () => {
         <Conversation />
       </NextIntlClientProvider>,
     );
-    expect(screen.getByText("company_list")).toBeTruthy();
-    expect(screen.getByText("nfse_issue")).toBeTruthy();
+    expect(await screen.findByText("company_list")).toBeTruthy();
+    expect(await screen.findByText("nfse_issue")).toBeTruthy();
     expect(await screen.findByText("Authorized")).toBeTruthy();
   });
 
