@@ -228,6 +228,13 @@ export class InvoiceOrmEntity {
   })
   cancellationRequestedAt?: Date | null;
 
+  @Column({
+    name: 'cancellation_tracked_at',
+    type: 'timestamptz',
+    nullable: true,
+  })
+  cancellationTrackedAt?: Date | null;
+
   @Column({ name: 'substitutes_invoice_id', type: 'uuid', nullable: true })
   substitutesInvoiceId?: string | null;
 

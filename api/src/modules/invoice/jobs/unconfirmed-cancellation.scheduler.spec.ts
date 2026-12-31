@@ -33,7 +33,7 @@ describe('UnconfirmedCancellationScheduler', () => {
       [
         'nfse-cancellation',
         'cancel',
-        { invoiceId: 'a-0', companyId: 'c', tenantId: 't' },
+        { invoiceId: 'a-0', companyId: 'c', tenantId: 'a' },
         expect.objectContaining({
           attempts: 1,
           idempotencyKey: expect.stringMatching(
@@ -44,7 +44,7 @@ describe('UnconfirmedCancellationScheduler', () => {
       [
         'nfse-cancellation-test',
         'cancel',
-        { invoiceId: 'b-0', companyId: 'c', tenantId: 't' },
+        { invoiceId: 'b-0', companyId: 'c', tenantId: 'b' },
         expect.anything(),
       ],
     ]);
@@ -55,8 +55,43 @@ describe('UnconfirmedCancellationScheduler', () => {
       Promise.resolve(rows(tenant, limit)),
     );
     await build(['a', 'b', 'c', 'd', 'e', 'f']).handle();
-    expect(find).toHaveBeenCalledTimes(5);
     expect(add).toHaveBeenCalledTimes(50);
+    const perTenant = new Map<string, number>();
+    for (const [, , { tenantId }] of add.mock.calls as [
+      string,
+      string,
+      { tenantId: string },
+    ][])
+      perTenant.set(tenantId, (perTenant.get(tenantId) ?? 0) + 1);
+    expect(Object.fromEntries(perTenant)).toEqual({
+      a: 9,
+      b: 9,
+      c: 8,
+      d: 8,
+      e: 8,
+      f: 8,
+    });
+  });
+
+  it('with more workspaces than places, the ones checked longest ago come first', async () => {
+    const tenants = Array.from({ length: 60 }, (_, i) => `t${i}`);
+    const checkedAt = new Map(tenants.map((t, i) => [t, new Date(i)]));
+    find.mockImplementation((tenant: string) =>
+      Promise.resolve([
+        { ...rows(tenant, 1)[0], checkedAt: checkedAt.get(tenant) },
+      ]),
+    );
+    const run = async () => {
+      add.mockClear();
+      await build(tenants).handle();
+      return (add.mock.calls as [string, string, { tenantId: string }][]).map(
+        ([, , { tenantId }]) => tenantId,
+      );
+    };
+    const first = await run();
+    expect(first).toEqual(tenants.slice(0, 50));
+    for (const tenant of first) checkedAt.set(tenant, new Date(1000));
+    expect((await run()).slice(0, 10)).toEqual(tenants.slice(50));
   });
 
   it('one invoice that cannot be queued does not stop the others', async () => {

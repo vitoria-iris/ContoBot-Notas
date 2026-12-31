@@ -360,6 +360,7 @@ describe('TypeOrmInvoiceRepository', () => {
         cancellationReason: 'issue_error',
         cancellationDescription: 'Valor informado incorretamente',
         cancellationRequestedAt: requestedAt,
+        cancellationTrackedAt: requestedAt,
       });
       expect(qb.where).toHaveBeenCalledWith(
         'id = :id AND tenant_id = :tenantId',

@@ -24,7 +24,10 @@ import {
   ListInvoicesFilters,
   SaveInvoiceOptions,
 } from '../domain/invoice.repository';
-import { CANCELLATION_UNCONFIRMED } from '../domain/cancellation-reason';
+import {
+  CANCELLATION_QUIET_MS,
+  CANCELLATION_UNCONFIRMED,
+} from '../domain/cancellation-reason';
 import type { PortalFlag } from '../domain/portal-flag';
 import {
   ORIGIN_KEY_PREFIX,
@@ -346,13 +349,19 @@ export class TypeOrmInvoiceRepository implements IInvoiceRepository {
           .addSelect('invoice.tenant_id', 'tenantId')
           .addSelect('invoice.company_id', 'companyId')
           .addSelect('invoice.environment', 'environment')
+          .addSelect('invoice.updated_at', 'checkedAt')
           .where('invoice.tenant_id = :tenantId', { tenantId })
           .andWhere("invoice.status = 'cancelling'")
-          .andWhere('invoice.last_error_code = :code', {
-            code: CANCELLATION_UNCONFIRMED,
-          })
-          // Random so a few that never get an answer do not starve the others.
-          .orderBy('random()')
+          .andWhere(
+            '(invoice.last_error_code = :code OR (invoice.cancellation_tracked_at = invoice.cancellation_requested_at AND invoice.updated_at < :quietSince))',
+            {
+              code: CANCELLATION_UNCONFIRMED,
+              quietSince: new Date(Date.now() - CANCELLATION_QUIET_MS),
+            },
+          )
+          // Every check updates the row, so the one checked longest ago comes first.
+          .orderBy('invoice.updated_at', 'ASC')
+          .addOrderBy('invoice.id', 'ASC')
           .limit(limit)
           .getRawMany<InvoiceWorkRef>()
       );
@@ -377,6 +386,7 @@ export class TypeOrmInvoiceRepository implements IInvoiceRepository {
         orm.cancellationReason = undefined;
         orm.cancellationDescription = undefined;
         orm.cancellationRequestedAt = undefined;
+        orm.cancellationTrackedAt = undefined;
       }
       // Settled statuses: no fiscal retry can still need the signed pending XML.
       if (
@@ -527,6 +537,7 @@ export class TypeOrmInvoiceRepository implements IInvoiceRepository {
           cancellationReason: intent.code,
           cancellationDescription: intent.description,
           cancellationRequestedAt: intent.requestedAt,
+          cancellationTrackedAt: intent.requestedAt,
         })
         .where('id = :id AND tenant_id = :tenantId', {
           id: invoiceId,

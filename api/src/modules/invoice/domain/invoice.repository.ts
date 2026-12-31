@@ -32,7 +32,7 @@ export interface CancellationIntent {
 export interface SaveInvoiceOptions {
   /**
    * Leaves cancellation_reason, cancellation_description and
-   * cancellation_requested_at untouched, so a stale in-memory copy cannot erase
+   * cancellation_requested_at (with its tracking) untouched, so a stale in-memory copy cannot erase
    * an intent registered concurrently.
    */
   preserveCancellationRequest?: boolean;
@@ -51,6 +51,8 @@ export interface InvoiceWorkRef {
   environment: ExecutionEnvironment;
   /** Only for manual review rows: when the invoice last entered manual review (null: unknown). */
   reviewSince?: Date | null;
+  /** Only for unconfirmed cancellations: when the invoice last changed, which every check does. */
+  checkedAt?: Date;
 }
 
 export interface IInvoiceRepository {
